@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+.env
+.env.local
+.env*.local
+
+# generated campaign artifacts — can be large, and contain client brand material
+runs/
+
+.DS_Store
+Thumbs.db
+
+# licensed brand fonts
+fonts/*
+!fonts/README.md
+
+# client brand decks
+decks/
