@@ -1,7 +1,12 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { ASPECT_PLAN, MODELS, type Aspect } from "../config.ts";
+import { artDirection, loadModes } from "./house.ts";
+import { ASPECT_PLAN, MODELS, RUNS_DIR, type Aspect } from "../config.ts";
 import { structured } from "../providers/anthropic.ts";
 import { renderImage } from "../providers/openai-image.ts";
+import { applyLockup, type BrandAssets } from "./lockup.ts";
 import { record, saveBinary, saveJson, saveText } from "../run/store.ts";
 
 /**
@@ -46,6 +51,23 @@ export const LiteCreative = z.object({
   concept: z
     .string()
     .describe("one sentence: what this creative does and why it works"),
+  treatment: z
+    .string()
+    .describe(
+      "three to six words naming how this frame is BUILT — its construction and " +
+        "typographic system, never its subject. \"Type fills the frame\", " +
+        "\"flat colour ground, one object\", \"page shot from above\", " +
+        "\"small line, huge picture\", \"words painted in the scene\". No two " +
+        "creatives in a set may be built the same way",
+    ),
+  withoutType: z
+    .string()
+    .describe(
+      "cover every word in this frame: say what is left and what it tells the " +
+        "viewer. If the honest answer is a surface, a colour, a prop or a pretty " +
+        "photograph of nothing, the creative has failed and the picture must " +
+        "change. Name what has happened in the frame",
+    ),
   headline: z
     .string()
     .describe(
@@ -55,26 +77,46 @@ export const LiteCreative = z.object({
     .string()
     .nullable()
     .describe(
-      "the small line, or null. It is brand copy. It is NOT an app screen: no " +
+      "the line under the headline, and the line that does the explaining: in " +
+        "plain words, what the brand does for this reader and what changes. The " +
+        "headline may be oblique; this never is. Not a rewording of the headline. " +
+        "It is brand copy. It is NOT an app screen: no " +
         "status, confirmation, booking, date, time, price or field label, and " +
         "nothing else phrased as output from the product",
     ),
   cta: z
     .string()
     .describe(
-      "one action, 1-3 words. The verb this brand wants from the viewer — not a slogan",
+      "one action, two or three words: the verb this brand wants plus what it acts " +
+        'on — "Book a survey", never a bare "Book". Not a slogan',
     ),
   closeLine: z
     .string()
     .describe(
       "the small line that closes the frame — the brand name and the one action, " +
-        'written as "<brand name> · <action>". It has to appear in the image',
+        'written as "<brand name> · <action>". This is composited onto the render ' +
+        "afterwards, so it must NOT be quoted in imagePrompt",
+    ),
+  closeZone: z
+    .enum(["bottom-left", "bottom-right", "top-right"])
+    .describe(
+      "which corner of THIS frame you are leaving for the close line, which is " +
+        "composited there afterwards. Keep that one corner quiet in imagePrompt " +
+        "and put none of your own type in it. Everywhere else is yours. Top-left " +
+        "is not offered: the brand mark goes there",
     ),
   caption: z.string().describe("the post caption, ready to paste"),
   accentHex: z
     .string()
     .regex(HEX)
     .describe("the single accent for this creative, from the brand's palette"),
+  accentWord: z
+    .string()
+    .nullable()
+    .describe(
+      "one word, copied verbatim from headline, set in accentHex while the rest of " +
+        "the headline stays white. The word the idea turns on. Null if none does",
+    ),
   subject: z
     .string()
     .describe(
@@ -110,6 +152,14 @@ export const LiteCampaign = z.object({
   }),
   bigIdea: z.string(),
   tagline: z.string(),
+  rejected: z
+    .array(z.string())
+    .min(3)
+    .describe(
+      "the three most obvious images for this category — the ones any competitor " +
+        "would reach for first, and the ones you thought of first — named plainly " +
+        "and thrown away. None of them may appear in the creatives",
+    ),
   gaps: z
     .array(z.string())
     .describe(
@@ -128,70 +178,14 @@ export type LiteCreative = z.output<typeof LiteCreative>;
  * Note on temperature: there isn't one. `claude-sonnet-5-5` returns a 400 on a
  * non-default `temperature`, `top_p` or `top_k`, and from API version
  * 2026-10-21 so does every other model — adaptive thinking replaced the
- * sampling knobs. Range comes from the effort level and from the brief below,
- * which is the better lever anyway: temperature buys you noise, a brief that
+ * sampling knobs. Range comes from the effort level and from house/, which is
+ * the better lever anyway: temperature buys you noise, while a brief that
  * demands six territories and kills five buys you range.
  */
-export const MODES = {
-  conceptual: `**Register: conceptual.** One visual metaphor, made literal, carrying the whole idea. The viewer should get it before reading a word, and the words should confirm the picture rather than explain it.
+export type Mode = string;
 
-Test every frame this way: cover the type. Is the idea still there? If the picture stops meaning anything without its caption, the picture is decoration and you have not had an idea yet.
 
-Four to six words of headline is plenty here — the image is doing the work, so stop writing when it has what it needs.
 
-Before you commit to a metaphor, name the two most obvious images in this category — the ones any competitor would reach for first — and discard both. An empty landscape with type in the corner is not a concept; it is a stock photo with a caption.`,
-
-  witty: `**Register: witty.** The line does the work and earns a half-second double-take: a reversal, a phrase bent out of shape, a straight sentence that turns out to mean two things. The image plays it completely straight — it is the deadpan to the line's joke, never a second punchline competing with the first.
-
-Earn the laugh off a real tension in the category, never off a pun on the brand's name. If the joke survives swapping in a competitor's name, it is a joke about the category and you have not written one about this brand.
-
-A groaner is worse than a plain line. If it is not actually funny, cut it and make it true instead.`,
-
-  bold: `**Register: bold.** A flat declarative statement, set enormous. The type is the subject of the picture, not a label on it — it can fill a third of the frame, crop hard, run to the edge of the safe area.
-
-One object, one gesture, one colour. No joke, no metaphor, nothing clever: the confidence is the idea. It has to read at thumbnail size, from across a room, in a feed, in a second.
-
-Short lines only. Three words beats seven, and a full sentence is not this register.`,
-
-  plain: `**Register: plain.** Documentary. No wordplay, no metaphor, no device. A real moment, plainly framed, described in the words the audience would use themselves.
-
-Honesty is the whole proposition here: say the true thing clearly and get out. Flat light, ordinary distance, nothing staged. The restraint has to be a choice you can defend, not an absence of ideas — a plain frame still needs a reason to exist.`,
-} as const;
-
-export type Mode = keyof typeof MODES;
-
-const SYSTEM = `You are a creative director. You get a brand's own document and you return its next set of image creatives, finished and ready to post.
-
-Work from the document and nothing else. If it does not state a colour, a claim or a feature, you do not have one — put it in \`gaps\` rather than inventing it. Honour anything the document forbids.
-
-The idea first: one line a stranger could repeat after hearing it once, specific to this brand, not a description of the product.
-
-Before you pick it, find six. Six genuinely different territories — different *kinds* of idea, not six phrasings of one: a reframe, a demonstration, an admission, a ritual, a provocation, a piece of world-building. If two of them could share a tagline, one is not a territory. Then kill the ones that fail this test: could a competitor run it unchanged? Does it need a fact the brand cannot claim? Does it survive as a still image with nobody there to explain it? Commit hard to what is left.
-
-Then each creative executes that idea by a *different mechanic*. Not the same frame reworded, and not the same scene twice with the copy swapped: if two of your creatives could trade headlines and both still work, you have one idea twice and have wasted a frame. Vary what the camera is even looking at — scale, distance, subject, time of day, indoors against out.
-
-**How these assets are made.** The image model draws the type as part of the picture. There is no separate text layer and nothing is pasted on afterwards. So \`imagePrompt\` has to specify the words AND the design, and you are art-directing both at once.
-
-Write \`imagePrompt\` as a single brief that covers, in this order:
-
-1. **The scene.** What is visible, the light, the lens or distance, where the subject sits, and where the horizon falls. Name the palette in hex. The scene fills the frame edge to edge: this is a photograph with type set on it, not type with a picture underneath.
-2. **The typography.** Quote every word that must appear, exactly as it should read, in double quotes. For each, give its position in the frame, its size relative to the frame, its face, and its colour. Follow the document's own typographic rules if it states any — which face carries a spoken line, which carries the product's own words.
-3. **The close.** \`closeLine\` — the brand name and the one action — quoted, with a stated position and size, flush with the other type and small. Give it the same care as the headline: an element you describe vaguely is the element the model leaves out, and this is the one the brand cannot ship without.
-
-Rules that come from how image models actually behave:
-
-- **Keep every word well inside the frame.** The render is cropped to the final aspect afterwards and the crop takes a slice off the top and the bottom. Say that all lettering sits within the middle 80% of the frame height and at least a tenth of the width in from each side. Type set against the top edge comes back with its ascenders sliced off.
-- **Do not empty the frame to make room for the type.** Asking for calm space gets you a blank sky filling three quarters of the picture. Instead say where the horizon sits — about a third down, or a third up — and set the type over the quiet part of the real scene. Never ask for a panel, a band, a block or a sheet of flat colour: the model paints one literally and leaves a seam across the frame.
-- **Keep the total word count low.** Every extra word is another chance to misspell. Three short text elements in a frame is the working limit; four is pushing it.
-- **Spell it out once, exactly.** Write it in this form: \`the words "…" set across the upper left at a tenth of the frame height, in the serif, in #111111\`. Do not paraphrase the same line twice in one prompt, and never ask for "a tagline" or "a headline" in the abstract — the model will invent words.
-- **Ask for real typesetting**, not lettering effects: clean, flush-left, generous leading, no outlines, no drop shadows, no banners, no badges, no 3D, no handwriting unless the brand asks for it.
-- **Nothing in the frame that you did not quote.** No stray labels, no watermark, no signature, and above all no invented product surface — no interface, screen, status, confirmation, date, time, price, field label, packaging copy, certificate or seal. Anything phrased as output from the product is a claim the brand has not made, and a surface you describe in words is a surface nobody designed. If the document says such things must be real, you cannot write one: leave it out of the frame.
-
-The copy fields are recorded separately so a human can check the render against what was asked for. \`headline\`, \`supportLine\`, \`cta\` and \`closeLine\` must match the quoted words in \`imagePrompt\` character for character.
-
-\`accentHex\` is a single colour from the brand's stated palette. If the document says never to mix two accents in one frame, that rule binds here.
-
-Answer only through the schema.`;
 
 /**
  * The prompt is the only thing the image model sees. A copy line that never made
@@ -207,34 +201,235 @@ Answer only through the schema.`;
  * something that is no longer in the frame.
  */
 function sharedSubjects(creatives: LiteCreative[]): string[] {
-  const seen = new Map<string, string>();
   const clashes: string[] = [];
-  for (const c of creatives) {
-    // Compare on content words, so "wooden stake" and "a stake, close" collide.
-    const key = c.subject
-      .toLowerCase()
-      .replace(/[^a-z ]/g, " ")
-      .split(/\s+/)
-      .filter(
-        (w) => w.length > 3 && !["with", "that", "into", "from"].includes(w),
-      )
-      .sort()
-      .join(" ");
-    const prior = seen.get(key);
-    if (prior) clashes.push(`${prior} and ${c.id} are both "${c.subject}"`);
-    else seen.set(key, c.id);
+  // Two frames can collide two ways: same thing photographed, or same thing
+  // photographed differently but built identically. The second is the one that
+  // makes a set look like a template, so it is checked the same way.
+  for (const field of ["subject", "treatment"] as const) {
+    const seen = new Map<string, string>();
+    for (const c of creatives) {
+      // Compare on content words, so "wooden stake" and "a stake, close" collide.
+      const key = c[field]
+        .toLowerCase()
+        .replace(/[^a-z ]/g, " ")
+        .split(/\s+/)
+        .filter(
+          (w) => w.length > 3 && !["with", "that", "into", "from"].includes(w),
+        )
+        .sort()
+        .join(" ");
+      const prior = seen.get(key);
+      if (prior) {
+        clashes.push(
+          field === "subject"
+            ? `${prior} and ${c.id} are both "${c.subject}"`
+            : `${prior} and ${c.id} are both built as "${c.treatment}"`,
+        );
+      } else seen.set(key, c.id);
+    }
   }
   return clashes;
 }
 
+/**
+ * Why the same frame kept coming back.
+ *
+ * Twelve runs off this deck produced the headline "Is there water under this
+ * land?" seven times, and a wooden stake in a dry field in four of five
+ * landowner frames. Nothing was broken: every run started from the same
+ * document with the same prompt and no knowledge that it had ever run before,
+ * so it re-derived the same obvious answer every time. The six-territories
+ * instruction cannot help, because the model is not choosing badly among six —
+ * it is generating the same six.
+ *
+ * So the run is told what it has already made. This is the cheapest fix in the
+ * pipeline: it reads from disk, costs no tokens beyond the list itself, and
+ * turns a stateless call into one that has to move.
+ */
+async function priorWork(sourceStem: string): Promise<{
+  headlines: string[];
+  subjects: string[];
+  treatments: string[];
+  ideas: string[];
+}> {
+  const headlines = new Set<string>();
+  const subjects = new Set<string>();
+  const treatments = new Set<string>();
+  const ideas = new Set<string>();
+  try {
+    const dirs = await readdir(RUNS_DIR, { withFileTypes: true });
+    const mine = dirs
+      .filter((d) => d.isDirectory() && d.name.endsWith(`-${sourceStem}-lite`))
+      .map((d) => d.name)
+      // Newest first: recent work is what the model must get away from.
+      .sort()
+      .reverse()
+      .slice(0, 25);
+    for (const dir of mine) {
+      try {
+        const raw = await readFile(
+          path.join(RUNS_DIR, dir, "lite-campaign.json"),
+          "utf8",
+        );
+        const past = JSON.parse(raw) as Partial<LiteCampaign>;
+        if (past.bigIdea) ideas.add(past.bigIdea);
+        for (const c of past.creatives ?? []) {
+          if (c.headline) headlines.add(c.headline);
+          if (c.subject) subjects.add(c.subject);
+          if (c.treatment) treatments.add(c.treatment);
+        }
+      } catch {
+        // A half-written or hand-edited run is not worth failing a campaign for.
+      }
+    }
+  } catch {
+    // No runs directory yet. First run of a new brand: nothing to avoid.
+  }
+  return {
+    headlines: [...headlines],
+    subjects: [...subjects],
+    treatments: [...treatments],
+    ideas: [...ideas],
+  };
+}
+
+/**
+ * Telling the model not to reword an old headline got it most of the way: the
+ * subjects moved, the ideas moved, and then it returned "Be the light they
+ * find." against an earlier "Be the one they find." A prose rule cannot catch
+ * that; counting words can. Reported rather than regenerated — a second call
+ * doubles the text leg, and a human can see in one glance whether the echo is
+ * laziness or the brand's actual line.
+ */
+function echoesPrior(headline: string, prior: string[]): string | null {
+  const words = (t: string) =>
+    new Set(
+      t
+        .toLowerCase()
+        .replace(/[^a-z ]/g, " ")
+        .split(/[ ]+/)
+        .filter((w) => w.length > 2),
+    );
+  const now = words(headline);
+  if (now.size === 0) return null;
+  for (const old of prior) {
+    const was = words(old);
+    if (was.size === 0) continue;
+    let shared = 0;
+    for (const w of now) if (was.has(w)) shared += 1;
+    // Over half the content words in common is a rewrite, not a new line.
+    if (shared / Math.min(now.size, was.size) > 0.5) return old;
+  }
+  return null;
+}
+
 function promptGaps(c: LiteCreative): string[] {
   const missing: string[] = [];
-  if (!c.imagePrompt.includes(c.headline)) missing.push("headline");
+  // The headline arrives split, because one word of it is set in the accent
+  // colour and the rest in white — so it is quoted as two fragments and a
+  // whole-string match would fail on every well-formed prompt. Check the
+  // fragments instead.
+  const headlineDrawn = c.accentWord
+    ? c.headline
+        .split(c.accentWord)
+        .map((part) => part.trim())
+        .every((part) => part.length < 2 || c.imagePrompt.includes(part)) &&
+      c.imagePrompt.includes(c.accentWord)
+    : c.imagePrompt.includes(c.headline);
+  if (!headlineDrawn) missing.push("headline");
   if (c.supportLine && !c.imagePrompt.includes(c.supportLine)) {
     missing.push("support line");
   }
-  if (!c.imagePrompt.includes(c.closeLine)) missing.push("close line");
+  // The close line is no longer in this list on purpose. It is composited, so
+  // asking the model to draw it would get it drawn underneath the real one.
+  if (c.accentWord && !c.headline.includes(c.accentWord)) {
+    missing.push(`accent word "${c.accentWord}" is not in the headline`);
+  }
   return missing;
+}
+
+/**
+ * The inverse guard. The close line and the mark are placed in code now, so the
+ * one thing that can still go wrong is the model drawing its own underneath
+ * them. Strip it rather than report it: an overlapping duplicate ruins a frame
+ * that is otherwise fine, and the fix costs nothing.
+ */
+function stripDrawnClose(c: LiteCreative): boolean {
+  if (!c.imagePrompt.includes(c.closeLine)) return false;
+  c.imagePrompt = c.imagePrompt.split(c.closeLine).join("");
+  return true;
+}
+
+/**
+ * The reference arrives as bytes with no filename, so the type is read off the
+ * magic number rather than guessed. A wrong media_type is a 400 from the API,
+ * and the file comes from whatever the client sent.
+ */
+function sniffMedia(b: Buffer): "image/png" | "image/jpeg" | "image/webp" | "image/gif" {
+  if (b[0] === 0x89 && b[1] === 0x50) return "image/png";
+  if (b[0] === 0x47 && b[1] === 0x49) return "image/gif";
+  if (b.subarray(8, 12).toString("ascii") === "WEBP") return "image/webp";
+  return "image/jpeg";
+}
+
+/**
+ * Puts the client's own published creative in front of the creative director,
+ * ahead of the document.
+ *
+ * What the reference MEANS is not something this function can know, and the
+ * first version of it guessed wrong. A reference arrives for one of two
+ * opposite reasons:
+ *
+ *   - this is what the client already has, so go somewhere else; or
+ *   - this is what the client approved, so work in this register.
+ *
+ * Hardcoding "do not re-make it" served the first and actively fought the
+ * second - handed an approved creative, it would steer away from the one thing
+ * the client said they wanted. So the stance is not stated here. The block
+ * below carries only what is true either way (read the register, the crop, the
+ * type weight, the colours in use off it) and says the client brief decides the
+ * rest, with "treat it as already made" as the default when no brief speaks.
+ * The brief is a file the account team edits; this is not.
+ */
+function withLook(
+  look: Buffer | undefined,
+  text: string,
+): string | Anthropic.ContentBlockParam[] {
+  if (!look) return text;
+  return [
+    {
+      type: "image",
+      source: {
+        type: "base64",
+        media_type: sniffMedia(look),
+        data: look.toString("base64"),
+      },
+    },
+    {
+      type: "text",
+      text:
+        "Above is a finished creative this client has already published. Read it " +
+        "for what it tells you: the register they are comfortable in, how much " +
+        "type they will carry, how they crop, what their category looks like in " +
+        "their hands, and which colours they actually use in market. Their " +
+        "published colour is observed in use - it is not an approved palette " +
+        "unless the document says so, and where the document says the palette is " +
+        "undetermined, say so in `gaps` even while you work from what you can see." +
+        "\n\nWhy you are being shown it is set by the client brief, and the two " +
+        "reasons are opposite. A brief may say this is work the client has " +
+        "approved and wants more of, in which case its register, its directness " +
+        "and its level of explanation are the standard to meet, and departing " +
+        "from them is the error. A brief may instead say this is simply what " +
+        "exists already, in which case it is the territory that is taken and the " +
+        "work has to go somewhere it has not been. Read the brief and take the " +
+        "stance it gives you." +
+        "\n\nIf no brief speaks to it, treat it as already made: do not repeat its " +
+        "layout, its headline or its subject. Either way it is never a template " +
+        "to trace - matching a register means meeting the same standard of " +
+        "clarity, not rebuilding the same frame.",
+    },
+    { type: "text", text },
+  ];
 }
 
 export async function liteCampaign(opts: {
@@ -243,8 +438,39 @@ export async function liteCampaign(opts: {
   text: string;
   count: number;
   mode: Mode;
+  /**
+   * The client's standing direction for this brand: who to talk to, which
+   * problems to lead on, which calls to action. Separate from the document,
+   * which is the brand's own reference material, and separate from `steer`,
+   * which is a one-off instruction for a single run.
+   */
+  brief?: string;
+  /**
+   * A finished creative of the client's own, if one exists. The render leg has
+   * always had this as a style reference; the creative director had not seen
+   * it, which was the wrong way round. What the client has already published
+   * tells you their register, their crop, how much type they are comfortable
+   * with and what their category looks like in their hands - and it tells you
+   * what has already been said, so the new work can go somewhere else.
+   */
+  look?: Buffer;
   steer?: string;
 }): Promise<LiteCampaign> {
+  const [house, modes] = await Promise.all([artDirection(), loadModes()]);
+  const register = modes[opts.mode];
+  if (!register) {
+    throw new Error(
+      `unknown register "${opts.mode}" — add house/modes/${opts.mode}.md`,
+    );
+  }
+
+  const seen = await priorWork(opts.source.replace(/[.][^.]+$/, ""));
+  if (seen.headlines.length > 0) {
+    console.log(
+      `  avoiding ${seen.headlines.length} headline(s) and ${seen.subjects.length} subject(s) from earlier runs`,
+    );
+  }
+
   const { data, usage } = await structured({
     schema: LiteCampaign,
     model: MODELS.worker,
@@ -252,19 +478,56 @@ export async function liteCampaign(opts: {
     // time, and twice returned `bigIdea` verbatim identical to `tagline`.
     // Divergence is the one thing this call exists to do, so it gets room to
     // think. Roughly doubles the text leg — to about five cents. Worth it.
-    effort: "medium",
-    maxTokens: 12_000,
-    system: [{ text: SYSTEM }, { text: MODES[opts.mode] }],
-    content:
+    // Raised from medium after a set came back as type on a blank ledger page
+    // and type on a bare wall: well made, and about nothing. Freeing the layout
+    // only pays off if the idea underneath is strong enough to need one.
+    effort: "high",
+    maxTokens: 16_000,
+    system: [{ text: house }, { text: register }],
+    content: withLook(
+      opts.look,
       `Here is the brand's own document, as extracted text.\n\n<document source="${opts.source}">\n${opts.text}\n</document>\n\n` +
+      (opts.brief
+        ? `The client has a standing brief for this brand. It sets who the work is for, which problems to lead on, and what to ask the reader to do. It outranks your own reading of the document on those three questions, and it does not outrank the document on facts: where the brief implies a claim the document cannot support, put it in \`gaps\` and work around it. Where the brief names a call to action, use it.
+
+<client-brief>
+${opts.brief}
+</client-brief>
+
+`
+        : "") +
       `Return the campaign with exactly ${opts.count} image creatives.` +
       (opts.steer
         ? `\n\nThe client has asked you to work within this: "${opts.steer}"`
+        : "") +
+      // The run is told what it has already made for this brand. Without it,
+      // every run re-derives the same obvious answer from the same document.
+      (seen.headlines.length > 0
+        ? `\n\n<already-made>\nThis brand has been through this process before. Everything below has already been produced for it. Producing any of it again is a failure of the brief, not a near miss.\n\n` +
+          `Headlines already used:\n${seen.headlines.map((h) => `- ${h}`).join("\n")}\n\n` +
+          (seen.subjects.length > 0
+            ? `Subjects already photographed:\n${seen.subjects.map((x) => `- ${x}`).join("\n")}\n\n`
+            : "") +
+          (seen.treatments.length > 0
+            ? `Constructions already built — reach for one not on this list:\n${seen.treatments.map((x) => `- ${x}`).join("\n")}\n\n`
+            : "") +
+          `Ideas already run:\n${seen.ideas.map((i) => `- ${i}`).join("\n")}\n\n` +
+          `Do not reuse any of them, and do not reuse a rewording or a near-synonym either: a stake, a post, a marker and a pin in a field are all one subject. Go where this list has not been. If the obvious territory is used up, that is the point — find the one nobody reached for.\n</already-made>`
         : ""),
+    ),
   });
 
+  for (const c of data.creatives) {
+    const echo = echoesPrior(c.headline, seen.headlines);
+    if (echo) {
+      console.warn(
+        `  ! ${c.id}: "${c.headline}" is a rewrite of an earlier run's "${echo}"`,
+      );
+    }
+  }
+
   for (const clash of sharedSubjects(data.creatives)) {
-    console.warn(`  ! one subject, two frames: ${clash}`);
+    console.warn(`  ! two frames alike: ${clash}`);
   }
 
   for (const c of data.creatives) {
@@ -273,12 +536,11 @@ export async function liteCampaign(opts: {
     console.warn(
       `  ! ${c.id}: ${missing.join(", ")} not quoted in the image prompt.`,
     );
-    // The close is a brand mandatory, so append it rather than ship a frame
-    // without it. The rest is only reported: bolting a headline onto the end of
-    // a prompt puts it somewhere the art direction never accounted for.
-    if (missing.includes("close line")) {
-      c.imagePrompt += ` Set the words "${c.closeLine}" small and low in the frame, well inside the bottom edge.`;
-      console.warn(`    appended the close line to the prompt.`);
+  }
+
+  for (const c of data.creatives) {
+    if (stripDrawnClose(c)) {
+      console.warn(`  ! ${c.id}: close line was in the prompt; removed it.`);
     }
   }
 
@@ -320,12 +582,20 @@ function cropNote(aspect: Aspect): string {
   ]
     .filter(Boolean)
     .join(", and ");
-  const margin = Math.max(dx, dy) * 2;
+  // Stated as one box rather than four edge distances. "160px clear of all
+  // four edges" was already arithmetically right and the model still set a
+  // line flush to the left crop boundary — it is better at keeping type inside
+  // a named rectangle than at subtracting margins from an edge it cannot see.
+  const pad = Math.round(Math.min(plan.crop.w, plan.crop.h) * 0.06);
+  const safeW = plan.crop.w - pad * 2;
+  const safeH = plan.crop.h - pad * 2;
   return (
     ` FRAMING, CRITICAL: this ${rw}x${rh} frame gets cut down to ${plan.crop.w}x${plan.crop.h} — ` +
-    `${cut} is thrown away. Compose for that smaller rectangle. Every letter, including the full ` +
-    `height of its ascenders and descenders, must sit at least ${margin}px clear of all four edges ` +
-    `of the ${rw}x${rh} canvas. Type touching an edge comes back sliced in half.`
+    `${cut} is thrown away. Compose for that smaller rectangle. There is a live area: a ` +
+    `${safeW}x${safeH}px box centred on the ${rw}x${rh} canvas. Every letter of every word, ` +
+    `including the full height of its ascenders and descenders, sits inside that box — no word ` +
+    `runs to the edge of the canvas, and none is set against the outer ${dx > 0 ? dx + pad : pad}px ` +
+    `of either side. Type outside the live area comes back sliced or jammed against an edge.`
   );
 }
 
@@ -335,6 +605,7 @@ export async function liteRender(opts: {
   runId: string;
   campaign: LiteCampaign;
   quality: Quality;
+  assets: BrandAssets;
 }): Promise<{ saved: string[]; failed: string[] }> {
   const saved: string[] = [];
   const failed: string[] = [];
@@ -345,12 +616,38 @@ export async function liteRender(opts: {
       console.log(`  → ${label} (${c.aspect}, ${opts.quality})…`);
       const render = () =>
         renderImage({
-          prompt: c.imagePrompt + cropNote(c.aspect),
+          prompt:
+            c.imagePrompt +
+            cropNote(c.aspect) +
+            // Without this the reference leaks its scene, not just its look:
+            // every frame drifted back to an open dry field at low sun because
+            // that is what the reference happens to show.
+            (opts.assets.look
+              ? " Use the attached image ONLY as a reference for colour grade, " +
+                "contrast, type weight and layout. Do not copy its subject, its " +
+                "scene, its location, its time of day or its words. The scene " +
+                "described above is the scene."
+              : ""),
           aspect: c.aspect as Aspect,
           // The hero model for anything carrying type: the volume tier is the
           // speed tier, and legible lettering is the first thing speed costs you.
           model: MODELS.imageHero,
           quality: opts.quality,
+          // A finished frame the client already approved is worth more than any
+          // amount of prose about grade and type weight. It routes the call
+          // through images.edit, which costs about half as much again per
+          // frame — $0.067 against $0.043 — and is comfortably worth it.
+          ...(opts.assets.look
+            ? {
+                references: [
+                  {
+                    id: "look",
+                    filename: "look.png",
+                    data: opts.assets.look,
+                  },
+                ],
+              }
+            : {}),
         });
 
       // These renders run well over a minute, which is long enough for a
@@ -373,14 +670,29 @@ export async function liteRender(opts: {
         result = await render();
       }
 
+      // The mark and the close line go on here, in code. This is the step
+      // that ended the dropped-close-line problem: it cannot drop.
+      const lock = await applyLockup({
+        png: result.png,
+        closeLine: c.closeLine,
+        closeZone: c.closeZone,
+        logo: opts.assets.logo,
+        logoLight: opts.assets.logoLight,
+      });
+      for (const note of lock.notes) console.warn(`    ! ${note}`);
+
+      // Keep the bare render too. The lockup is cheap and deterministic, so a
+      // logo supplied later can be placed onto frames already paid for.
+      await saveBinary(opts.runId, `images/raw/${c.id}.png`, result.png);
+
       const rel = `images/${c.id}.png`;
-      await saveBinary(opts.runId, rel, result.png);
+      await saveBinary(opts.runId, rel, lock.png);
       await record(opts.runId, {
         stage: "lite-render",
         kind: "image",
         model: MODELS.imageHero,
         costUsd: result.costUsd,
-        detail: `${c.id} · ${c.aspect} · ${opts.quality} · type in-frame`,
+        detail: `${c.id} · ${c.aspect} · ${opts.quality} · lockup composited`,
       });
       saved.push(rel);
       console.log(`    saved ${rel} · $${result.costUsd.toFixed(4)}`);
@@ -442,6 +754,8 @@ export async function liteMarkdown(opts: {
     const rel = `images/${cr.id}.png`;
     lines.push(
       `### ${i + 1}. ${cr.id} · ${cr.aspect} · accent ${cr.accentHex}`,
+      "",
+      `*Built as: ${cr.treatment}*`,
       ``,
       cr.concept,
       ``,

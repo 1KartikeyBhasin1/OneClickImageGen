@@ -72,6 +72,8 @@ export async function renderImage(opts: {
   complexity?: "low" | "medium" | "high";
   quality?: "low" | "medium" | "high" | "xhigh";
   references?: ImageReference[];
+  /** Only for models that accept it; the hero model 400s on it. */
+  inputFidelity?: "low" | "high";
   /** Skip the crop when you want the raw render (e.g. the style anchor). */
   raw?: boolean;
 }): Promise<RenderResult> {
@@ -94,7 +96,11 @@ export async function renderImage(opts: {
       image: files,
       prompt: opts.prompt,
       size,
-      input_fidelity: "high",
+      // `input_fidelity: "high"` is NOT sent here. The current hero model
+      // rejects it outright — 400 invalid_input_fidelity_model — which means
+      // this reference path had never actually run against it. Pass the flag
+      // only via `inputFidelity` below, and only for a model that takes it.
+      ...(opts.inputFidelity ? { input_fidelity: opts.inputFidelity } : {}),
       ...(opts.complexity ? { complexity: opts.complexity } : {}),
       ...(opts.quality ? { quality: opts.quality } : {}),
     });

@@ -21,3 +21,9 @@ fonts/*
 
 # client brand decks
 decks/
+
+# client logos, approved creatives and look references — same class of material
+# as decks/ and runs/. The folder convention is documented; the files are not
+# ours to publish.
+brand/*
+!brand/README.md

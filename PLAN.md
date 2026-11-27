@@ -232,6 +232,327 @@ Assume 12 stills, 3 carousels × 5 slides, 3 reel packs × 3 key-frames = **36 r
 | Phase B — images, 36 renders mixed sunburst/flare | **$5 – 9** |
 | **Total** | **≈ $8 – 15** |
 
+### A reserved strip would have made every frame the same - 2026-11-27
+
+A Konkan frame came back with the model's support line sitting on top of the
+composited close line. The obvious fix was to state the bottom-eighth
+reservation in pixels instead of prose, and it was the wrong fix: the client's
+objection was that a rule applied to every frame of every brand is how a flow
+starts producing one layout with the words swapped. They are right, and the
+reservation was never really about taste - it existed only because
+`applyLockup` always stamped the close line bottom-left.
+
+So the close line stopped being a fixed position. The creative now returns
+`closeZone` - `bottom-left`, `bottom-right` or `top-right` - naming the corner
+it has left quiet for this particular picture, and the compositor places the
+line there, flipping the text anchor and the legibility scrim to match.
+Top-left is not offered because the brand mark goes there.
+
+What this buys: one nominated corner is spoken for per frame instead of a
+sixth of every frame, and the corner moves with the composition rather than the
+composition bending around the corner. The first frame built this way put the
+line bottom-right, under a spec panel, with the headline running full-width
+along the bottom - a layout the old rule made impossible.
+
+Also worth recording: the client supplied the real NDuro 3.0 figures and they
+were the figures for a different model than the frame named. The brief now says
+outright that the three spec rows are not interchangeable, because a panel
+carrying one model's name and another's numbers is the one failure here that
+looks completely correct.
+
+### The creative director could not see the client's own work - 2026-11-27
+
+Onboarding Konkan GreenCo came with a finished creative of theirs - the NDuro
+3.0 product shot, olive ground, spec panel down the right. The look reference
+had only ever gone to the image model, as a style reference on `images.edit`.
+The creative director never saw it, which is backwards: the render leg copies
+the surface while the leg that decides what to make is blind to it.
+
+It now goes into the ideation call as an image block ahead of the document, with
+a brief in both directions. Read off it: the register they are comfortable in,
+how much type they carry, how they crop, which colours they actually use in
+market. And do not re-make it - it is the thing that already exists, so the work
+has to go somewhere else; if it is a product shot with a spec panel, that
+territory is taken. Both frames the first run returned were situational with no
+product in them at all, which is the evidence the second half landed.
+
+Colour is the sharp edge here. The document says the palette is NOT DETERMINED
+and warns off a green/clay/sand set the agency invented for an earlier plan. But
+the reference plainly shows what they use. The resolution is to describe it as
+observed in the client's own published material, never as the brand palette, and
+to leave the gap standing in `gaps` until a brand sheet arrives - which is what
+the run did, with ten gaps reported.
+
+### `latest` meant two different things and cost $0.14 - 2026-11-27
+
+`--render latest` re-rendered a finished Jaladhaara run instead of the Konkan
+one. `resolveRunId("latest")` was written for `--recompose`, which needs a run
+that HAS frames, so it walks past any run without them - exactly the runs
+`--render` exists to serve. It skipped the dry run and found the newest
+rendered one, billed for two frames that already existed, and looked like it
+had worked.
+
+The requirement is now stated by the caller: `resolveRunId(given, "campaign")`
+for --render, `"frames"` for --recompose. And rendering a run that already has
+frames needs `--again`, so the expensive case has to be asked for by name
+rather than arrived at. A default that silently picks the wrong run and spends
+money is worse than one that errors.
+
+### The creative brief was living in a .ts file - 2026-11-27
+
+Fair question from the user, and the answer was worse than the question: "why do
+you change the code for everything? I will have multiple clients using the same
+flow. You are making the code client-specific."
+
+The code was not client-specific - there is no brand name and no branch on one
+anywhere in `src/lite/`, and a new client was already just a document in
+`decks/` plus an optional `brand/<stem>/` folder. But that was not the real
+complaint. The real complaint was that every creative instruction - the
+treatment menu, the two-lines rule, the cover-the-type gate, every "make it less
+bland" - was a string literal inside `src/lite/pipeline.ts`. So each change of
+taste arrived as a source patch from me. Taste is the thing that changes most
+often and it was stored in the one place only a programmer can reach.
+
+Three layers now, separated by who owns them:
+
+| file | what it holds | changes when |
+| --- | --- | --- |
+| `house/art-direction.md` | how this shop makes anything, for any client | the craft improves |
+| `house/modes/<name>.md` | the register a run is made in | a new register is wanted |
+| `decks/<stem>.brief.md` | one client's standing direction | the client sends new direction |
+
+`src/lite/house.ts` loads the first two at call time. A register is now a file,
+not an enum member: drop `house/modes/urgent.md` in and it appears in the picker
+on the next run, with its own first sentence as the blurb - there is no second
+list of descriptions in the CLI to drift out of step. Nothing client-specific is
+allowed in the first two layers: if it names a brand, it is in the wrong file.
+
+The per-client brief is picked up automatically next to the document, so it is
+standing direction rather than a `--steer` flag somebody has to remember. It
+outranks the document on audience, angle and call to action, and does not
+outrank it on facts - where the brief implies a claim the document cannot
+support, that goes in `gaps`. `--steer` survives for one-off instructions.
+
+A second thing fell out of this. `--dry` wrote prompts nobody could then
+render: the text leg is the non-repeatable half, so asking for the same ideas
+again returns different ones, and "render the two I just read" meant paying to
+re-roll and hoping. `--render <run-id|latest>` reads `lite-campaign.json` back
+and goes straight to pixels - no model call, no new run folder, no chance of
+rendering something other than what was approved. Review costs $0.09 and the
+pixels stay optional.
+
+What onboarding a client costs now, end to end: `decks/<name>.pdf`, optionally
+`decks/<name>.brief.md`, optionally `brand/<name>/logo.png`. No code. The first
+Jaladhaara Expert run off the new brief came back on-audience on the first try -
+"Years of readings. No shopfront." over an aerial of a lone resistivity line
+across a ploughed field, and "Boots in ten districts. Name in one." over field
+boots carrying four districts' soil - with "Register Today" replacing the
+landowner CTA by itself.
+
+### Freeing the layout emptied the picture - 2026-11-27
+
+The first sets after the layout came unpinned were well made and about
+nothing: a headline on a blank ruled page, a headline on a bare wooden wall.
+The client's word was "bland", and the diagnosis was in the menu I had
+written. "Flat colour ground", "page shot from above", "words painted in the
+scene" are all descriptions of a *surface*, so the model picked a surface and
+typeset on it. The old rigid brief had at least forced a photographed moment -
+the layout was identical every time, but something was always happening in the
+frame. Removing the template removed that too.
+
+Conceptual mode already carried the right test - cover the type, is the idea
+still there - and a blank ledger page fails it completely. The test was advice
+and advice was not enough, so it became a required output: `withoutType`, in
+which the model states what the frame communicates with every word deleted. An
+answer like "a wall" or "an object on a background" is now visible in the run
+log before a single image is paid for.
+
+Alongside it, a gate in the brief: a treatment is a way of showing the idea and
+never a surface to set words on, and something in the frame has to have
+happened - a mark, a trace, a consequence, an absence, a thing caught
+mid-action. The menu items that invited blankness were rewritten to say so: the
+page has to carry evidence, the object on the flat ground has to be the thing
+the idea is about in the state the idea puts it in.
+
+Ideation effort went from medium to high at the same time, which took the text
+leg from about $0.036 to about $0.125. Freeing the layout only pays off if the
+idea underneath is strong enough to need one.
+
+The next set returned a field gate standing open with its padlock hanging
+unlocked and fresh tyre tracks running in to an empty plot, and a single course
+of bricks on a footing with the trowel set solid in the mortar at blue hour.
+Both read as a situation before any word is read.
+
+### The layout was hardcoded, and it showed - 2026-11-27
+
+Three brands in, every frame looked the same: a photograph, a dark gradient
+across the top, a bold white headline flush left, one accent word, a support
+line under it. The client asked whether the campaign was hardcoded somewhere.
+It was. Not the campaign - the layout.
+
+The system prompt carried a block called "The house art direction. Every frame
+is built the same way", and it meant it literally: headline at a tenth of the
+frame height, support line at six percent, white, flush left, gradient scrim
+across the upper third to half. That is a template, and the model was
+following it exactly. Every instruction about range - six territories, three
+rejected openings, a different mechanic per frame, cross-run memory of
+subjects and headlines - operated on *what was in the picture* while the
+picture itself was pinned.
+
+What replaced it: three fixed things, for reasons that are mechanical rather
+than aesthetic - the top 15% is reserved because the mark is composited there,
+the bottom eighth because the close line is, and the type has to be spellable
+because the image model draws it. Everything else became a decision, named in
+a new `treatment` field: nine example constructions (type as the subject, flat
+colour ground, one word, small line and huge picture, lettering inside the
+scene, a page shot from above, type at the foot, centred and symmetrical, two
+scales in one line) and explicit permission to invent another. The scrim is
+now conditional on there being a photograph to darken; the support line became
+genuinely optional; face, size, case and alignment became the model's call.
+
+`treatment` is also deduplicated the way `subject` already was - within a set,
+and across runs through `priorWork`, so the next run is told which
+constructions this brand has already had.
+
+The first run after the change returned three frames at three different aspect
+ratios, each built differently, and all three dropped the support line. One of
+them put a closed laptop in the shot for a brand whose document says "do not
+show people working at laptops - the premise is the laptop stays shut".
+
+One defect came with it. The 9:16 frame set its line flush against the left
+crop boundary. The margin warning was already stated in pixels and was
+arithmetically correct - "at least 160px clear of all four edges" - and the
+model still ignored it, because it cannot see the edge it is being asked to
+measure from. It is now stated as a single named rectangle instead: a live
+area of given pixel dimensions, centred on the canvas, that every letter sits
+inside. Not yet verified against a render.
+
+### Placing the real logo, and re-placing it for free — 2026-11-27
+
+Two things were costing money they should not have.
+
+**Re-rendering to check a compositing change.** Four runs that day cost $0.17
+each to verify fixes that touched only the lockup — type contrast, the close
+line, where the mark sits. Cross-run memory makes this worse than wasteful:
+a re-run never reproduces the creative it is meant to be checking, so each one
+answered a question nobody asked. Bare renders are now kept at `images/raw/`
+and `--recompose <run-id|latest>` re-places the mark and the close line onto
+them. No model call, no spend, same frame. This is the loop for anything to do
+with type or the logo.
+
+**Logos arrive on a card, not on transparency.** `src/lite/logo.ts` normalises
+whatever the brand hands over, once, at load — the file on disk is untouched:
+
+- Already has real transparency (>2% of pixels) → left alone.
+- Otherwise the 1px border is sampled. Flat (channel spread < 14) → keyed out,
+  whatever the colour; white, black and cream all work. Not flat → left alone
+  with a note, because guessing at a photographic background makes a mess.
+- Alpha is scaled by how far the mark's body sits from the ground, not by fixed
+  distance thresholds. Thresholds fail badly: a dark mark sits ~327 units from a
+  white card, so a pixel 29% covered already clears a cut-off of 95 and is
+  written fully opaque while still mostly white. Scaling makes alpha mean
+  coverage.
+- Edge pixels are un-premultiplied against the removed ground, so a half-covered
+  pixel carries the mark's true colour at half alpha. Skip this and every mark
+  keyed off a white card wears a pale fringe on dark photographs.
+- Trimmed to the mark's own bounding box, so `logoHeight` measures the mark and
+  not its export padding.
+- A mark whose pixels are all one colour (spread < 18) is safe to flip to white
+  for dark backdrops, and that light variant is derived automatically rather
+  than asked for. "One colour" is the right test, not "greyscale" — a flat teal
+  wordmark recolours as cleanly as a black one. Multi-colour marks are left
+  alone with a note.
+
+**The real Jaladhaara mark proved the single-colour test insufficient.** It is a
+coloured droplet beside a near-black wordmark — the usual shape of a logo — so
+flipping the whole thing white bleached the globe inside the droplet. Measuring
+its dark pixels separated them cleanly: the wordmark sits at chroma ~42, the
+globe's blues at 80-141. `liftInkToWhite()` therefore lifts only dark, low-chroma
+*ink* and leaves anything with real colour alone, which is what a brand does in
+its own light-background lockup.
+
+Any of png/jpg/jpeg/webp/svg is picked up from `brand/`, since nobody is ever
+handed a file that happens to be called logo.png.
+
+### Why it kept making the same creative — 2026-11-27
+
+The client said the creative director was repeating itself. The record agreed:
+across twelve runs off one deck, the headline "Is there water under this land?"
+came back seven times, and the landowner frame was a wooden stake in a dry field
+at low sun in four of five runs where the subject was recorded.
+
+None of it was a model failure. Four causes, all in this repo:
+
+1. **No memory between runs.** Same document, same prompt, no knowledge of ever
+   having run — so each run re-derived the same obvious answer. `priorWork()`
+   now reads every earlier run for that deck and passes the used headlines,
+   subjects and ideas in as a do-not-repeat list. Costs nothing but the list.
+2. **The style reference leaked its scene.** `brand/look.png` is a dry field at
+   golden hour, and nothing told the render to take only the grade and the type
+   from it. Every frame drifted back toward the reference's own location. One
+   sentence appended at render time fixed it.
+3. **The brief mandated golden hour.** "Strong directional natural light — low
+   sun, early or late" was my wording, and it hard-coded the sameness. It now
+   asks for varied light and names low sun as the default every competitor picks.
+4. **The kill-test was invisible.** The prompt told the model to discard the
+   obvious ideas but never asked to see them. `rejected` is now a required field
+   of at least three. Its first use named "a farmer standing in a golden field at
+   sunrise" — exactly the cliché it had been shipping.
+
+Subjects before the fix: boundary stakes, survey marker stake, wooden boundary
+stake. After: worn well lip, dry riverbed footprints, iron hand pump, rainy bus
+window, lit roadside stall. Headline repetition stopped in the same run.
+
+A deterministic `echoesPrior()` guard also warns when a new headline shares more
+than half its content words with an earlier run's — it caught "Be the light they
+find." against "Be the one they find.", which the prose rule had let through.
+
+**One more defect, found by measuring rather than looking.** The composited
+close line picked its colour from a brightness threshold, and a dried riverbed
+in flat noon light measured 127.3 against a cut-off of 128 — so a coin flip put
+white type on pale clay. At mid-tone neither ink reads, so no threshold can be
+right. It now computes the real sRGB contrast ratio, takes the better ink, and
+when even that falls below WCAG AA it lays a soft bottom gradient under the
+line. Bare renders are also kept at `images/raw/`, so a logo supplied later can
+be composited onto frames already paid for.
+
+### The house art direction — 2026-11-27
+
+The client supplied a finished creative they wanted matched. It superseded four
+rules their own deck states, and they confirmed that: the deck's paper ground,
+its serif-for-the-spoken-line rule, its split-frame layout and its ban on people
+in shot are all dead. The deck still governs facts, claims, palette and product
+rules; the house brief governs how the frame looks. That split is written into
+the system prompt so it holds for any brand, not just this one.
+
+The frame is now: one cinematic photograph full bleed, a gradient scrim
+deepening the upper third, heavy bold sans flush left, and exactly one word of
+the headline in the brand accent.
+
+**The mark and the close line are composited, not drawn** (`src/lite/lockup.ts`).
+The image model dropped the close line in three of the first five frames even
+with the words, position and size all stated in the prompt, and it cannot draw a
+real brand mark at all. Three rounds of sharper wording did not move it, so both
+elements moved out of the render and into code: placed as fractions of the final
+image, with the ink colour chosen by sampling the backdrop's Rec. 709 luma.
+Across the four frames rendered since, the close line has not been missing once.
+Assets come from `brand/` by convention — `logo.png`, `logo-light.png`,
+`look.png` — and a missing file costs that element, not the run.
+
+**A style reference beats prose.** Passing an approved frame as a reference
+routes the render through `images.edit` and transfers grade, type weight and
+layout without cloning the subject. It costs $0.067 a frame against $0.043, and
+is worth it. Note that `input_fidelity: "high"` had to be removed: the hero model
+400s on it, which means that reference path had never once run.
+
+Three defects found and fixed by looking at the renders, not the logs: a dark
+accent on a dark scrim is invisible (the prompt now asks for a legible tint of
+the same hue), terminal punctuation is lost unless quoted onto the accent word,
+and a 1-3 word CTA field degrades to a bare verb unless the schema demands a
+verb and its object.
+
+Measured: $0.1802 and $0.1716 for two 4:5 frames, against the $1 ceiling.
+
 ### The lite path — measured, 2026-11-26
 
 The table above is the full eleven-stage pipeline. There is now a second, much
