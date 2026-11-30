@@ -1,4 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
+import { verdictsBlock } from "./verdicts.ts";
 import path from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -6,7 +7,9 @@ import { artDirection, loadModes } from "./house.ts";
 import { ASPECT_PLAN, MODELS, RUNS_DIR, type Aspect } from "../config.ts";
 import { structured } from "../providers/anthropic.ts";
 import { renderImage } from "../providers/openai-image.ts";
-import { applyLockup, type BrandAssets } from "./lockup.ts";
+import { allReferences, applyLockup, type BrandAssets } from "./lockup.ts";
+import { inr } from "./money.ts";
+import { forThinking, type Reference } from "./references.ts";
 import { record, saveBinary, saveJson, saveText } from "../run/store.ts";
 
 /**
@@ -361,16 +364,12 @@ function stripDrawnClose(c: LiteCreative): boolean {
 }
 
 /**
- * The reference arrives as bytes with no filename, so the type is read off the
- * magic number rather than guessed. A wrong media_type is a 400 from the API,
- * and the file comes from whatever the client sent.
+ * Media types used to be sniffed off the magic number here, because a
+ * reference arrived as whatever bytes the client sent and a wrong `media_type`
+ * is a 400. Every reference is now decoded and re-encoded as PNG the moment it
+ * is loaded — see `references.ts` and `loadBrandAssets` — so there is one
+ * answer and nothing left to guess.
  */
-function sniffMedia(b: Buffer): "image/png" | "image/jpeg" | "image/webp" | "image/gif" {
-  if (b[0] === 0x89 && b[1] === 0x50) return "image/png";
-  if (b[0] === 0x47 && b[1] === 0x49) return "image/gif";
-  if (b.subarray(8, 12).toString("ascii") === "WEBP") return "image/webp";
-  return "image/jpeg";
-}
 
 /**
  * Puts the client's own published creative in front of the creative director,
@@ -391,20 +390,61 @@ function sniffMedia(b: Buffer): "image/png" | "image/jpeg" | "image/webp" | "ima
  * rest, with "treat it as already made" as the default when no brief speaks.
  * The brief is a file the account team edits; this is not.
  */
-function withLook(
-  look: Buffer | undefined,
+async function withReferences(
+  opts: { look?: Buffer; references: Reference[] },
   text: string,
-): string | Anthropic.ContentBlockParam[] {
-  if (!look) return text;
-  return [
-    {
-      type: "image",
-      source: {
-        type: "base64",
-        media_type: sniffMedia(look),
-        data: look.toString("base64"),
-      },
+): Promise<string | Anthropic.ContentBlockParam[]> {
+  const { look, references } = opts;
+  if (!look && references.length === 0) return text;
+
+  const blocks: Anthropic.ContentBlockParam[] = [];
+
+  const picture = async (data: Buffer): Promise<Anthropic.ContentBlockParam> => ({
+    type: "image",
+    source: {
+      type: "base64",
+      media_type: "image/png",
+      // Read to think with, not to draw from. Full resolution here would cost
+      // input tokens on every run for detail the brief never uses.
+      data: (await forThinking(data)).toString("base64"),
     },
+  });
+
+  if (look) blocks.push(...lookBlocks(await picture(look)));
+
+  for (const r of references) {
+    blocks.push(await picture(r.data));
+    blocks.push({
+      type: "text",
+      text:
+        r.role === "frame"
+          ? `Above is ${r.label}, and it is not a mood reference: it is the real ` +
+            "thing, and it has to be in the work. Its shape, its proportions, its " +
+            "colour and whatever is written on it are facts — a frame that draws it " +
+            "from memory is wrong even when it is beautiful. At least one creative " +
+            "in this set is built around it, and for that creative `subject` names " +
+            "it and `imagePrompt` says, in as many words, that the object shown in " +
+            "the attached reference image is the object in the frame, then describes " +
+            "how it is lit, held, placed and cropped. Do not invent a variant of it, " +
+            "a different size of it, or a second one beside it."
+          : `Above is ${r.label}, handed to you as a register to work in. Read it ` +
+            "for its grade, its contrast, how much type it carries, how it crops and " +
+            "which colours are actually in use. Do not reuse its subject, its scene " +
+            "or its words: matching a register means meeting the same standard, not " +
+            "rebuilding the same frame.",
+    });
+  }
+
+  blocks.push({ type: "text", text });
+  return blocks;
+}
+
+/** The standing look reference, and the one thing nobody can state for it. */
+function lookBlocks(
+  image: Anthropic.ContentBlockParam,
+): Anthropic.ContentBlockParam[] {
+  return [
+    image,
     {
       type: "text",
       text:
@@ -428,7 +468,6 @@ function withLook(
         "to trace - matching a register means meeting the same standard of " +
         "clarity, not rebuilding the same frame.",
     },
-    { type: "text", text },
   ];
 }
 
@@ -445,6 +484,8 @@ export async function liteCampaign(opts: {
    * which is a one-off instruction for a single run.
    */
   brief?: string;
+  /** What the account team said about earlier frames. See verdicts.ts. */
+  verdicts?: string;
   /**
    * A finished creative of the client's own, if one exists. The render leg has
    * always had this as a style reference; the creative director had not seen
@@ -454,6 +495,13 @@ export async function liteCampaign(opts: {
    * what has already been said, so the new work can go somewhere else.
    */
   look?: Buffer;
+  /**
+   * Pictures handed to this run: a register to work in, or a thing that has to
+   * be in the frame. The creative director sees them before writing anything,
+   * because "build a frame around this bottle" changes what the ideas are, not
+   * just how they are drawn.
+   */
+  references?: Reference[];
   steer?: string;
 }): Promise<LiteCampaign> {
   const [house, modes] = await Promise.all([artDirection(), loadModes()]);
@@ -484,8 +532,8 @@ export async function liteCampaign(opts: {
     effort: "high",
     maxTokens: 16_000,
     system: [{ text: house }, { text: register }],
-    content: withLook(
-      opts.look,
+    content: await withReferences(
+      { look: opts.look, references: opts.references ?? [] },
       `Here is the brand's own document, as extracted text.\n\n<document source="${opts.source}">\n${opts.text}\n</document>\n\n` +
       (opts.brief
         ? `The client has a standing brief for this brand. It sets who the work is for, which problems to lead on, and what to ask the reader to do. It outranks your own reading of the document on those three questions, and it does not outrank the document on facts: where the brief implies a claim the document cannot support, put it in \`gaps\` and work around it. Where the brief names a call to action, use it.
@@ -500,6 +548,9 @@ ${opts.brief}
       (opts.steer
         ? `\n\nThe client has asked you to work within this: "${opts.steer}"`
         : "") +
+      // ...and what anyone thought of it. Knowing what it made stops the flow
+      // repeating itself; knowing what landed stops it repeating a mistake.
+      (opts.verdicts ? verdictsBlock(opts.verdicts) : "") +
       // The run is told what it has already made for this brand. Without it,
       // every run re-derives the same obvious answer from the same document.
       (seen.headlines.length > 0
@@ -601,6 +652,42 @@ function cropNote(aspect: Aspect): string {
 
 export type Quality = "low" | "medium" | "high";
 
+/**
+ * Tell the image model what the attachments are for.
+ *
+ * The first version of this said only "use the attached image as a reference"
+ * and the reference leaked its scene rather than its look: every frame drifted
+ * back to an open dry field at low sun, because that is what the reference
+ * happened to show. So each attachment is named, in order, with what it is —
+ * and the two roles are given opposite instructions, because a look reference
+ * must not be copied and a pack shot must not be reinvented.
+ */
+function referenceNote(assets: BrandAssets): string {
+  const refs = allReferences(assets);
+  if (refs.length === 0) return "";
+
+  const lines = [
+    ` ATTACHED IMAGES. ${refs.length} ${refs.length === 1 ? "image is" : "images are"} attached after the blank canvas, in this order:`,
+  ];
+  let n = 0;
+  if (assets.look) {
+    n += 1;
+    lines.push(
+      ` (${n}) a finished creative of this brand's: a reference for colour grade, contrast, type weight and layout ONLY. Do not copy its subject, its scene, its location, its time of day or its words.`,
+    );
+  }
+  for (const r of assets.references) {
+    n += 1;
+    lines.push(
+      r.role === "frame"
+        ? ` (${n}) ${r.label}: the actual object that appears in this frame. Reproduce it as it is — its shape, its proportions, its colour, its labelling and any lettering on it. Do not redesign it, restyle it, relabel it or draw a variant of it. Light it and place it as the scene above describes.`
+        : ` (${n}) ${r.label}: a reference for grade, contrast, type weight and layout ONLY. Do not copy its subject, its scene or its words.`,
+    );
+  }
+  lines.push(" The scene described above is the scene.");
+  return lines.join("");
+}
+
 export async function liteRender(opts: {
   runId: string;
   campaign: LiteCampaign;
@@ -609,6 +696,9 @@ export async function liteRender(opts: {
 }): Promise<{ saved: string[]; failed: string[] }> {
   const saved: string[] = [];
   const failed: string[] = [];
+  // Resolved once: the same attachments, in the same order, on every frame of
+  // the set. That sameness is what makes a set look like one campaign.
+  const references = allReferences(opts.assets);
 
   for (const [i, c] of opts.campaign.creatives.entries()) {
     const label = `${i + 1}/${opts.campaign.creatives.length} ${c.id}`;
@@ -617,37 +707,18 @@ export async function liteRender(opts: {
       const render = () =>
         renderImage({
           prompt:
-            c.imagePrompt +
-            cropNote(c.aspect) +
-            // Without this the reference leaks its scene, not just its look:
-            // every frame drifted back to an open dry field at low sun because
-            // that is what the reference happens to show.
-            (opts.assets.look
-              ? " Use the attached image ONLY as a reference for colour grade, " +
-                "contrast, type weight and layout. Do not copy its subject, its " +
-                "scene, its location, its time of day or its words. The scene " +
-                "described above is the scene."
-              : ""),
+            c.imagePrompt + cropNote(c.aspect) + referenceNote(opts.assets),
           aspect: c.aspect as Aspect,
           // The hero model for anything carrying type: the volume tier is the
           // speed tier, and legible lettering is the first thing speed costs you.
           model: MODELS.imageHero,
           quality: opts.quality,
           // A finished frame the client already approved is worth more than any
-          // amount of prose about grade and type weight. It routes the call
-          // through images.edit, which costs about half as much again per
-          // frame — $0.067 against $0.043 — and is comfortably worth it.
-          ...(opts.assets.look
-            ? {
-                references: [
-                  {
-                    id: "look",
-                    filename: "look.png",
-                    data: opts.assets.look,
-                  },
-                ],
-              }
-            : {}),
+          // amount of prose about grade and type weight, and a real pack shot
+          // is worth more than any description of one. References route the
+          // call through images.edit, which bills each of them in as input on
+          // every frame — about $0.024 apiece — and is comfortably worth it.
+          ...(references.length > 0 ? { references } : {}),
         });
 
       // These renders run well over a minute, which is long enough for a
@@ -695,7 +766,7 @@ export async function liteRender(opts: {
         detail: `${c.id} · ${c.aspect} · ${opts.quality} · lockup composited`,
       });
       saved.push(rel);
-      console.log(`    saved ${rel} · $${result.costUsd.toFixed(4)}`);
+      console.log(`    saved ${rel} · ${inr(result.costUsd)}`);
     } catch (err) {
       // One bad prompt shouldn't cost you the frames that did render.
       const why = err instanceof Error ? err.message : String(err);
@@ -713,6 +784,16 @@ export async function liteMarkdown(opts: {
   source: string;
   saved: string[];
   mode: Mode;
+  /**
+   * The run never meant to draw anything (`--ideas`). A creative with no image
+   * is then the deliverable rather than a failure, so the document says that
+   * once at the top instead of reporting every frame as "not rendered" — and it
+   * carries the material you review ideas on: what was thrown away, and what
+   * each frame is with its words taken off.
+   */
+  ideasOnly?: boolean;
+  /** Pictures this run worked from, named so the set can be reproduced. */
+  references?: Reference[];
 }): Promise<string> {
   const c = opts.campaign;
   const fence = "```";
@@ -723,7 +804,11 @@ export async function liteMarkdown(opts: {
     ``,
     c.bigIdea,
     ``,
-    `_From ${opts.source} · ${c.creatives.length} creatives · ${opts.mode} register · type set by the image model · lite path, no guardian review._`,
+    `_From ${opts.source} · ${c.creatives.length} creatives · ${opts.mode} register · ${
+      opts.ideasOnly
+        ? "ideas only, nothing drawn"
+        : "type set by the image model"
+    } · lite path, no guardian review._`,
     ``,
     `## The brand, as the document describes it`,
     ``,
@@ -738,6 +823,23 @@ export async function liteMarkdown(opts: {
     ``,
   ];
 
+  const refs = opts.references ?? [];
+  if (refs.length > 0) {
+    lines.push(
+      `## Worked from`,
+      ``,
+      `Pictures attached to this run. A look reference sets grade, contrast and`,
+      `type weight and its own subject is never copied; an in-frame reference is`,
+      `the actual thing, reproduced as it is.`,
+      ``,
+      ...refs.map(
+        (r) =>
+          `- **${r.role === "frame" ? "in frame" : "look"}** — ${r.label} · \`${r.origin}\``,
+      ),
+      ``,
+    );
+  }
+
   if (c.gaps.length > 0) {
     lines.push(
       `## Not in the document`,
@@ -745,6 +847,28 @@ export async function liteMarkdown(opts: {
       `The campaign below works around these rather than guessing:`,
       ``,
       ...c.gaps.map((g) => `- ${g}`),
+      ``,
+    );
+  }
+
+  if (opts.ideasOnly) {
+    lines.push(
+      `## Nothing drawn`,
+      ``,
+      `The thinking only: this run was billed for the text leg and nothing else.`,
+      `Every creative below carries the complete prompt it would be drawn from.`,
+      `When the set is worth seeing, this draws exactly these prompts — same`,
+      `ideas, same words, no second round:`,
+      ``,
+      fence,
+      `npm run lite -- --render ${opts.runId}`,
+      fence,
+      ``,
+      `## Thrown away first`,
+      ``,
+      `The obvious images for this category, named so they could be refused:`,
+      ``,
+      ...c.rejected.map((r) => `- ${r}`),
       ``,
     );
   }
@@ -759,9 +883,22 @@ export async function liteMarkdown(opts: {
       ``,
       cr.concept,
       ``,
-      opts.saved.includes(rel) ? `![${cr.id}](${rel})` : `_Not rendered._`,
+      ...(opts.saved.includes(rel)
+        ? [`![${cr.id}](${rel})`]
+        : opts.ideasOnly
+          ? // No image, by design. What stands in for it is the honest read of
+            // the frame with its words taken off — the thing to judge an idea
+            // on before paying to see it.
+            [
+              `**Subject** — ${cr.subject}`,
+              ``,
+              `**With the words taken off** — ${cr.withoutType}`,
+            ]
+          : [`_Not rendered._`]),
       ``,
-      `**Words asked for** — check these against the render, letter by letter:`,
+      opts.ideasOnly
+        ? `**Words in the frame** — these are what the render will be checked against:`
+        : `**Words asked for** — check these against the render, letter by letter:`,
       ``,
       `- Headline — "${cr.headline}"`,
       ...(cr.supportLine ? [`- Support — "${cr.supportLine}"`] : []),

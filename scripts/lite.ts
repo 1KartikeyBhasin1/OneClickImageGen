@@ -1,38 +1,107 @@
 import path from "node:path";
 import { loadModes } from "../src/lite/house.ts";
-import { readdir, readFile } from "node:fs/promises";
-import { extractText } from "../src/lite/extract.ts";
-import {
-  liteCampaign,
-  liteMarkdown,
-  liteRender,
-  type LiteCampaign,
-  type Mode,
-  type Quality,
-} from "../src/lite/pipeline.ts";
 import { createInterface } from "node:readline/promises";
 import { loadBrandAssets } from "../src/lite/lockup.ts";
 import { recompose, resolveRunId } from "../src/lite/recompose.ts";
+import { findFrame, mark } from "../src/lite/verdicts.ts";
+import { isQuality, QUALITIES, REFERENCE_COST } from "../src/lite/cost.ts";
+import { inr, inrWithUsd } from "../src/lite/money.ts";
+import { handlesFromPaths } from "../src/lite/references.ts";
+import type { Mode, Quality } from "../src/lite/pipeline.ts";
 import {
-  initRun,
-  newRunId,
-  runCost,
-  runDir,
-  saveText,
-} from "../src/run/store.ts";
+  createRun,
+  executeRun,
+  readStatus,
+  renderExisting,
+  type RunEvent,
+} from "../src/lite/run.ts";
+import { runCost, runDir } from "../src/run/store.ts";
 
 /**
- * One command, one dollar: `npm run lite -- <file> [--n 2] [--steer "..."] [--dry]`
+ * One command, under a hundred rupees: `npm run lite -- <file> [--n 2]
+ * [--steer "..."] [--ideas]`
  *
  * Document in, image creatives out. See src/lite/pipeline.ts for what this
  * trades away against the full eleven-stage path.
+ *
+ * The order of operations lives in src/lite/run.ts, not here, because the web
+ * UI needs the same one. What is left in this file is the part that is actually
+ * about a terminal: flags, the register picker, and printing.
  */
-
-const BUDGET = Number(process.env.LITE_BUDGET_USD ?? 1);
 
 function arg(flag: string): string | undefined {
   const i = process.argv.indexOf(flag);
   return i === -1 ? undefined : process.argv[i + 1];
+}
+
+/**
+ * Every value given to a repeatable flag, in the order they were typed.
+ *
+ * `--look-ref` and `--in-frame` both take one picture at a time, because a set
+ * can need the register of last year's campaign AND the actual bottle, and
+ * neither is a substitute for the other.
+ */
+function args(flag: string): string[] {
+  const found: string[] = [];
+  process.argv.forEach((a, i) => {
+    if (a !== flag) return;
+    const value = process.argv[i + 1];
+    if (value && !value.startsWith("--")) found.push(value);
+  });
+  return found;
+}
+
+/** The pictures this invocation hands to the work. See src/lite/references.ts. */
+function referenceHandles(): string[] {
+  return handlesFromPaths({ look: args("--look-ref"), frame: args("--in-frame") });
+}
+
+/**
+ * `--mark <slug> good|bad ["why"]` records what you thought of a frame.
+ *
+ * The slug is the frame's own name, so it can be read straight off the file
+ * you were just looking at, and the run it came from is found for you.
+ */
+const markTarget = arg("--mark");
+if (markTarget) {
+  const i = process.argv.indexOf("--mark");
+  const verdict = process.argv[i + 2];
+  if (verdict !== "good" && verdict !== "bad") {
+    console.error(
+      'Usage: npm run lite -- --mark <frame-slug> good|bad "why"' + "\n" +
+        "  the slug is the image's filename without .png",
+    );
+    process.exit(1);
+  }
+  const note = process.argv[i + 3];
+  const found = await findFrame(markTarget.replace(/[.]png$/, ""));
+  if (!found) {
+    console.error(`  ! no frame called "${markTarget}" in any run`);
+    process.exit(1);
+  }
+  const c = found.creative as Record<string, string>;
+  const file = await mark({
+    stem: found.stem,
+    runId: found.runId,
+    slug: markTarget.replace(/[.]png$/, ""),
+    verdict,
+    note: note && !note.startsWith("--") ? note : undefined,
+    headline: c["headline"],
+    treatment: c["treatment"],
+    subject: c["subject"],
+    aspect: c["aspect"],
+  });
+  console.log(
+    "\n" + `${verdict === "good" ? "liked" : "rejected"} · ${markTarget} · ${found.stem}`,
+  );
+  console.log(`  → ${file}`);
+  if (!note || note.startsWith("--")) {
+    console.log(
+      "  ! no reason given. Open the file and say why — the verdict alone" + "\n" +
+        "    tells the next run almost nothing.",
+    );
+  }
+  process.exit(0);
 }
 
 /**
@@ -56,7 +125,7 @@ if (recomposeTarget) {
   });
   for (const n of assets.notes) console.log(`  · ${n}`);
   console.log(
-    `\n${runId} · re-placing ${assets.logo || assets.logoLight ? "mark + close line" : "close line only"} · $0.0000`,
+    `\n${runId} · re-placing ${assets.logo || assets.logoLight ? "mark + close line" : "close line only"} · free`,
   );
   const { done, skipped } = await recompose({ runId, assets });
   for (const id of done) console.log(`  ✓ images/${id}.png`);
@@ -64,127 +133,117 @@ if (recomposeTarget) {
   process.exit(done.length > 0 ? 0 : 1);
 }
 
-// High by default: the image model is drawing the lettering, and legibility is
-// the first thing the cheaper tiers give up.
-// Measured on 4:5, not guessed: high came back at $0.0424 a frame.
-const QUALITY_COST: Record<Quality, number> = {
-  low: 0.015,
-  medium: 0.035,
-  high: 0.05,
-};
 const quality = (arg("--quality") ?? "high") as Quality;
-if (!(quality in QUALITY_COST)) {
-  console.error(`! --quality must be low, medium or high (got "${quality}").`);
+if (!isQuality(quality)) {
+  console.error(
+    `! --quality must be ${QUALITIES.join(", ")} (got "${quality}").`,
+  );
   process.exit(1);
 }
 
+/** The CLI's own voice. Everything the run reports, printed. */
+function print(e: RunEvent): void {
+  switch (e.kind) {
+    case "phase":
+      if (e.phase === "extracting") console.log("\n→ Extracting text…");
+      if (e.phase === "thinking") console.log(`\n→ ${e.detail}…`);
+      break;
+    case "note":
+      console.log(`  · ${e.text}`);
+      break;
+    case "extracted":
+      console.log(
+        `  ${e.from} · ${e.chars} chars · ~${Math.round(e.chars / 4)} tokens in`,
+      );
+      break;
+    case "campaign": {
+      const c = e.campaign;
+      console.log(`  "${c.bigIdea}"`);
+      console.log(`  ${c.tagline}`);
+      for (const cr of c.creatives) {
+        console.log(
+          `  · ${cr.id} (${cr.aspect}, ${cr.accentHex}) — "${cr.headline}" / ${cr.cta}`,
+        );
+        console.log(`      built as: ${cr.treatment}`);
+        console.log(`      without type: ${cr.withoutType}`);
+      }
+      if (c.gaps.length > 0) {
+        console.log(`  gaps the document left open: ${c.gaps.length}`);
+      }
+      break;
+    }
+    case "spend":
+      console.log(`  ${e.label} spend: ${inr(e.usd)}`);
+      break;
+    case "rendering":
+      console.log(
+        `\n→ Rendering ${e.count} images (~${inr(e.estimate)})…`,
+      );
+      break;
+    case "rendered":
+      break;
+  }
+}
+
 /**
- * `--render <run-id|latest>` renders the prompts a `--dry` run already wrote.
- *
- * This is what makes --dry worth having. The text leg is the expensive,
- * non-repeatable half: ask for the ideas again and you get different ones, so
- * "render the two I just read" was impossible without paying to re-roll and
- * hoping. The campaign is already on disk in full, prompts included, so this
- * reads it back and goes straight to pixels. No model call, no new run folder,
- * no chance of rendering something other than what was approved.
+ * `--render <run-id|latest>` renders the prompts an `--ideas` run already wrote:
+ * no model call, no new run folder, exactly the creatives that were reviewed.
  */
 const renderTarget = arg("--render");
 if (renderTarget) {
   const runId = await resolveRunId(renderTarget, "campaign");
-  const brand = runId
-    .split("-")
-    .filter((p) => !/^\d+$/.test(p) && p !== "lite")
-    .join("-");
-  const campaign: LiteCampaign = JSON.parse(
-    await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
-  );
-  const assets = await loadBrandAssets({
-    logo: arg("--logo"),
-    look: arg("--ref"),
-    brand,
-  });
-  for (const n of assets.notes) console.log(`  · ${n}`);
-
-  // Rendering a run that already has frames is paying twice for the same
-  // pictures. It is a legitimate thing to want - a failed frame, a changed
-  // prompt - so it is allowed, but only when it is asked for by name.
-  const existing = await readdir(path.join(runDir(runId), "images")).catch(
-    () => [] as string[],
-  );
-  const done = existing.filter((f) => f.endsWith(".png"));
-  if (done.length > 0 && !process.argv.includes("--again")) {
+  try {
+    const { saved, failed } = await renderExisting({
+      runId,
+      quality,
+      again: process.argv.includes("--again"),
+      logo: arg("--logo"),
+      look: arg("--ref"),
+      report: print,
+    });
+    const final = await runCost(runId);
+    console.log(
+      `\n✓ ${runId}\n` +
+        `  ${runDir(runId)}\\campaign.md\n` +
+        `  ${saved.length} image(s) rendered${failed.length > 0 ? `, ${failed.length} failed` : ""}\n` +
+        `  total ${inrWithUsd(final.total)}  (claude ${inr(final.claude)} · images ${inr(final.image)})`,
+    );
+    for (const f of failed) console.log(`  ! ${f}`);
+    process.exit(failed.length > 0 ? 1 : 0);
+  } catch (err) {
+    console.error(`\n! ${err instanceof Error ? err.message : String(err)}`);
     console.error(
-      `\n! ${runId} already has ${done.length} rendered frame(s). Rendering again would` +
-        `\n  bill for the same pictures. Pass --again if that is what you want, or` +
-        `\n  --recompose ${runId} to re-place the mark and close line for free.`,
+      `  --again renders them anyway, --recompose ${runId} re-places the mark and` +
+        "\n  close line for free.",
     );
     process.exit(1);
   }
-
-  const q = (arg("--quality") ?? "high") as Quality;
-  const already = await runCost(runId);
-  const perImage = (QUALITY_COST[q] ?? 0.05) * (assets.look ? 1.45 : 1);
-  const n = campaign.creatives.length;
-  console.log(
-    `\n${runId} · rendering ${n} approved frame(s) (~$${(n * perImage).toFixed(2)})`,
-  );
-  for (const c of campaign.creatives) {
-    console.log(`  · ${c.id} — "${c.headline}"`);
-  }
-  if (already.total + n * perImage > BUDGET) {
-    console.error(
-      `\n! That would put this run near $${(already.total + n * perImage).toFixed(2)}, over the $${BUDGET.toFixed(2)} budget.`,
-    );
-    process.exit(1);
-  }
-
-  const { saved, failed } = await liteRender({
-    runId,
-    campaign,
-    quality: q,
-    assets,
-  });
-  // Rewrite campaign.md so it links the frames instead of saying none were
-  // rendered. The saved campaign holds the creatives but not the run's own
-  // provenance line, so the document filename and the register come back off
-  // the `_From x.pdf - N creatives - <register> register_` line the dry run
-  // already wrote. Nothing to persist, nothing to pass twice.
-  const priorMd = await readFile(
-    path.join(runDir(runId), "campaign.md"),
-    "utf8",
-  ).catch(() => "");
-  const prov = /_From (.+?) [^ ]+ \d+ creatives [^ ]+ (\S+) register/.exec(priorMd);
-  await liteMarkdown({
-    runId,
-    campaign,
-    source: prov?.[1] ?? `${brand}.pdf`,
-    saved,
-    mode: prov?.[2] ?? "conceptual",
-  });
-  const final = await runCost(runId);
-  console.log(
-    `\n✓ ${runId}\n` +
-      `  ${runDir(runId)}\\campaign.md\n` +
-      `  ${saved.length} image(s) rendered${failed.length > 0 ? `, ${failed.length} failed` : ""}\n` +
-      `  total $${final.total.toFixed(4)}  (claude $${final.claude.toFixed(4)} · images $${final.image.toFixed(4)})`,
-  );
-  for (const f of failed) console.log(`  ! ${f}`);
-  process.exit(failed.length > 0 ? 1 : 0);
 }
 
 const file = process.argv[2];
 if (!file || file.startsWith("--")) {
   console.error(
-    'Usage: npm run lite -- <file.pdf|file.txt|file.md> [--n 2] [--steer "..."] [--dry]\n' +
+    'Usage: npm run lite -- <file.pdf|file.txt|file.md> [--n 2] [--steer "..."] [--ideas]\n' +
       "  --n      how many image creatives (default 2)\n" +
       "  --steer  a one-off constraint for this run; a standing brief lives in decks/<name>.brief.md\n" +
-      "  --dry    write the prompts, render nothing, spend nothing on pixels\n" +
+      "  --ideas  the thinking only — brief, big idea, copy and the full image\n" +
+      "           prompt for every frame. Nothing drawn, no pixel spend.\n" +
+      "           (--dry is the old name for the same thing)\n" +
       "  --logo   the brand mark to composite, top left (default brand/logo.png)\n" +
-      "  --ref    a finished creative whose look every render inherits (default brand/look.png)" +
-      "\n  --render <run-id|latest>     render the prompts a --dry run wrote —\n" +
+      "  --ref    a finished creative whose look every render inherits (default brand/look.png)\n" +
+      "  --look-ref <file>  one more picture to read for grade, type weight and\n" +
+      "           crop. Repeatable. Its subject is never copied.\n" +
+      "  --in-frame <file>  a picture of something that has to BE in the work: a\n" +
+      "           pack, a product, a place. Repeatable. Reproduced as it is, not\n" +
+      "           redrawn from memory, and the ideas are written knowing about it.\n" +
+      `           Each reference is billed in on every frame, about ${inr(REFERENCE_COST)} apiece.` +
+      "\n  --render <run-id|latest>     render the prompts an --ideas run wrote —\n" +
       "           no model call, exactly the creatives you reviewed\n" +
       "  --recompose <run-id|latest>  re-place the mark and close line on frames\n" +
-      "           already rendered — no model call, no spend",
+      "           already rendered — no model call, no spend\n" +
+      '  --mark <frame-slug> good|bad "why"  record what you thought of a frame;\n' +
+      "           later runs for that brand read it back\n" +
+      "\n  There is a UI for all of this: npm run dev",
   );
   process.exit(1);
 }
@@ -235,129 +294,67 @@ async function resolveMode(modes: Record<string, string>): Promise<Mode> {
 
 const mode = await resolveMode(await loadModes());
 const count = Number(arg("--n") ?? 2);
-const steer = arg("--steer");
 
 /**
- * A standing brief for the brand, picked up automatically: `<stem>.brief.md`
- * beside the document. The document is the brand's own reference material and
- * changes rarely; the brief is the client's current direction — audience,
- * angle, calls to action — and changes whenever they send a new one. Keeping
- * them apart means a change of direction never means editing the client's own
- * source document.
+ * `--ideas` stops after the thinking: the brand brief, the big idea, the obvious
+ * ones named and thrown away, the copy for every frame, and the complete image
+ * prompt each frame would be drawn from. All of it lands in campaign.md and
+ * lite-campaign.json. Nothing is drawn, so the run is billed for the text leg
+ * alone — a rupee or two rather than fifty.
+ *
+ * It is worth having as its own thing because the two legs are not alike. The
+ * thinking is the half that cannot be repeated: ask for the ideas again and you
+ * get different ones. The pixels are only money. So the ideas come back first
+ * and in full, and when a set is worth seeing, `--render <run-id>` draws exactly
+ * those prompts later, with no re-roll and no chance of drawing something else.
+ *
+ * `--dry` was the original name and still works. It said what the run was not
+ * doing; this says what it is for.
  */
-async function loadBrief(doc: string): Promise<string | undefined> {
-  const p = path.join(path.dirname(doc), `${path.parse(doc).name}.brief.md`);
-  try {
-    const t = (await readFile(p, "utf8")).trim();
-    if (t) console.log(`  standing brief: ${p} · ${t.length} chars`);
-    return t || undefined;
-  } catch {
-    return undefined;
-  }
-}
-const dry = process.argv.includes("--dry");
+const ideasOnly =
+  process.argv.includes("--ideas") || process.argv.includes("--dry");
 
-
-/**
- * The mark and the close line are composited after the render rather than drawn
- * by the image model, which dropped the close line in three of the first five
- * frames and cannot draw a real mark at all. Both come from `brand/` unless a
- * flag says otherwise, and a missing file costs you that element, not the run.
- */
-const assets = await loadBrandAssets({
+const runId = await createRun({
+  file,
+  mode,
+  count,
+  steer: arg("--steer"),
+  ideasOnly,
+  quality,
   logo: arg("--logo"),
   look: arg("--ref"),
-  brand: path.parse(file).name,
+  references: referenceHandles(),
 });
 
-const source = path.basename(file);
-const runId = newRunId(`${path.parse(file).name}-lite`);
-await initRun(runId);
-
 console.log(
-  `\n${source} → run ${runId} · ${mode}${dry ? "  (dry: no pixels)" : ""}`,
+  `\n${path.basename(file)} → run ${runId} · ${mode}${ideasOnly ? "  (ideas only: no pixels)" : ""}`,
 );
-console.log(
-  `  assets: ${assets.logo || assets.logoLight ? "mark" : "no mark"} · ${assets.look ? "look reference" : "no look reference"}`,
-);
-for (const n of assets.notes) console.log(`  · ${n}`);
 
-console.log("\n→ Extracting text…");
-const { text, kind } = await extractText(file);
-if (text.trim().length < 200) {
-  // A scanned deck has no text layer at all. Better to say so than to send
-  // three words to the model and bill the user for a confident guess.
-  console.error(
-    `\n! Only ${text.trim().length} characters came out of ${source}. If it is a scanned or\n` +
-      "  image-only document there is no text layer to read — paste the content into a .txt\n" +
-      "  and pass that, or use the full pipeline (npm run brief), which reads pages as images.",
-  );
+await executeRun(runId, print);
+
+const status = await readStatus(runId);
+const final = await runCost(runId);
+
+if (status?.phase === "failed") {
+  console.error(`\n! ${status.error}`);
   process.exit(1);
 }
-await saveText(runId, "source.txt", text);
-const estTokens = Math.round(text.length / 4);
-console.log(`  ${kind} · ${text.length} chars · ~${estTokens} tokens in`);
 
-console.log(`\n→ One Claude call: brief + idea + ${count} image prompts…`);
-const campaign = await liteCampaign({
-  runId,
-  source,
-  text,
-  count,
-  mode,
-  brief: await loadBrief(file),
-  // The same reference the renders inherit their look from. The creative
-  // director sees it first, so the ideas are made knowing what this client
-  // has already published rather than discovering it at render time.
-  look: assets.look,
-  steer,
-});
-console.log(`  "${campaign.bigIdea}"`);
-console.log(`  ${campaign.tagline}`);
-for (const c of campaign.creatives) {
-  console.log(
-    `  · ${c.id} (${c.aspect}, ${c.accentHex}) — "${c.headline}" / ${c.cta}`,
-  );
-  console.log(`      built as: ${c.treatment}`);
-  console.log(`      without type: ${c.withoutType}`);
-}
-if (campaign.gaps.length > 0) {
-  console.log(`  gaps the document left open: ${campaign.gaps.length}`);
-}
-
-const afterText = await runCost(runId);
-console.log(`  text spend: $${afterText.total.toFixed(4)}`);
-
-let saved: string[] = [];
-let failed: string[] = [];
-
-if (dry) {
-  console.log("\n→ Dry run: skipping renders. The prompts are in campaign.md.");
-} else {
-  // A style reference routes the render through images.edit, which bills the
-  // reference in as input: measured at $0.067 a frame against $0.043 without.
-  const perImage = (QUALITY_COST[quality] ?? 0.05) * (assets.look ? 1.45 : 1);
-  const projected = afterText.total + count * perImage;
-  if (projected > BUDGET) {
-    console.error(
-      `\n! ${count} renders would put this run near $${projected.toFixed(2)}, over the $${BUDGET.toFixed(2)} budget.\n` +
-        "  Lower --n, or raise LITE_BUDGET_USD if that is what you want.",
-    );
-    process.exit(1);
-  }
-  console.log(
-    `\n→ Rendering ${campaign.creatives.length} images (~$${(count * perImage).toFixed(2)})…`,
-  );
-  ({ saved, failed } = await liteRender({ runId, campaign, quality, assets }));
-}
-
-await liteMarkdown({ runId, campaign, source, saved, mode });
-
-const final = await runCost(runId);
 console.log(
   `\n✓ ${runId}\n` +
     `  ${runDir(runId)}\\campaign.md\n` +
-    `  ${saved.length} image(s) rendered${failed.length > 0 ? `, ${failed.length} failed` : ""}\n` +
-    `  total $${final.total.toFixed(4)}  (claude $${final.claude.toFixed(4)} · images $${final.image.toFixed(4)})`,
+    `  ${status?.detail ?? ""}\n` +
+    `  total ${inrWithUsd(final.total)}  (claude ${inr(final.claude)} · images ${inr(final.image)})`,
 );
-if (failed.length > 0) for (const f of failed) console.log(`  ! ${f}`);
+if (status?.budgetNote) {
+  console.log(
+    `\n  ! ${status.budgetNote}\n` +
+      `    The ideas are kept. Raise the budget and run:\n` +
+      `      npm run lite -- --render ${runId}`,
+  );
+} else if (ideasOnly) {
+  console.log(
+    `\n  To draw exactly these, if and when you want them:\n` +
+      `    npm run lite -- --render ${runId}`,
+  );
+}

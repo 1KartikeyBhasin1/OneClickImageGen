@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import sharp, { type OverlayOptions, type Region, type Sharp } from "sharp";
 import { liftInkToWhite, normaliseLogo, toWhite } from "./logo.ts";
+import type { Reference } from "./references.ts";
+import type { ImageReference } from "../providers/openai-image.ts";
 
 /**
  * The brand lockup is composited, not drawn.
@@ -65,10 +67,28 @@ const contrast = (a: number, b: number): number =>
 /** WCAG AA for large text. Below this, the line is decoration, not copy. */
 const MIN_CONTRAST = 4.5;
 
+/**
+ * The mean was the second wrong statistic here, after the threshold.
+ *
+ * A Kreo split frame put navy on the left of the probe box and white paper on
+ * the right. Averaged, that is a mid-tone, so the probe chose dark ink and
+ * then painted it onto the navy half, where it vanished. Both halves of the
+ * region had plenty of contrast available; the average described neither.
+ *
+ * So judge per pixel. Count the share of pixels each candidate ink would FAIL
+ * against, pick the ink that fails less, and scrim only when even that one
+ * fails on enough of the area to matter. A mean cannot see a hard seam; a
+ * failure count cannot miss one.
+ */
 async function inkFor(
   img: Sharp,
   region: Region,
-): Promise<{ ink: string; needsScrim: boolean; backdropIsDark: boolean }> {
+): Promise<{
+  ink: string;
+  needsScrim: boolean;
+  backdropIsDark: boolean;
+  failShare: number;
+}> {
   const { data, info } = await img
     .clone()
     .extract(region)
@@ -76,21 +96,33 @@ async function inkFor(
     .raw()
     .toBuffer({ resolveWithObject: true });
 
+  const WHITE = relativeLuminance(255, 255, 255);
+  const INK = relativeLuminance(0x1a, 0x1a, 0x18);
+
   let sum = 0;
+  let lightFails = 0;
+  let darkFails = 0;
   const px = info.width * info.height;
   for (let i = 0; i < data.length; i += info.channels) {
-    sum += relativeLuminance(data[i]!, data[i + 1]!, data[i + 2]!);
+    const Y = relativeLuminance(data[i]!, data[i + 1]!, data[i + 2]!);
+    sum += Y;
+    if (contrast(Y, WHITE) < MIN_CONTRAST) lightFails++;
+    if (contrast(Y, INK) < MIN_CONTRAST) darkFails++;
   }
-  const Y = sum / px;
 
-  const light = contrast(Y, relativeLuminance(255, 255, 255));
-  const dark = contrast(Y, relativeLuminance(0x1a, 0x1a, 0x18));
-  const ink = light >= dark ? LIGHT : DARK;
+  const lightShare = lightFails / px;
+  const darkShare = darkFails / px;
+  const ink = lightShare <= darkShare ? LIGHT : DARK;
+  const failShare = Math.min(lightShare, darkShare);
 
   return {
     ink,
-    needsScrim: Math.max(light, dark) < MIN_CONTRAST,
-    backdropIsDark: Y < 0.18,
+    // A couple of characters in trouble is survivable. A whole word is not,
+    // and a word is about a tenth of a close line — which is exactly what a
+    // split frame does to it when the line runs past the seam.
+    needsScrim: failShare > 0.1,
+    backdropIsDark: sum / px < 0.18,
+    failShare,
   };
 }
 
@@ -163,38 +195,86 @@ export async function applyLockup(input: LockupInput): Promise<LockupResult> {
   const zone: CloseZone = input.closeZone ?? "bottom-left";
   const atTop = zone === "top-right";
   const atRight = zone !== "bottom-left";
-  const size = Math.round(H * GEOM.closeSize);
   const baseline = atTop
-    ? Math.round(H * GEOM.logoTop) + size
+    ? Math.round(H * GEOM.logoTop) + Math.round(H * GEOM.closeSize)
     : Math.round(H * (1 - GEOM.closeBottom));
-  const boxW = Math.min(Math.round(W * 0.7), W - x);
-  const probe = await inkFor(base, {
-    left: atRight ? Math.max(0, W - x - boxW) : x,
-    top: Math.max(0, baseline - size),
-    width: boxW,
-    height: Math.round(size * 1.4),
-  });
+  // Probe what the GLYPHS cover, not a flat fraction of the width. The old box
+  // was 70% of the frame, which in a split composition reaches across the seam
+  // into a half the line never touches, and lets that half decide the colour.
+  const ADVANCE = 0.62; // mean advance of Arial Black, as a share of em
+
+  const boxAt = (s: number): Region => {
+    const w = Math.max(
+      s,
+      Math.min(Math.round(input.closeLine.length * s * ADVANCE), W - 2 * x),
+    );
+    const left = atRight ? Math.max(0, W - x - w) : x;
+    const top = Math.max(0, baseline - s);
+    return {
+      left,
+      top,
+      width: Math.max(1, Math.min(w, W - left)),
+      height: Math.max(1, Math.min(Math.round(s * 1.35), H - top)),
+    };
+  };
+
+  // When the line is too long for the quiet area it was given, SHRINK IT until
+  // it fits. The alternative — which this replaced — was to darken the picture
+  // under the overhang, and that put a grey smudge across the clean half of a
+  // split frame to rescue one word. Make the type fit the picture; do not
+  // damage the picture to fit the type. The floor is where small becomes
+  // unreadable, and below it the scrim is the honest last resort.
+  const FLOOR = 0.019;
+  let size = Math.round(H * GEOM.closeSize);
+  let box = boxAt(size);
+  let probe = await inkFor(base, box);
+  if (probe.needsScrim) {
+    for (let f = GEOM.closeSize - 0.002; f >= FLOOR; f -= 0.002) {
+      const trySize = Math.round(H * f);
+      const tryBox = boxAt(trySize);
+      const tryProbe = await inkFor(base, tryBox);
+      size = trySize;
+      box = tryBox;
+      probe = tryProbe;
+      if (!tryProbe.needsScrim) {
+        notes.push(
+          `the close line did not fit the quiet part of the ${zone} corner, so ` +
+            `it was set ${Math.round((1 - f / GEOM.closeSize) * 100)}% smaller ` +
+            "to sit inside it",
+        );
+        break;
+      }
+    }
+  }
   const ink = probe.needsScrim ? LIGHT : probe.ink;
 
   // Mid-tone ground: no ink reads on it, so darken the ground. A soft gradient
   // rather than a bar — the same device the house style already uses at the top
   // of every frame, so it reads as part of the photograph and leaves no seam.
   if (probe.needsScrim) {
-    const band = Math.round(H * 0.17);
+    // Feathered and confined to the line itself, not a band across the frame.
+    // A full-width gradient under a split frame darkens the clean half too,
+    // which reads as a printing fault rather than as part of the picture.
+    const pad = Math.round(size * 1.15);
+    const sx = Math.max(0, box.left - pad);
+    const sy = Math.max(0, box.top - pad);
+    const sw = Math.min(W - sx, box.width + pad * 2);
+    const sh = Math.min(H - sy, box.height + pad * 2);
     const scrim = Buffer.from(
       [
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${band}">`,
-        `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">`,
-        `<stop offset="0%" stop-color="#000" stop-opacity="${atTop ? 0.62 : 0}"/>`,
-        `<stop offset="100%" stop-color="#000" stop-opacity="${atTop ? 0 : 0.62}"/>`,
-        `</linearGradient></defs>`,
-        `<rect width="${W}" height="${band}" fill="url(#g)"/></svg>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${sw}" height="${sh}">`,
+        `<defs><radialGradient id="g" cx="50%" cy="50%" r="52%">`,
+        `<stop offset="0%" stop-color="#000" stop-opacity="0.80"/>`,
+        `<stop offset="55%" stop-color="#000" stop-opacity="0.62"/>`,
+        `<stop offset="100%" stop-color="#000" stop-opacity="0"/>`,
+        `</radialGradient></defs>`,
+        `<rect width="${sw}" height="${sh}" fill="url(#g)"/></svg>`,
       ].join(""),
     );
-    layers.push({ input: scrim, left: 0, top: atTop ? 0 : H - band });
+    layers.push({ input: scrim, left: sx, top: sy });
     notes.push(
-      `the ${zone} corner was mid-tone, so a soft gradient was added behind ` +
-        "the close line to keep it legible",
+      `${Math.round(probe.failShare * 100)}% of the ${zone} corner gave no ink ` +
+        "enough contrast, so a soft scrim was feathered in behind the close line",
     );
   }
 
@@ -221,11 +301,34 @@ export async function applyLockup(input: LockupInput): Promise<LockupResult> {
 export type BrandAssets = {
   logo?: Buffer;
   logoLight?: Buffer;
-  /** A finished creative whose look every render should inherit. */
+  /**
+   * The standing look reference: `brand/<stem>/look.png`, or the house one.
+   * Applied to every render for this client without being asked for, which is
+   * the point of it — and why the price of a frame starts one reference high.
+   */
   look?: Buffer;
+  /**
+   * Pictures this run was handed, each knowing whether it is a register to
+   * read or a thing that has to be in the frame. See `references.ts`.
+   */
+  references: Reference[];
   /** What had to be done to the supplied files, said once per run. */
   notes: string[];
 };
+
+/** Every reference this run sends to the image model, the standing look first. */
+export function allReferences(assets: BrandAssets): ImageReference[] {
+  return [
+    ...(assets.look
+      ? [{ id: "look", filename: "look.png", data: assets.look }]
+      : []),
+    ...assets.references.map((r) => ({
+      id: r.handle,
+      filename: r.filename,
+      data: r.data,
+    })),
+  ];
+}
 
 /** First of these paths that exists. */
 async function first(paths: string[]): Promise<Buffer | undefined> {
@@ -251,6 +354,8 @@ export async function loadBrandAssets(opts: {
   dir?: string;
   /** The document's stem, which names this client's folder under brand/. */
   brand?: string;
+  /** Already resolved by `references.ts`; carried through to the render. */
+  references?: Reference[];
 }): Promise<BrandAssets> {
   // A mark belongs to one client and must never fall back to the root folder:
   // the first brand's logo would then be stamped onto the second brand's work.
@@ -260,7 +365,7 @@ export async function loadBrandAssets(opts: {
   const dir = opts.brand ? `${root}/${opts.brand}` : root;
   // Any of the usual export formats, because nobody gets handed a logo.png.
   const stems = ["png", "PNG", "jpg", "jpeg", "webp", "svg"];
-  const [rawLogo, rawLight, look] = await Promise.all([
+  const [rawLogo, rawLight, rawLook] = await Promise.all([
     opts.logo ? maybe(opts.logo) : first(stems.map((e) => `${dir}/logo.${e}`)),
     first(stems.map((e) => `${dir}/logo-light.${e}`)),
     opts.look
@@ -274,6 +379,21 @@ export async function loadBrandAssets(opts: {
   const notes: string[] = [];
   let logo: Buffer | undefined;
   let logoLight: Buffer | undefined;
+
+  // The render leg posts references to `images.edit` as PNG and the thinking
+  // leg declares a media type for them, so a `look.jpg` picked up by the
+  // extension sweep above arrived mislabelled at both. Decode it once here and
+  // everything downstream can stop guessing.
+  const look = rawLook
+    ? await sharp(rawLook)
+        .resize({ width: 1536, height: 1536, fit: "inside", withoutEnlargement: true })
+        .png()
+        .toBuffer()
+        .catch(() => {
+          notes.push("the look reference could not be read as an image; ignored");
+          return undefined;
+        })
+    : undefined;
 
   if (rawLogo) {
     const n = await normaliseLogo(rawLogo);
@@ -314,5 +434,14 @@ export async function loadBrandAssets(opts: {
     }
   }
 
-  return { logo, logoLight, look, notes };
+  const references = opts.references ?? [];
+  for (const r of references) {
+    notes.push(
+      r.role === "frame"
+        ? `${r.label} has to appear in every frame`
+        : `${r.label} is being read for its look, not its subject`,
+    );
+  }
+
+  return { logo, logoLight, look, references, notes };
 }

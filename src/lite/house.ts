@@ -54,3 +54,27 @@ export async function loadModes(): Promise<Record<string, string>> {
   if (Object.keys(out).length === 0) throw new Error(`no registers in ${dir}`);
   return out;
 }
+
+/**
+ * How a register describes itself, in one line: the opening sentence of its own
+ * file. A new register in `house/modes/` turns up in the terminal picker and in
+ * the UI with its own words, and there is no second list of descriptions
+ * anywhere in the source to fall out of step with it.
+ */
+export function blurb(body: string): string {
+  const head = body.replace(/^[*]{2}Register:[^*]*[*]{2}\s*/, "");
+  const first = head.split(/\r?\n/)[0] ?? "";
+  const sentence = first.split(/(?<=[.])\s/)[0] ?? first;
+  return sentence.length > 110 ? sentence.slice(0, 107).trimEnd() + "…" : sentence;
+}
+
+export type Register = { name: string; blurb: string };
+
+/** Every register, ready to put in front of somebody choosing one. */
+export async function loadRegisters(): Promise<Register[]> {
+  const modes = await loadModes();
+  return Object.entries(modes).map(([name, body]) => ({
+    name,
+    blurb: blurb(body),
+  }));
+}

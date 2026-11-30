@@ -27,3 +27,8 @@ decks/
 # ours to publish.
 brand/*
 !brand/README.md
+
+# what the account team thought of each frame. One person's taste about one
+# client's work is the most client-specific material in here, so it stays out
+# of the repo with the briefs and the runs.
+feedback/

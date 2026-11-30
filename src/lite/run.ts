@@ -1,0 +1,584 @@
+import path from "node:path";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { extractText } from "./extract.ts";
+import { loadBrandAssets } from "./lockup.ts";
+import { loadVerdicts } from "./verdicts.ts";
+import { briefText } from "./brief.ts";
+import { resolveReferences } from "./references.ts";
+import { LITE_BUDGET, overBudget, perImageCost } from "./cost.ts";
+import { inr } from "./money.ts";
+import {
+  liteCampaign,
+  liteMarkdown,
+  liteRender,
+  type LiteCampaign,
+  type Mode,
+  type Quality,
+} from "./pipeline.ts";
+import {
+  initRun,
+  isRunId,
+  newRunId,
+  runCost,
+  runDir,
+  saveJson,
+  saveText,
+  stemFromRunId,
+} from "../run/store.ts";
+import { RUNS_DIR } from "../config.ts";
+
+/**
+ * One run, driven from anywhere.
+ *
+ * The CLI used to hold the whole order of operations in its argument-parsing
+ * script: load the brand assets, extract, ask for the ideas, check the budget,
+ * render, write the document. The web UI needs exactly that order, and a second
+ * copy of it would have drifted from the first within a week — so it moved
+ * here, and `scripts/lite.ts` and the API routes are both callers.
+ *
+ * Two things the split has to respect:
+ *
+ *   - A run takes minutes, so the thing that starts it cannot be the thing that
+ *     waits for it. `createRun` claims a run id and returns; `executeRun` does
+ *     the work. A browser gets its id in a few milliseconds and watches.
+ *   - Progress has to survive the process. A `next dev` restart, a crash, a
+ *     closed tab: the run's phase is on disk in `status.json`, not in a Map in
+ *     memory, so whatever is watching can pick the thread back up.
+ */
+
+export type Phase =
+  | "queued"
+  | "extracting"
+  | "thinking"
+  | "rendering"
+  | "done"
+  | "failed";
+
+export type RunRequest = {
+  /** Path to the source document, as given. */
+  file: string;
+  /** Its basename, which is what the campaign document records. */
+  source: string;
+  /** The document's name without extension: the key for briefs, brand assets and verdicts. */
+  stem: string;
+  mode: Mode;
+  count: number;
+  steer?: string;
+  /** Stop after the thinking: copy and image prompts, no pixels. */
+  ideasOnly: boolean;
+  quality: Quality;
+  logo?: string;
+  look?: string;
+  /**
+   * Pictures handed to this run, as `<role>:<source>` handles — see
+   * `references.ts`. Kept in the request rather than resolved and forgotten,
+   * so a set drawn tomorrow uses the references the ideas were written with.
+   */
+  references: string[];
+};
+
+/**
+ * The run's own progress file. Written by us, read by us — the UI polls it, and
+ * the CLI leaves it behind as a record of how a run ended.
+ */
+export type RunStatus = {
+  runId: string;
+  request: RunRequest;
+  phase: Phase;
+  detail: string;
+  startedAt: string;
+  updatedAt: string;
+  /** Set when the phase is "failed": the sentence to show the person. */
+  error?: string;
+  /** Said out loud when a run was asked for pixels and could not have them. */
+  budgetNote?: string;
+  /** Asset fallbacks, missing logos, short documents: things worth seeing. */
+  notes: string[];
+};
+
+export type RunEvent =
+  | { kind: "phase"; phase: Phase; detail: string }
+  | { kind: "note"; text: string }
+  | { kind: "extracted"; chars: number; from: string }
+  | { kind: "campaign"; campaign: LiteCampaign }
+  | { kind: "spend"; label: string; usd: number }
+  | { kind: "rendering"; count: number; estimate: number }
+  | { kind: "rendered"; saved: string[]; failed: string[] };
+
+/** Where a caller takes its own output from. The CLI prints; the UI ignores it. */
+export type Reporter = (e: RunEvent) => void;
+
+// ── status on disk ────────────────────────────────────────────────────────────
+
+export async function readStatus(runId: string): Promise<RunStatus | null> {
+  try {
+    const raw = await readFile(path.join(runDir(runId), "status.json"), "utf8");
+    return JSON.parse(raw) as RunStatus;
+  } catch {
+    return null;
+  }
+}
+
+async function writeStatus(
+  runId: string,
+  patch: Partial<RunStatus>,
+): Promise<RunStatus> {
+  const prior = await readStatus(runId);
+  if (!prior) throw new Error(`run ${runId} has no status.json`);
+  const next: RunStatus = {
+    ...prior,
+    ...patch,
+    notes: patch.notes ?? prior.notes,
+    updatedAt: new Date().toISOString(),
+  };
+  await saveJson(runId, "status", next);
+  return next;
+}
+
+/**
+ * Write a failure onto a run nobody is waiting for any more.
+ *
+ * The route that starts a run answers the browser before the work finishes, so
+ * by the time something breaks there is no request left to throw to: the status
+ * file is the only place a failure can be reported from. Swallows its own
+ * errors for the same reason — there is nowhere left to report them either.
+ */
+export async function markFailed(runId: string, message: string): Promise<void> {
+  await writeStatus(runId, {
+    phase: "failed",
+    detail: "the run stopped",
+    error: message,
+  }).catch(() => {});
+}
+
+// ── starting a run ────────────────────────────────────────────────────────────
+
+/**
+ * Claim a run id, make its folder, and record what was asked for. Cheap and
+ * immediate: nothing here calls a model or reads the document.
+ */
+export async function createRun(
+  req: Omit<RunRequest, "source" | "stem">,
+): Promise<string> {
+  const stem = path.parse(req.file).name;
+  const runId = newRunId(`${stem}-lite`);
+  await initRun(runId);
+  const now = new Date().toISOString();
+  const status: RunStatus = {
+    runId,
+    request: { ...req, source: path.basename(req.file), stem },
+    phase: "queued",
+    detail: "waiting to start",
+    startedAt: now,
+    updatedAt: now,
+    notes: [],
+  };
+  await saveJson(runId, "status", status);
+  return runId;
+}
+
+/**
+ * Do the run that `createRun` wrote down. Never throws: a failure lands in
+ * `status.json` as a sentence, because the only thing watching may be a browser
+ * polling that file.
+ */
+export async function executeRun(
+  runId: string,
+  report: Reporter = () => {},
+): Promise<void> {
+  const status = await readStatus(runId);
+  if (!status) throw new Error(`run ${runId} has no status.json`);
+  const req = status.request;
+  const notes: string[] = [];
+
+  const phase = async (p: Phase, detail: string) => {
+    report({ kind: "phase", phase: p, detail });
+    await writeStatus(runId, { phase: p, detail, notes });
+  };
+  const note = async (text: string) => {
+    notes.push(text);
+    report({ kind: "note", text });
+  };
+
+  try {
+    // The mark and the close line are composited after the render rather than
+    // drawn by the image model, which dropped the close line in three of the
+    // first five frames and cannot draw a real mark at all. A missing file
+    // costs you that element, not the run.
+    // Resolved before anything is paid for: a handle that no longer points at
+    // a file becomes a note here, where it is cheap, rather than a failure
+    // halfway through a set of renders.
+    const { refs, notes } = await resolveReferences({
+      stem: req.stem,
+      handles: req.references,
+    });
+    for (const n of notes) await note(n);
+
+    const assets = await loadBrandAssets({
+      logo: req.logo,
+      look: req.look,
+      brand: req.stem,
+      references: refs,
+    });
+    for (const n of assets.notes) await note(n);
+
+    // What every frame carries: the standing look, plus whatever was picked.
+    const attached = refs.length + (assets.look ? 1 : 0);
+
+    await phase("extracting", `reading ${req.source}`);
+    const { text, kind } = await extractText(req.file);
+    if (text.trim().length < 200) {
+      // A scanned deck has no text layer at all. Better to say so than to send
+      // three words to the model and bill for a confident guess.
+      throw new Error(
+        `Only ${text.trim().length} characters came out of ${req.source}. If it is a ` +
+          "scanned or image-only document there is no text layer to read — paste the " +
+          "content into a .txt and use that, or use the full pipeline, which reads " +
+          "pages as images.",
+      );
+    }
+    await saveText(runId, "source.txt", text);
+    report({ kind: "extracted", chars: text.length, from: kind });
+
+    const brief = await briefText(req.file);
+    if (brief) await note(`standing brief read · ${brief.length} chars`);
+
+    await phase(
+      "thinking",
+      `one Claude call: brief, idea and ${req.count} image prompts`,
+    );
+    const campaign = await liteCampaign({
+      runId,
+      source: req.source,
+      text,
+      count: req.count,
+      mode: req.mode,
+      brief,
+      verdicts: await loadVerdicts(req.stem),
+      // The same reference the renders inherit their look from. The creative
+      // director sees it first, so the ideas are made knowing what this client
+      // has already published rather than discovering it at render time.
+      look: assets.look,
+      // The pack shot changes what the ideas are, not just how they are drawn:
+      // "build a frame around this bottle" is a brief, not a render setting.
+      references: refs,
+      steer: req.steer,
+    });
+    report({ kind: "campaign", campaign });
+
+    const afterText = await runCost(runId);
+    report({ kind: "spend", label: "text", usd: afterText.total });
+
+    let saved: string[] = [];
+    let failed: string[] = [];
+    let budgetNote: string | undefined;
+
+    if (req.ideasOnly) {
+      await phase("rendering", "ideas only: nothing to draw");
+    } else {
+      const over = overBudget({
+        spent: afterText.total,
+        count: req.count,
+        quality: req.quality,
+        references: attached,
+      });
+      if (over) {
+        // The thinking is paid for and cannot be repeated — asking again gives
+        // different ideas — so a budget stop keeps it and says why no pixels
+        // followed. The prompts stay on disk and can be rendered later.
+        budgetNote = over;
+        await note(over);
+        await phase("rendering", "stopped short of the renders: over budget");
+      } else {
+        const each = perImageCost(req.quality, attached);
+        report({
+          kind: "rendering",
+          count: campaign.creatives.length,
+          estimate: campaign.creatives.length * each,
+        });
+        await phase(
+          "rendering",
+          `drawing ${campaign.creatives.length} frames (~${inr(campaign.creatives.length * each)})`,
+        );
+        ({ saved, failed } = await liteRender({
+          runId,
+          campaign,
+          quality: req.quality,
+          assets,
+        }));
+        report({ kind: "rendered", saved, failed });
+        for (const f of failed) await note(f);
+      }
+    }
+
+    // Nothing was drawn, and nothing was meant to be: the document says so once
+    // at the top rather than reporting every frame as a failure.
+    const nothingDrawn = req.ideasOnly || Boolean(budgetNote);
+    await liteMarkdown({
+      runId,
+      campaign,
+      source: req.source,
+      saved,
+      mode: req.mode,
+      ideasOnly: nothingDrawn,
+      references: refs,
+    });
+
+    await writeStatus(runId, {
+      phase: "done",
+      detail: nothingDrawn
+        ? `${campaign.creatives.length} ideas with image prompts, nothing drawn`
+        : `${saved.length} of ${campaign.creatives.length} frames drawn`,
+      notes,
+      budgetNote,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await writeStatus(runId, {
+      phase: "failed",
+      detail: "the run stopped",
+      error: message,
+      notes,
+    });
+    report({ kind: "note", text: message });
+  }
+}
+
+// ── rendering a campaign that already exists ──────────────────────────────────
+
+export async function loadCampaign(runId: string): Promise<LiteCampaign> {
+  return JSON.parse(
+    await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
+  ) as LiteCampaign;
+}
+
+/** Which frames of a run are on disk. The honest answer to "is it drawn yet". */
+export async function renderedFrames(runId: string): Promise<string[]> {
+  const files = await readdir(path.join(runDir(runId), "images")).catch(
+    () => [] as string[],
+  );
+  return files.filter((f) => f.endsWith(".png")).map((f) => f.replace(/\.png$/, ""));
+}
+
+/**
+ * Draw the prompts a run already wrote.
+ *
+ * This is what makes the ideas-only path worth having. The text leg is the
+ * expensive, non-repeatable half: ask for the ideas again and you get different
+ * ones, so "render the two I just read" was impossible without paying to
+ * re-roll and hoping. The campaign is already on disk in full, prompts
+ * included, so this reads it back and goes straight to pixels — no model call,
+ * no new run folder, no chance of rendering something other than what was
+ * approved.
+ */
+export async function renderExisting(opts: {
+  runId: string;
+  quality: Quality;
+  /** Render frames that already exist, and pay for them twice. */
+  again?: boolean;
+  logo?: string;
+  look?: string;
+  report?: Reporter;
+}): Promise<{ saved: string[]; failed: string[] }> {
+  const report = opts.report ?? (() => {});
+  const { runId } = opts;
+  const campaign = await loadCampaign(runId);
+  const status = await readStatus(runId);
+  const stem = stemFromRunId(runId);
+
+  // The references the ideas were written with, read back off the run rather
+  // than asked for again. A frame built around a pack shot is wrong without it,
+  // and the person clicking "draw these" a day later is not being asked to
+  // remember which pictures yesterday's ideas assumed.
+  const { refs, notes } = await resolveReferences({
+    stem,
+    handles: status?.request.references ?? [],
+  });
+  for (const n of notes) report({ kind: "note", text: n });
+
+  const assets = await loadBrandAssets({
+    logo: opts.logo,
+    look: opts.look,
+    brand: stem,
+    references: refs,
+  });
+  for (const n of assets.notes) report({ kind: "note", text: n });
+  const attached = refs.length + (assets.look ? 1 : 0);
+
+  // Rendering a run that already has frames is paying twice for the same
+  // pictures. It is a legitimate thing to want — a failed frame, a changed
+  // prompt — so it is allowed, but only when it is asked for by name.
+  const done = await renderedFrames(runId);
+  if (done.length > 0 && !opts.again) {
+    throw new Error(
+      `${runId} already has ${done.length} drawn frame(s). Rendering again would bill ` +
+        "for the same pictures. Ask for it again explicitly if that is what you want, " +
+        "or re-place the mark and close line, which is free.",
+    );
+  }
+
+  const spent = await runCost(runId);
+  const n = campaign.creatives.length;
+  const each = perImageCost(opts.quality, attached);
+  const over = overBudget({
+    spent: spent.total,
+    count: n,
+    quality: opts.quality,
+    references: attached,
+  });
+  if (over) throw new Error(over);
+
+  if (status) {
+    await writeStatus(runId, {
+      phase: "rendering",
+      detail: `drawing ${n} approved frames (~${inr(n * each)})`,
+    });
+  }
+  report({ kind: "rendering", count: n, estimate: n * each });
+
+  let saved: string[] = [];
+  let failed: string[] = [];
+  try {
+    ({ saved, failed } = await liteRender({
+      runId,
+      campaign,
+      quality: opts.quality,
+      assets,
+    }));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (status) {
+      await writeStatus(runId, {
+        phase: "failed",
+        detail: "the renders stopped",
+        error: message,
+      });
+    }
+    throw err;
+  }
+  report({ kind: "rendered", saved, failed });
+
+  // Rewrite campaign.md so it links the frames instead of saying none were
+  // drawn. The saved campaign holds the creatives but not the run's own
+  // provenance line, so the document filename and the register come back off
+  // the `_From x.pdf · N creatives · <register>` line already written. Nothing
+  // to persist, nothing to pass twice.
+  const priorMd = await readFile(
+    path.join(runDir(runId), "campaign.md"),
+    "utf8",
+  ).catch(() => "");
+  const prov = /_From (.+?) [^ ]+ \d+ creatives [^ ]+ (\S+) register/.exec(priorMd);
+  await liteMarkdown({
+    runId,
+    campaign,
+    source: prov?.[1] ?? status?.request.source ?? `${stemFromRunId(runId)}.pdf`,
+    saved,
+    mode: prov?.[2] ?? status?.request.mode ?? "conceptual",
+    references: refs,
+  });
+
+  if (status) {
+    await writeStatus(runId, {
+      phase: "done",
+      detail: `${saved.length} of ${n} frames drawn`,
+      budgetNote: undefined,
+    });
+  }
+  return { saved, failed };
+}
+
+// ── listing what has been made ────────────────────────────────────────────────
+
+export type RunSummary = {
+  runId: string;
+  stem: string;
+  phase: Phase;
+  detail: string;
+  source: string;
+  mode: string;
+  ideasOnly: boolean;
+  creatives: number;
+  images: number;
+  bigIdea?: string;
+  tagline?: string;
+  brand?: string;
+  costUsd: number;
+  updatedAt: string;
+  /**
+   * In progress, but nothing has touched it for a while. A `next dev` restart
+   * kills a run mid-flight and there is no way to tell that from a slow render,
+   * so the UI says "stalled?" rather than lying in either direction.
+   */
+  stale: boolean;
+};
+
+const STALE_AFTER_MS = 6 * 60 * 1000;
+
+/**
+ * Every lite run on disk, newest first. The run id starts with a sortable
+ * timestamp, so the sort is the directory name.
+ */
+export async function listRuns(limit = 40): Promise<RunSummary[]> {
+  const entries = await readdir(RUNS_DIR, { withFileTypes: true }).catch(
+    () => [],
+  );
+  const dirs = entries
+    .filter((e) => e.isDirectory() && !e.name.startsWith("_"))
+    .map((e) => e.name)
+    .sort()
+    .reverse();
+
+  const out: RunSummary[] = [];
+  for (const runId of dirs) {
+    if (out.length >= limit) break;
+    const summary = await summarise(runId);
+    if (summary) out.push(summary);
+  }
+  return out;
+}
+
+export async function summarise(runId: string): Promise<RunSummary | null> {
+  const status = await readStatus(runId);
+  const campaign = await loadCampaign(runId).catch(() => null);
+  // A folder with neither is not a lite run: an older full-pipeline run, or a
+  // fixture. Nothing to show.
+  if (!status && !campaign) return null;
+
+  const images = (await renderedFrames(runId)).length;
+  const cost = await runCost(runId);
+  const updatedAt =
+    status?.updatedAt ??
+    (await stat(runDir(runId))
+      .then((s) => s.mtime.toISOString())
+      .catch(() => new Date(0).toISOString()));
+  const running =
+    status?.phase === "queued" ||
+    status?.phase === "extracting" ||
+    status?.phase === "thinking" ||
+    status?.phase === "rendering";
+
+  return {
+    runId,
+    stem: status?.request.stem ?? stemFromRunId(runId),
+    phase: status?.phase ?? (campaign ? "done" : "failed"),
+    detail: status?.detail ?? (campaign ? "made before runs kept a status" : ""),
+    source: status?.request.source ?? "",
+    mode: status?.request.mode ?? "",
+    ideasOnly: status?.request.ideasOnly ?? images === 0,
+    creatives: campaign?.creatives.length ?? 0,
+    images,
+    bigIdea: campaign?.bigIdea,
+    tagline: campaign?.tagline,
+    brand: campaign?.brand.name,
+    costUsd: cost.total,
+    updatedAt,
+    stale: running && Date.now() - Date.parse(updatedAt) > STALE_AFTER_MS,
+  };
+}
+
+// Both of these moved to the store, which is where run ids are made: the
+// reference module needs them and cannot import this one without a cycle.
+// Re-exported because every route already asks this module for them.
+export { isRunId, stemFromRunId };
+
+export { LITE_BUDGET };

@@ -37,6 +37,31 @@ export function runDir(runId: string): string {
   return path.join(RUNS_DIR, runId);
 }
 
+/**
+ * A run id as this program makes them: `20261130-121500-pradhan-lite`.
+ *
+ * Anything that takes one off a URL checks it here first. The id becomes a path
+ * under `runs/`, so an unchecked one is a way to read any file on the machine.
+ */
+export function isRunId(given: string): boolean {
+  return /^\d{8}-\d{6}-[a-z0-9][a-z0-9-]*$/.test(given);
+}
+
+/**
+ * The client's folder, recovered from a run id.
+ *
+ * A run id is `<date>-<time>-<stem>-lite`, so the stem is what is left after the
+ * two numeric segments and the suffix come off. The brand's assets, its
+ * reference images and its feedback file are all keyed on it, which is why
+ * rendering a saved campaign needs no extra argument.
+ */
+export function stemFromRunId(runId: string): string {
+  return runId
+    .split("-")
+    .filter((p) => !/^\d+$/.test(p) && p !== "lite")
+    .join("-");
+}
+
 export function slugify(input: string): string {
   return (
     input

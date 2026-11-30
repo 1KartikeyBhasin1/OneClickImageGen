@@ -50,3 +50,22 @@ export const MAX_RENDERS_PER_RUN = Number(process.env.MAX_RENDERS_PER_RUN ?? 48)
 
 /** Where run artifacts live in local dev. */
 export const RUNS_DIR = process.env.RUNS_DIR ?? "runs";
+
+/**
+ * Where client documents live, and where the UI puts an uploaded one.
+ *
+ * The folder is a convention the rest of the pipeline already depends on: a
+ * standing brief is `<stem>.brief.md` beside the document, and the brand's mark
+ * and look reference are found under `brand/<stem>/`. An upload that landed
+ * anywhere else would quietly lose both, so it lands here.
+ */
+export const DECKS_DIR = process.env.DECKS_DIR ?? "decks";
+
+/**
+ * Where a client's own material lives: the mark, the look reference, and the
+ * reference library under `brand/<stem>/references/`.
+ *
+ * Kept as one constant because a mark must never fall back to another client's
+ * folder, and the loader enforces that by building every path from here.
+ */
+export const BRAND_DIR = process.env.BRAND_DIR ?? "brand";
