@@ -11,6 +11,7 @@ import {
   liteCampaign,
   liteMarkdown,
   liteRender,
+  withWords,
   type LiteCampaign,
   type Mode,
   type Quality,
@@ -64,6 +65,14 @@ export type RunRequest = {
   mode: Mode;
   count: number;
   steer?: string;
+  /**
+   * Art direction for the pictures: what has to be in the frame, and how it
+   * should look. Where `steer` is spent on the one call that writes the ideas,
+   * this is attached to every render as well — see `artBlock` in pipeline.ts.
+   * Kept in the request, like the references, so a set drawn tomorrow is drawn
+   * to the direction the ideas were written to.
+   */
+  artNote?: string;
   /** Stop after the thinking: copy and image prompts, no pixels. */
   ideasOnly: boolean;
   quality: Quality;
@@ -75,6 +84,15 @@ export type RunRequest = {
    * so a set drawn tomorrow uses the references the ideas were written with.
    */
   references: string[];
+  /**
+   * Whether `path/<anywhere on disk>` handles in `references` may be read.
+   * True only for a run started from the CLI, which is already running as
+   * whoever typed it; a path that arrived over HTTP is a way to read any file
+   * on the machine and stays refused. Kept on the request because a run is
+   * resolved again when it is rendered or re-rendered a day later, and the
+   * references it was written with have to survive that.
+   */
+  fromCli?: boolean;
 };
 
 /**
@@ -201,16 +219,16 @@ export async function executeRun(
   };
 
   try {
-    // The mark and the close line are composited after the render rather than
-    // drawn by the image model, which dropped the close line in three of the
-    // first five frames and cannot draw a real mark at all. A missing file
-    // costs you that element, not the run.
+    // A supplied brand mark is composited after the render rather than drawn,
+    // because an image model cannot draw a real mark. Every word in the frame
+    // is drawn. A missing logo file costs you the mark, not the run.
     // Resolved before anything is paid for: a handle that no longer points at
     // a file becomes a note here, where it is cheap, rather than a failure
     // halfway through a set of renders.
     const { refs, notes } = await resolveReferences({
       stem: req.stem,
       handles: req.references,
+      allowPaths: req.fromCli,
     });
     for (const n of notes) await note(n);
 
@@ -222,8 +240,10 @@ export async function executeRun(
     });
     for (const n of assets.notes) await note(n);
 
-    // What every frame carries: the standing look, plus whatever was picked.
-    const attached = refs.length + (assets.look ? 1 : 0);
+    // What every frame carries: the standing look and this brand's cast, plus
+    // whatever was picked. Each one is billed on every frame of the set.
+    const attached =
+      refs.length + (assets.look ? 1 : 0) + (assets.cast ? 1 : 0);
 
     await phase("extracting", `reading ${req.source}`);
     const { text, kind } = await extractText(req.file);
@@ -259,10 +279,17 @@ export async function executeRun(
       // director sees it first, so the ideas are made knowing what this client
       // has already published rather than discovering it at render time.
       look: assets.look,
+      // Characters change what the ideas are, not only how they are drawn, so
+      // the director meets them before writing rather than at render time.
+      cast: assets.cast,
       // The pack shot changes what the ideas are, not just how they are drawn:
       // "build a frame around this bottle" is a brief, not a render setting.
       references: refs,
       steer: req.steer,
+      artNote: req.artNote,
+      // Whether a corner of every frame is spoken for. With no mark on disk
+      // nothing is composited at all, and the layout is wholly the model's.
+      hasMark: Boolean(assets.logo || assets.logoLight),
     });
     report({ kind: "campaign", campaign });
 
@@ -305,6 +332,7 @@ export async function executeRun(
           campaign,
           quality: req.quality,
           assets,
+          artNote: req.artNote,
         }));
         report({ kind: "rendered", saved, failed });
         for (const f of failed) await note(f);
@@ -322,6 +350,7 @@ export async function executeRun(
       mode: req.mode,
       ideasOnly: nothingDrawn,
       references: refs,
+      artNote: req.artNote,
     });
 
     await writeStatus(runId, {
@@ -347,9 +376,13 @@ export async function executeRun(
 // ── rendering a campaign that already exists ──────────────────────────────────
 
 export async function loadCampaign(runId: string): Promise<LiteCampaign> {
-  return JSON.parse(
-    await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
-  ) as LiteCampaign;
+  // Read through `withWords`, so a run made before the copy was freed of its
+  // headline-and-support-line shape still opens, tweaks and re-renders.
+  return withWords(
+    JSON.parse(
+      await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
+    ) as LiteCampaign,
+  );
 }
 
 /** Which frames of a run are on disk. The honest answer to "is it drawn yet". */
@@ -378,6 +411,14 @@ export async function renderExisting(opts: {
   again?: boolean;
   logo?: string;
   look?: string;
+  /**
+   * Art direction for this draw. Given, it replaces whatever the run was
+   * started with — the prompts are on disk and unchanged, so this is the one
+   * thing you can still change about the picture without paying to think
+   * again. Omitted, the run's own direction is read back off its request, so a
+   * set drawn a day later is drawn to what the ideas were written to.
+   */
+  artNote?: string;
   report?: Reporter;
 }): Promise<{ saved: string[]; failed: string[] }> {
   const report = opts.report ?? (() => {});
@@ -385,6 +426,7 @@ export async function renderExisting(opts: {
   const campaign = await loadCampaign(runId);
   const status = await readStatus(runId);
   const stem = stemFromRunId(runId);
+  const artNote = opts.artNote?.trim() || status?.request.artNote;
 
   // The references the ideas were written with, read back off the run rather
   // than asked for again. A frame built around a pack shot is wrong without it,
@@ -393,6 +435,7 @@ export async function renderExisting(opts: {
   const { refs, notes } = await resolveReferences({
     stem,
     handles: status?.request.references ?? [],
+    allowPaths: status?.request.fromCli,
   });
   for (const n of notes) report({ kind: "note", text: n });
 
@@ -403,7 +446,7 @@ export async function renderExisting(opts: {
     references: refs,
   });
   for (const n of assets.notes) report({ kind: "note", text: n });
-  const attached = refs.length + (assets.look ? 1 : 0);
+  const attached = refs.length + (assets.look ? 1 : 0) + (assets.cast ? 1 : 0);
 
   // Rendering a run that already has frames is paying twice for the same
   // pictures. It is a legitimate thing to want — a failed frame, a changed
@@ -413,7 +456,7 @@ export async function renderExisting(opts: {
     throw new Error(
       `${runId} already has ${done.length} drawn frame(s). Rendering again would bill ` +
         "for the same pictures. Ask for it again explicitly if that is what you want, " +
-        "or re-place the mark and close line, which is free.",
+        "or change one frame with a tweak instead.",
     );
   }
 
@@ -432,6 +475,12 @@ export async function renderExisting(opts: {
     await writeStatus(runId, {
       phase: "rendering",
       detail: `drawing ${n} approved frames (~${inr(n * each)})`,
+      // Direction given at the draw replaces what the run recorded, so the run
+      // page shows what these frames were actually drawn to rather than what
+      // was asked for yesterday.
+      ...(artNote !== status.request.artNote
+        ? { request: { ...status.request, artNote } }
+        : {}),
     });
   }
   report({ kind: "rendering", count: n, estimate: n * each });
@@ -444,6 +493,7 @@ export async function renderExisting(opts: {
       campaign,
       quality: opts.quality,
       assets,
+      artNote,
     }));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -475,6 +525,7 @@ export async function renderExisting(opts: {
     saved,
     mode: prov?.[2] ?? status?.request.mode ?? "conceptual",
     references: refs,
+    artNote,
   });
 
   if (status) {

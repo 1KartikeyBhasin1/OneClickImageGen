@@ -49,6 +49,8 @@ export default function NewRun(props: {
   referenceThinking: number;
   /** Rupees to the dollar, read on the server and handed down. */
   rate: number;
+  /** How long the art note may be, from the pipeline that appends it. */
+  artLimit: number;
 }) {
   const router = useRouter();
   const first = props.documents[0];
@@ -59,6 +61,7 @@ export default function NewRun(props: {
   );
   const [count, setCount] = useState(2);
   const [steer, setSteer] = useState("");
+  const [artNote, setArtNote] = useState("");
   const [draw, setDraw] = useState(false);
   const [quality, setQuality] = useState<Quality>("high");
   const [busy, setBusy] = useState(false);
@@ -160,10 +163,14 @@ export default function NewRun(props: {
   }
 
   const chosen = Object.entries(picked);
-  // The standing look reference is applied whether or not anything is picked
-  // here, so it is counted: the price of a frame starts one reference high.
+  // The standing look reference and this brand's cast are both applied whether
+  // or not anything is picked here, so both are counted: the price of a frame
+  // starts as high as the brand's own standing attachments.
   const attached =
-    chosen.length + pending.length + (library?.standingLook ? 1 : 0);
+    chosen.length +
+    pending.length +
+    (library?.standingLook ? 1 : 0) +
+    (library?.standingCast ? 1 : 0);
   const inFrame =
     chosen.filter(([, role]) => role === "frame").length +
     pending.filter((p) => p.role === "frame").length;
@@ -234,6 +241,7 @@ export default function NewRun(props: {
     body.set("quality", quality);
     body.set("ideasOnly", draw ? "0" : "1");
     if (steer.trim()) body.set("steer", steer.trim());
+    if (artNote.trim()) body.set("artNote", artNote.trim());
     for (const [src, role] of chosen) body.append("references", `${role}:${src}`);
     // Kept in this client's reference folder on the way through, so the next
     // run for this brand is offered them without another upload.
@@ -499,6 +507,15 @@ export default function NewRun(props: {
           </p>
         ) : null}
 
+        {library?.standingCast ? (
+          <p className="note">
+            This brand has characters in <code>brand/{library.stem}/cast.png</code>.
+            They are attached to every frame so that a frame using them draws
+            them right — which frames use them is a decision for the work, not
+            a rule.
+          </p>
+        ) : null}
+
         {library && library.brand.length > 0 ? (
           <>
             <p className="label">This brand&rsquo;s pictures</p>
@@ -652,6 +669,36 @@ export default function NewRun(props: {
             />
           </label>
         </div>
+
+        {/* The one above is read by the writer and spent there. This one is
+            attached to every render as well, which is the only way a note
+            about the picture reaches the model that draws it. */}
+        <label className="field" style={{ marginTop: 14 }}>
+          <span>What the picture shows, and how it looks (optional)</span>
+          <textarea
+            value={artNote}
+            rows={4}
+            maxLength={props.artLimit}
+            onChange={(e) => setArtNote(e.currentTarget.value)}
+            placeholder={
+              "The bottle on a wet marble counter, overcast light from the left, shot from just above. " +
+              "Cooler than the deck's palette. Nobody in frame."
+            }
+          />
+          <span className="hint">
+            Goes into the prompt for every frame, word for word, and outranks
+            the scene the writer invents where the two disagree. Where the type
+            sits is the picture's business — say what the frame should look
+            like and it will compose the words into it. What those words say is
+            not its to change; ask for copy in the box above instead.
+            {artNote.trim().length > 0 ? (
+              <>
+                {" "}
+                {artNote.trim().length} of {props.artLimit} characters.
+              </>
+            ) : null}
+          </span>
+        </label>
       </fieldset>
 
       <fieldset>

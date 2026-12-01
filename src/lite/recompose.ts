@@ -5,10 +5,10 @@ import { runDir, saveBinary } from "../run/store.ts";
 import { applyLockup, type BrandAssets } from "./lockup.ts";
 
 /**
- * Re-place the mark and the close line on frames that were already paid for.
+ * Re-place the brand mark on frames that were already paid for.
  *
  * Four runs on 2026-11-27 cost $0.17 each to verify changes that touched only
- * the compositing step — type contrast, the close line, where the mark sits.
+ * the compositing step — where the mark sits, which version of it is used.
  * Worse, cross-run memory means a re-run never reproduces the creative it is
  * supposed to be checking, so each one answered a question nobody asked. The
  * bare render is now kept at `images/raw/`, which makes every one of those
@@ -64,10 +64,14 @@ export async function recompose(opts: {
   runId: string;
   assets: BrandAssets;
 }): Promise<{ done: string[]; skipped: string[] }> {
+  // With no mark on disk this writes each raw render back over its finished
+  // frame, which is not a no-op: it is how a set drawn when something was
+  // still being composited on top gets that something taken off, free, from
+  // the copy that was kept before it was placed.
   const dir = runDir(opts.runId);
   const campaign = JSON.parse(
     await readFile(path.join(dir, "lite-campaign.json"), "utf-8"),
-  ) as { creatives: { id: string; closeLine: string }[] };
+  ) as { creatives: { id: string }[] };
 
   const done: string[] = [];
   const skipped: string[] = [];
@@ -82,7 +86,6 @@ export async function recompose(opts: {
     }
     const lock = await applyLockup({
       png,
-      closeLine: c.closeLine,
       logo: opts.assets.logo,
       logoLight: opts.assets.logoLight,
     });

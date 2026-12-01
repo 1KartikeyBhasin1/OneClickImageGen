@@ -29,8 +29,12 @@ export type MarkInput = {
   slug: string;
   verdict: Verdict;
   note?: string;
-  /** Pulled off the run manifest so the entry can stand on its own later. */
-  headline?: string;
+  /**
+   * Pulled off the run manifest so the entry can stand on its own later. The
+   * longest line the frame said — frames have no headline field, so this is
+   * whatever identifies it to a person reading the file back.
+   */
+  line?: string;
   treatment?: string;
   subject?: string;
   aspect?: string;
@@ -118,7 +122,7 @@ export async function mark(input: MarkInput): Promise<string> {
 
   const entry = [
     ``,
-    `## ${input.verdict === "good" ? "Liked" : "Rejected"} — ${input.headline ?? input.slug}`,
+    `## ${input.verdict === "good" ? "Liked" : "Rejected"} — ${input.line ?? input.slug}`,
     ``,
     `*${when} · \`${input.runId}/${input.slug}\`${facts ? ` · ${facts}` : ""}*`,
     ``,

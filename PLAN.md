@@ -232,6 +232,129 @@ Assume 12 stills, 3 carousels × 5 slides, 3 reel packs × 3 key-frames = **36 r
 | Phase B — images, 36 renders mixed sunburst/flare | **$5 – 9** |
 | **Total** | **≈ $8 – 15** |
 
+### A brand whose characters are half the brand — 2026-12-01
+
+The Caring Touch is a dental and eye practice whose communication is built on
+two characters, Smiley and Blinky. The brief arrived with them drawn on a
+sheet, and the obvious place to put that sheet was the reference library, where
+somebody has to remember to tick it before every run. A mascot that is in the
+work only when the operator remembers is not a mascot, and a frame that draws
+one from memory gets the eyes wrong.
+
+So a brand can now have a cast, `brand/<stem>/cast.png`, which loads like the
+mark and attaches like a reference: shown to the director before the ideas are
+written, attached to every render, and never falling back to the root folder,
+because one brand's characters in another brand's work is worse than none.
+
+**It is attached, and that is all it is.** Both the thinking block and the
+render note say in as many words that this is not an instruction to put them in
+the picture — which frames carry the cast, which character, doing what and at
+what size, is the brief's business and the director's. The render note goes
+further and says that if the scene does not mention them they are not in the
+frame, because a reference image in the attachment list is a strong pull toward
+drawing it.
+
+**What it costs:** a reference billed on every frame of every set for that
+client, the same way the standing look is. The new-run form counts it in the
+price before anything is picked.
+
+The alternative was a flag — "use the characters" — and that is the thing this
+codebase keeps learning not to build. A flag would have made the decision once,
+in the UI, for every frame of every set, which is how six identical insets in
+six corners happen.
+
+### Every frame was a big line with a small line under it — 2026-12-01
+
+Two frames came back from the same run: a boy between two doors, a notebook
+with both columns rubbed out. Different ideas, different constructions, and
+the same creative — a headline, a support line beneath it, one word of the
+headline tinted. The objection was that every set looks like this, and it was
+right, because the schema could not express anything else. `headline` was a
+required string under 40 characters. `supportLine` was described as "the line
+under the headline". `accentWord` was "one word, copied verbatim from
+headline, set in accentHex while the rest stays white" — which is why one word
+in every frame of every set for every client has been a different colour. The
+house direction said **Two lines, always**, and the word-count rule said "the
+headline and the support line, and at most one more short element". A director
+working inside that cannot invent a frame that is a paragraph, or a label on
+an object, or one word, or silent. There was no decision to make.
+
+**A schema is not a neutral container.** Every required field is an
+instruction, and a field named after a layout slot is a layout instruction
+given to every frame of every brand forever. Freeing the composition while the
+fields still named the parts bought nothing: the model was placing a headline
+and a support line wherever it liked.
+
+So the slots are gone. A creative now carries `words`: a list, in reading
+order, of every piece of type in the frame, each with the words themselves and
+a note on what that piece is doing **in this frame, in the director's own
+words** — not a slot name. One item or eight. A paragraph. An empty list, when
+the picture is stronger silent. `accentWord` is deleted; `accentHex` survives
+as the creative's colour, and where it goes is a composition decision stated
+in the prompt.
+
+The guard got better out of it rather than worse. `promptGaps` used to check a
+headline and a support line, with a special case for the headline arriving
+split around its tinted word. It now walks the list: whatever the director
+recorded as being in the frame has to be quoted in the prompt the renderer is
+sent. The check follows the frame instead of a shape.
+
+**What it cost elsewhere:** `priorWork` remembered earlier runs by headline, so
+it now remembers them by `dominantLine` — the longest thing a frame said,
+which is a weaker signal when a frame is mostly type. Verdicts and the run
+page needed the same. And runs made before today have no `words` at all, so
+`loadCampaign` reads them through `withWords`, which translates the old
+fields into a list on the way in. Nothing on disk is rewritten: a finished run
+is the record of what was made and what it cost, and migrating it in place
+would be editing history to match today's schema.
+
+**What this re-opens:** the two-line rule existed because a reader scrolling
+past should not have to decode a metaphor to find out what is being sold. That
+requirement is still in the house direction, stated as the requirement rather
+than as a layout — *if the picture is oblique, something in the frame is
+plain*. Watch for the frame that is beautiful and says nothing.
+
+### The composited close line came off — 2026-12-01
+
+Every frame this flow had ever produced carried the same small line in a
+corner — `<brand> · <action>` — drawn not by the image model but stamped on
+afterwards by `applyLockup`, at a fixed size, in a corner the creative
+nominated. A Right Step frame came back with it printed across the support
+line the model had already composed, and the objection was not really about
+that frame: **nothing in the UI could move it.** The one element guaranteed to
+be in every frame was the one element nobody could art-direct.
+
+The two entries below are the history of that line, and both were right about
+the problem they were solving. The error was in the remedy. Pulling an element
+out of the render buys reliability — it cannot be dropped, it cannot be
+misspelled — and pays for it in composition: a line placed by code knows
+nothing about the picture under it, so it can only be *fitted* (shrink it,
+scrim it, move it to another corner) and never *composed with*. Type the model
+draws is type the model built the frame around.
+
+So the line is gone, and with it `closeLine`, `closeZone`, the nominated
+corner, the per-pixel ink probe and the shrink-to-fit loop. What replaces it is
+nothing: the brand's name and the call to action are now the director's
+decision, frame by frame, quoted in `imagePrompt` like any other words and
+placed wherever that particular picture has room — or left out of the frame.
+`applyLockup` places one thing, the real brand mark, and only for a brand that
+has supplied one; for a brand that has not, it returns the render untouched.
+
+That last part fixed a second, quieter cost. The reserved top 15% was stated in
+the house doctrine, so it was reserved for **every** brand — including the ones
+with no `logo.png` anywhere on disk, which lost the top of every frame to
+nothing at all. Whether anything is composited is a fact about a folder, so it
+is now passed in at the call (`hasMark`): `markRule()` tells the director which
+world it is composing for, and `markNote()` repeats it to the image model at
+render time. No mark, no reserved anything.
+
+**What this re-opens:** the drop rate that put the line in code to begin with.
+The model dropped the brand sign-off in three of the first five frames when it
+was merely asked for. It may drop it again — the difference is that it is no
+longer mandatory, so a frame without it is a choice rather than a fault, and
+`promptGaps()` still checks that the headline and the support line reached the
+prompt. Watch the next sets for whether the brand ends up named at all.
+
 ### A reserved strip would have made every frame the same - 2026-11-27
 
 A Konkan frame came back with the model's support line sitting on top of the
@@ -559,7 +682,14 @@ The table above is the full eleven-stage pipeline. There is now a second, much
 cheaper entry point for seeing whether an idea is worth paying to make properly:
 
 ```
-npm run lite -- <file.pdf|.txt|.md> [--n 2] [--quality high] [--steer "..."] [--dry]
+npm run lite -- <file.pdf|.txt|.md> [--n 2] [--quality high] [--steer "..."]
+                [--art "..."] [--dry]
+
+  --steer reaches the writer and stops there. --art is appended to every
+  frame’s image prompt as well, which is the only way a note about the
+  picture itself reaches the model that draws it; it outranks the scene,
+  and cannot touch the quoted copy, or the corner a supplied mark is
+  placed into.
 ```
 
 Measured on the Jaladhaara deck, 2 creatives rendered:

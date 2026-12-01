@@ -121,6 +121,61 @@ export async function renderImage(opts: {
 }
 
 /**
+ * Change a frame that already exists, from an instruction.
+ *
+ * The same `edits` endpoint as a reference render, with the finished picture
+ * first instead of a blank canvas: that is what makes this a change to this
+ * picture rather than another draw of the same prompt. No `input_fidelity` —
+ * the hero model 400s on it — and no `markup`, which is the surgical path
+ * below; here the whole frame is open and the prompt is what keeps it still.
+ *
+ * References are accepted but not expected. The frame being edited already
+ * carries the brand's grade and type, so attaching the kit again mostly bills
+ * for pixels the picture is made of.
+ */
+export async function editImage(opts: {
+  image: Buffer;
+  prompt: string;
+  aspect: Aspect;
+  model?: string;
+  quality?: "low" | "medium" | "high" | "xhigh";
+  references?: ImageReference[];
+}): Promise<RenderResult> {
+  const model = opts.model ?? MODELS.imageHero;
+
+  const files = await Promise.all(
+    [
+      { filename: "frame.png", data: opts.image },
+      ...(opts.references ?? []).map((r) => ({
+        filename: r.filename,
+        data: r.data,
+      })),
+    ].map((f) => toFile(f.data, f.filename, { type: "image/png" })),
+  );
+
+  // No `size`. A render asks for 1024x1536 and trims to 4:5 afterwards, so the
+  // frame coming back in is already trimmed — asking for the render size again
+  // would make the model stretch or re-stage the picture to fill a taller
+  // canvas, which is the one thing a correction must not do. Left out, the
+  // edit keeps the proportion it was given.
+  const response = await openai.images.edit({
+    model,
+    image: files,
+    prompt: opts.prompt,
+    ...(opts.quality ? { quality: opts.quality } : {}),
+  });
+
+  // Sized on the way out exactly as a render is, so the changed frame is the
+  // same pixel dimensions as the one it replaces. A frame that quietly changed
+  // size between versions would break every comparison made against it.
+  return {
+    png: await cropToAspect(firstImage(response), opts.aspect),
+    model,
+    ...accountFor(response.usage),
+  };
+}
+
+/**
  * Surgical revision for a QA failure: annotate the region to change on a
  * transparent PNG the same size as the image, and only that region is reworked.
  * `markup` and `mask` are mutually exclusive — never send both.

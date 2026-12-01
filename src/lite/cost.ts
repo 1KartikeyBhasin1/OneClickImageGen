@@ -90,6 +90,37 @@ export function overBudget(opts: {
 }
 
 /**
+ * What one change to a finished frame costs.
+ *
+ * A change is an edit, not a draw: the same output pixels as a render, plus the
+ * frame itself going in as image input. That input is priced exactly like a
+ * reference, because on the way in that is what it is.
+ */
+export function tweakCost(quality: Quality): number {
+  return (QUALITY_COST[quality] ?? 0.05) + REFERENCE_COST;
+}
+
+/**
+ * Whether one more change fits in the budget, and the sentence to say if it
+ * does not.
+ *
+ * Separate from `overBudget` because the arithmetic is the same but the advice
+ * is not: there are no frames to drop and no reference to remove. A run that
+ * has reached its ceiling mid-revision can only be given more room.
+ */
+export function overBudgetTweak(opts: {
+  spent: number;
+  quality: Quality;
+}): string | null {
+  const projected = opts.spent + tweakCost(opts.quality);
+  if (projected <= LITE_BUDGET) return null;
+  return (
+    `That change would put this run near ${inr(projected)}, over the ` +
+    `${inr(LITE_BUDGET)} budget. Raise LITE_BUDGET_INR to keep working on it.`
+  );
+}
+
+/**
  * What the thinking leg costs, give or take: one Sonnet call carrying the
  * document, the house doctrine and the brief.
  *

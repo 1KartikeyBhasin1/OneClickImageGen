@@ -71,21 +71,31 @@ export const LiteCreative = z.object({
         "photograph of nothing, the creative has failed and the picture must " +
         "change. Name what has happened in the frame",
     ),
-  headline: z
-    .string()
+  words: z
+    .array(
+      z.object({
+        text: z
+          .string()
+          .describe("the words themselves, exactly as they are drawn, punctuation and all"),
+        role: z
+          .string()
+          .describe(
+            "what this piece of type is doing in THIS frame, in your own words: " +
+              "'the line that stops the scroll', 'four words in the margin', " +
+              "'what the form actually asks', 'the only sentence in the frame'. " +
+              "Not a slot name",
+          ),
+      }),
+    )
     .describe(
-      "the large line in the frame. Under 40 characters — it has to be drawn, legibly",
-    ),
-  supportLine: z
-    .string()
-    .nullable()
-    .describe(
-      "the line under the headline, and the line that does the explaining: in " +
-        "plain words, what the brand does for this reader and what changes. The " +
-        "headline may be oblique; this never is. Not a rewording of the headline. " +
-        "It is brand copy. It is NOT an app screen: no " +
-        "status, confirmation, booking, date, time, price or field label, and " +
-        "nothing else phrased as output from the product",
+      "every word drawn in this frame, in reading order. THERE IS NO REQUIRED " +
+        "SHAPE: no headline field, no line beneath it, no sign-off, no minimum and " +
+        "no maximum. One element or ten. A single word at the scale of the frame, " +
+        "a paragraph somebody has to stop and read, a label on an object, a line " +
+        "of handwriting, a sentence broken across the picture, or an empty list " +
+        "when the frame is strongest with no type at all. Decide what THIS idea " +
+        "needs, and do not reach for the same arrangement as the frame before it. " +
+        "Whatever is here is quoted in imagePrompt as well",
     ),
   cta: z
     .string()
@@ -93,32 +103,14 @@ export const LiteCreative = z.object({
       "one action, two or three words: the verb this brand wants plus what it acts " +
         'on — "Book a survey", never a bare "Book". Not a slogan',
     ),
-  closeLine: z
-    .string()
-    .describe(
-      "the small line that closes the frame — the brand name and the one action, " +
-        'written as "<brand name> · <action>". This is composited onto the render ' +
-        "afterwards, so it must NOT be quoted in imagePrompt",
-    ),
-  closeZone: z
-    .enum(["bottom-left", "bottom-right", "top-right"])
-    .describe(
-      "which corner of THIS frame you are leaving for the close line, which is " +
-        "composited there afterwards. Keep that one corner quiet in imagePrompt " +
-        "and put none of your own type in it. Everywhere else is yours. Top-left " +
-        "is not offered: the brand mark goes there",
-    ),
   caption: z.string().describe("the post caption, ready to paste"),
   accentHex: z
     .string()
     .regex(HEX)
-    .describe("the single accent for this creative, from the brand's palette"),
-  accentWord: z
-    .string()
-    .nullable()
     .describe(
-      "one word, copied verbatim from headline, set in accentHex while the rest of " +
-        "the headline stays white. The word the idea turns on. Null if none does",
+      "the single accent for this creative, from the brand's palette. Where it " +
+        "goes — a word, a rule, an object, the ground, or nowhere at all — is " +
+        "yours to decide in imagePrompt",
     ),
   subject: z
     .string()
@@ -250,12 +242,12 @@ function sharedSubjects(creatives: LiteCreative[]): string[] {
  * turns a stateless call into one that has to move.
  */
 async function priorWork(sourceStem: string): Promise<{
-  headlines: string[];
+  lines: string[];
   subjects: string[];
   treatments: string[];
   ideas: string[];
 }> {
-  const headlines = new Set<string>();
+  const lines = new Set<string>();
   const subjects = new Set<string>();
   const treatments = new Set<string>();
   const ideas = new Set<string>();
@@ -277,7 +269,8 @@ async function priorWork(sourceStem: string): Promise<{
         const past = JSON.parse(raw) as Partial<LiteCampaign>;
         if (past.bigIdea) ideas.add(past.bigIdea);
         for (const c of past.creatives ?? []) {
-          if (c.headline) headlines.add(c.headline);
+          const line = dominantLine(c);
+          if (line) lines.add(line);
           if (c.subject) subjects.add(c.subject);
           if (c.treatment) treatments.add(c.treatment);
         }
@@ -289,7 +282,7 @@ async function priorWork(sourceStem: string): Promise<{
     // No runs directory yet. First run of a new brand: nothing to avoid.
   }
   return {
-    headlines: [...headlines],
+    lines: [...lines],
     subjects: [...subjects],
     treatments: [...treatments],
     ideas: [...ideas],
@@ -304,7 +297,7 @@ async function priorWork(sourceStem: string): Promise<{
  * doubles the text leg, and a human can see in one glance whether the echo is
  * laziness or the brand's actual line.
  */
-function echoesPrior(headline: string, prior: string[]): string | null {
+function echoesPrior(line: string, prior: string[]): string | null {
   const words = (t: string) =>
     new Set(
       t
@@ -313,7 +306,7 @@ function echoesPrior(headline: string, prior: string[]): string | null {
         .split(/[ ]+/)
         .filter((w) => w.length > 2),
     );
-  const now = words(headline);
+  const now = words(line);
   if (now.size === 0) return null;
   for (const old of prior) {
     const was = words(old);
@@ -326,41 +319,74 @@ function echoesPrior(headline: string, prior: string[]): string | null {
   return null;
 }
 
+/** Whitespace is where a quoted line and a prompt disagree for no reason. */
+const flat = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * The one thing the copy is still checked for: that the words recorded as
+ * being in the frame are the words the renderer was actually asked to draw.
+ *
+ * It used to check a headline and a support line, because those were the only
+ * two things a creative could have. A frame now carries whatever type its idea
+ * needs, so the check follows that list rather than a shape — which is the
+ * point of the list. A prompt may break a long line across several quoted
+ * fragments, so a line that fails whole is tried again piece by piece before
+ * it is reported.
+ */
 function promptGaps(c: LiteCreative): string[] {
+  const prompt = flat(c.imagePrompt);
   const missing: string[] = [];
-  // The headline arrives split, because one word of it is set in the accent
-  // colour and the rest in white — so it is quoted as two fragments and a
-  // whole-string match would fail on every well-formed prompt. Check the
-  // fragments instead.
-  const headlineDrawn = c.accentWord
-    ? c.headline
-        .split(c.accentWord)
-        .map((part) => part.trim())
-        .every((part) => part.length < 2 || c.imagePrompt.includes(part)) &&
-      c.imagePrompt.includes(c.accentWord)
-    : c.imagePrompt.includes(c.headline);
-  if (!headlineDrawn) missing.push("headline");
-  if (c.supportLine && !c.imagePrompt.includes(c.supportLine)) {
-    missing.push("support line");
-  }
-  // The close line is no longer in this list on purpose. It is composited, so
-  // asking the model to draw it would get it drawn underneath the real one.
-  if (c.accentWord && !c.headline.includes(c.accentWord)) {
-    missing.push(`accent word "${c.accentWord}" is not in the headline`);
+  for (const w of c.words) {
+    const whole = flat(w.text);
+    if (whole.length === 0) continue;
+    if (prompt.includes(whole)) continue;
+    const parts = w.text
+      .split(/[\n;]+/)
+      .map(flat)
+      .filter((part) => part.length > 1);
+    if (parts.length > 1 && parts.every((part) => prompt.includes(part))) continue;
+    missing.push(`"${w.text.replace(/\s+/g, " ").trim()}"`);
   }
   return missing;
 }
 
 /**
- * The inverse guard. The close line and the mark are placed in code now, so the
- * one thing that can still go wrong is the model drawing its own underneath
- * them. Strip it rather than report it: an overlapping duplicate ruins a frame
- * that is otherwise fine, and the fix costs nothing.
+ * Runs made before the copy was freed carry `headline`, `supportLine` and
+ * `accentWord`, and no `words`. They are read back as a list so that the run
+ * page, a tweak and a re-render all see one shape, whenever the run was made.
+ *
+ * Nothing is rewritten on disk. A finished run is the record of what was
+ * actually made and what it cost; migrating it in place would edit history to
+ * match today's schema. This translates on the way in instead.
  */
-function stripDrawnClose(c: LiteCreative): boolean {
-  if (!c.imagePrompt.includes(c.closeLine)) return false;
-  c.imagePrompt = c.imagePrompt.split(c.closeLine).join("");
-  return true;
+export function withWords(campaign: LiteCampaign): LiteCampaign {
+  return {
+    ...campaign,
+    creatives: campaign.creatives.map((c) => {
+      if (Array.isArray(c.words)) return c;
+      const old = c as unknown as { headline?: string; supportLine?: string | null };
+      const words = [
+        ...(old.headline ? [{ text: old.headline, role: "headline" }] : []),
+        ...(old.supportLine ? [{ text: old.supportLine, role: "support line" }] : []),
+      ];
+      return { ...c, words };
+    }),
+  };
+}
+
+/**
+ * The longest thing a frame says, which is what an earlier run is remembered
+ * by. Not a headline — there is no such field any more — just the line with
+ * the most in it, which is the one worth not writing twice.
+ */
+export function dominantLine(c: {
+  words?: { text: string }[];
+  headline?: string;
+}): string | undefined {
+  const texts = (c.words ?? []).map((w) => w.text.trim()).filter(Boolean);
+  // Runs made before the copy was freed have a headline and no list.
+  if (texts.length === 0) return c.headline?.trim() || undefined;
+  return texts.sort((a, b) => b.length - a.length)[0];
 }
 
 /**
@@ -391,11 +417,11 @@ function stripDrawnClose(c: LiteCreative): boolean {
  * The brief is a file the account team edits; this is not.
  */
 async function withReferences(
-  opts: { look?: Buffer; references: Reference[] },
+  opts: { look?: Buffer; cast?: Buffer; references: Reference[] },
   text: string,
 ): Promise<string | Anthropic.ContentBlockParam[]> {
-  const { look, references } = opts;
-  if (!look && references.length === 0) return text;
+  const { look, cast, references } = opts;
+  if (!look && !cast && references.length === 0) return text;
 
   const blocks: Anthropic.ContentBlockParam[] = [];
 
@@ -411,6 +437,7 @@ async function withReferences(
   });
 
   if (look) blocks.push(...lookBlocks(await picture(look)));
+  if (cast) blocks.push(...castBlocks(await picture(cast)));
 
   for (const r of references) {
     blocks.push(await picture(r.data));
@@ -437,6 +464,38 @@ async function withReferences(
 
   blocks.push({ type: "text", text });
   return blocks;
+}
+
+/**
+ * This brand's cast, shown to the director before any ideas are written.
+ *
+ * It is shown here rather than only at render time because characters change
+ * what the ideas are. A set written blind and then handed a mascot gets the
+ * mascot pasted into the corner of six frames that did not want one.
+ */
+function castBlocks(
+  image: Anthropic.ContentBlockParam,
+): Anthropic.ContentBlockParam[] {
+  return [
+    image,
+    {
+      type: "text",
+      text:
+        "Above are this brand's characters, exactly as they are drawn. This " +
+        "sheet is attached to every frame of this set, so any frame that uses " +
+        "them gets them right: their build, their proportions, their colour, " +
+        "their faces and anything they wear are facts, and a frame that draws " +
+        "them from memory is wrong even when it is beautiful." +
+        "\n\nThis is not an instruction to put them in the picture. Whether a " +
+        "frame carries the cast, which of them, what they are doing and at what " +
+        "size is yours to decide, and the client brief is where the rules for " +
+        "them live — read it. A set in which they appear in every frame, at the " +
+        "same scale, in the same corner, is a set that stopped deciding. When a " +
+        "frame does use them, `imagePrompt` says so in as many words: which " +
+        "character, where in the scene, how large, and what they are reacting " +
+        "to.",
+    },
+  ];
 }
 
 /** The standing look reference, and the one thing nobody can state for it. */
@@ -495,6 +554,8 @@ export async function liteCampaign(opts: {
    * what has already been said, so the new work can go somewhere else.
    */
   look?: Buffer;
+  /** This brand's characters, shown before the ideas. See `castBlocks`. */
+  cast?: Buffer;
   /**
    * Pictures handed to this run: a register to work in, or a thing that has to
    * be in the frame. The creative director sees them before writing anything,
@@ -503,6 +564,20 @@ export async function liteCampaign(opts: {
    */
   references?: Reference[];
   steer?: string;
+  /**
+   * The art direction the renders will carry. The director is shown it for the
+   * same reason the references are: "there is a bottle in this picture" or
+   * "shoot it overcast" changes what the ideas are, not only how they are
+   * drawn. A frame whose `withoutType` describes one picture while the render
+   * draws another is a frame nobody can review.
+   */
+  artNote?: string;
+  /**
+   * Whether this brand has a mark on disk to composite. It decides whether any
+   * part of the frame is spoken for, so the director has to know before it
+   * composes anything. See `markRule`.
+   */
+  hasMark?: boolean;
 }): Promise<LiteCampaign> {
   const [house, modes] = await Promise.all([artDirection(), loadModes()]);
   const register = modes[opts.mode];
@@ -513,9 +588,9 @@ export async function liteCampaign(opts: {
   }
 
   const seen = await priorWork(opts.source.replace(/[.][^.]+$/, ""));
-  if (seen.headlines.length > 0) {
+  if (seen.lines.length > 0) {
     console.log(
-      `  avoiding ${seen.headlines.length} headline(s) and ${seen.subjects.length} subject(s) from earlier runs`,
+      `  avoiding ${seen.lines.length} line(s) and ${seen.subjects.length} subject(s) from earlier runs`,
     );
   }
 
@@ -531,12 +606,14 @@ export async function liteCampaign(opts: {
     // only pays off if the idea underneath is strong enough to need one.
     effort: "high",
     maxTokens: 16_000,
-    system: [{ text: house }, { text: register }],
+    system: [{ text: house }, { text: markRule(opts.hasMark) }, { text: register }],
     content: await withReferences(
-      { look: opts.look, references: opts.references ?? [] },
+      { look: opts.look, cast: opts.cast, references: opts.references ?? [] },
       `Here is the brand's own document, as extracted text.\n\n<document source="${opts.source}">\n${opts.text}\n</document>\n\n` +
       (opts.brief
         ? `The client has a standing brief for this brand. It sets who the work is for, which problems to lead on, and what to ask the reader to do. It outranks your own reading of the document on those three questions, and it does not outrank the document on facts: where the brief implies a claim the document cannot support, put it in \`gaps\` and work around it. Where the brief names a call to action, use it.
+
+It also sets what a finished frame for this client has to CONTAIN, and that is a different question from the register you were given. The register decides how a frame looks: its scale, its restraint, how much type it carries comfortably, whether it is spare or dense. The brief decides what has to be in it. Where the two disagree on that, the brief wins and the register bends — a register is a house default and the brief is the client's standing law. A register that asks for short lines is not permission to leave out something the brief says every frame must carry; it is direction about how to set it.
 
 <client-brief>
 ${opts.brief}
@@ -548,14 +625,20 @@ ${opts.brief}
       (opts.steer
         ? `\n\nThe client has asked you to work within this: "${opts.steer}"`
         : "") +
+      // Said to the director as binding rather than as a preference, because
+      // it is: the same words are appended to every image prompt, so a scene
+      // written around something else will simply be overruled at render time.
+      (opts.artNote
+        ? `\n\nThe client has also given art direction for the pictures themselves: "${opts.artNote}"\n\nThat is attached verbatim to every render and outranks the scene you write, so write the scenes to it rather than around it: if it names something that must be in the frame, build the frame on that thing; if it names a light, a palette, a camera position or a texture, that is the one each frame has. Keep it out of the copy — it is direction for the picture, not a line to set in type.`
+        : "") +
       // ...and what anyone thought of it. Knowing what it made stops the flow
       // repeating itself; knowing what landed stops it repeating a mistake.
       (opts.verdicts ? verdictsBlock(opts.verdicts) : "") +
       // The run is told what it has already made for this brand. Without it,
       // every run re-derives the same obvious answer from the same document.
-      (seen.headlines.length > 0
+      (seen.lines.length > 0
         ? `\n\n<already-made>\nThis brand has been through this process before. Everything below has already been produced for it. Producing any of it again is a failure of the brief, not a near miss.\n\n` +
-          `Headlines already used:\n${seen.headlines.map((h) => `- ${h}`).join("\n")}\n\n` +
+          `Lines already used:\n${seen.lines.map((h) => `- ${h}`).join("\n")}\n\n` +
           (seen.subjects.length > 0
             ? `Subjects already photographed:\n${seen.subjects.map((x) => `- ${x}`).join("\n")}\n\n`
             : "") +
@@ -569,10 +652,11 @@ ${opts.brief}
   });
 
   for (const c of data.creatives) {
-    const echo = echoesPrior(c.headline, seen.headlines);
+    const line = dominantLine(c);
+    const echo = line ? echoesPrior(line, seen.lines) : null;
     if (echo) {
       console.warn(
-        `  ! ${c.id}: "${c.headline}" is a rewrite of an earlier run's "${echo}"`,
+        `  ! ${c.id}: "${line}" is a rewrite of an earlier run's "${echo}"`,
       );
     }
   }
@@ -587,12 +671,6 @@ ${opts.brief}
     console.warn(
       `  ! ${c.id}: ${missing.join(", ")} not quoted in the image prompt.`,
     );
-  }
-
-  for (const c of data.creatives) {
-    if (stripDrawnClose(c)) {
-      console.warn(`  ! ${c.id}: close line was in the prompt; removed it.`);
-    }
   }
 
   await saveJson(opts.runId, "lite-campaign", data);
@@ -650,6 +728,88 @@ function cropNote(aspect: Aspect): string {
   );
 }
 
+/**
+ * How long the art note may be. It is appended to every frame's prompt, so it
+ * is a paragraph of direction and not a second brief: past this it starts
+ * competing with the scene it is meant to be steering, and the model answers
+ * one of them and drops the other.
+ */
+export const ART_LIMIT = 1_200;
+
+/**
+ * What the client said the picture itself has to be.
+ *
+ * `steer` reaches the creative director and stops there, so a note about the
+ * picture — put the bottle in it, keep it overcast, shoot it from above — was
+ * read once, paraphrased into a scene, and then gone by the time anything was
+ * drawn. This block is appended to every frame's prompt by the same code that
+ * appends the crop geometry, so it reaches the model actually making the
+ * picture, and it says so to the director as well.
+ *
+ * It outranks the scene, because that is the point of asking for it: the
+ * director wrote the scene without knowing this, and a note that loses every
+ * disagreement is decoration. One thing it cannot touch — the words, which are
+ * quoted above and checked against the campaign. Where a mark is being placed,
+ * `markNote` says so separately and after this, so a note asking for a logo of
+ * its own is answered by the sentence that follows it.
+ */
+function artBlock(note?: string): string {
+  const art = note?.trim();
+  if (!art) return "";
+  return (
+    ` THE CLIENT'S ART DIRECTION FOR THIS FRAME: ${art}` +
+    ` Where that disagrees with the scene described above, follow it and not the scene —` +
+    ` it was written afterwards, by the person the work is for. If it names something that has` +
+    ` to be in the frame, that thing is in the frame, lit and placed like everything else in the` +
+    ` scene rather than pasted onto it. One thing it does not change: every word reads exactly` +
+    ` as quoted above.`
+  );
+}
+
+/**
+ * What this run is placing over the frames, said to the creative director
+ * before it writes anything.
+ *
+ * It is a fact about a folder on disk — whether `brand/<client>/logo.png`
+ * exists — and the whole layout depends on it, so it cannot live in the house
+ * doctrine, which is one file for every client. A brand with no mark gets no
+ * reserved corner at all, which is the ordinary case and used to cost every
+ * such frame its top 15%.
+ */
+function markRule(hasMark?: boolean): string {
+  return hasMark
+    ? "**This run's mark.** This brand has supplied a real mark, and it is " +
+        "composited into the top-left corner of every frame after the frame is " +
+        "drawn — about 5.5% of the frame height, inset 5.5% from the left edge. " +
+        "That corner is the one part of the frame you are not composing: state " +
+        "in each `imagePrompt` that no lettering of any kind appears in the top " +
+        "15% of the frame, and keep the picture calm up there — not empty, just " +
+        "not busy. Nothing else in the frame is reserved."
+    : "**This run's mark.** This brand has supplied no mark file, so nothing " +
+        "whatsoever is composited onto these frames. Every pixel is drawn by the " +
+        "image model to your brief, and no corner, strip or margin is reserved " +
+        "for anything. Compose the type wherever the picture is best served.";
+}
+
+/**
+ * The one piece of the frame the model is not composing: the corner a supplied
+ * brand mark is placed into afterwards.
+ *
+ * Said here, at render time, rather than left to the brief, because whether it
+ * is true at all depends on a file on disk and not on anything the director
+ * knows. A brand with no mark gets no sentence and no reserved corner: the
+ * whole frame is the model's to compose, which is the point.
+ */
+function markNote(hasMark: boolean): string {
+  if (!hasMark) return "";
+  return (
+    ` THE BRAND MARK: the client's own mark is placed over the top-left corner of` +
+    ` this frame after it is drawn. Leave the top 15% of the frame free of lettering` +
+    ` and keep the picture quiet there, and draw no logo, wordmark, signature or` +
+    ` watermark of your own anywhere in the frame.`
+  );
+}
+
 export type Quality = "low" | "medium" | "high";
 
 /**
@@ -676,6 +836,12 @@ function referenceNote(assets: BrandAssets): string {
       ` (${n}) a finished creative of this brand's: a reference for colour grade, contrast, type weight and layout ONLY. Do not copy its subject, its scene, its location, its time of day or its words.`,
     );
   }
+  if (assets.cast) {
+    n += 1;
+    lines.push(
+      ` (${n}) this brand's characters. Draw them exactly as this sheet draws them — their build, their proportions, their colour, their faces and anything they wear — wherever the scene above says they appear. Do not restyle them, re-proportion them or invent another one. If the scene above does not mention them, they are not in this frame: do not add them.`,
+    );
+  }
   for (const r of assets.references) {
     n += 1;
     lines.push(
@@ -693,12 +859,18 @@ export async function liteRender(opts: {
   campaign: LiteCampaign;
   quality: Quality;
   assets: BrandAssets;
+  /** The client's direction for the pictures, on every frame. See `artBlock`. */
+  artNote?: string;
 }): Promise<{ saved: string[]; failed: string[] }> {
   const saved: string[] = [];
   const failed: string[] = [];
   // Resolved once: the same attachments, in the same order, on every frame of
   // the set. That sameness is what makes a set look like one campaign.
   const references = allReferences(opts.assets);
+  // Whether anything at all is placed over the render afterwards. A brand with
+  // no mark file gets no composite and no reserved corner, so the model is
+  // composing the whole frame and should not be told to leave room in it.
+  const hasMark = Boolean(opts.assets.logo || opts.assets.logoLight);
 
   for (const [i, c] of opts.campaign.creatives.entries()) {
     const label = `${i + 1}/${opts.campaign.creatives.length} ${c.id}`;
@@ -707,7 +879,11 @@ export async function liteRender(opts: {
       const render = () =>
         renderImage({
           prompt:
-            c.imagePrompt + cropNote(c.aspect) + referenceNote(opts.assets),
+            c.imagePrompt +
+            artBlock(opts.artNote) +
+            markNote(hasMark) +
+            cropNote(c.aspect) +
+            referenceNote(opts.assets),
           aspect: c.aspect as Aspect,
           // The hero model for anything carrying type: the volume tier is the
           // speed tier, and legible lettering is the first thing speed costs you.
@@ -741,12 +917,11 @@ export async function liteRender(opts: {
         result = await render();
       }
 
-      // The mark and the close line go on here, in code. This is the step
-      // that ended the dropped-close-line problem: it cannot drop.
+      // The mark goes on here, in code, because the model cannot draw it. If
+      // the brand has no mark file this is a no-op and the render is already
+      // the finished frame — every word in it was composed by the model.
       const lock = await applyLockup({
         png: result.png,
-        closeLine: c.closeLine,
-        closeZone: c.closeZone,
         logo: opts.assets.logo,
         logoLight: opts.assets.logoLight,
       });
@@ -763,7 +938,9 @@ export async function liteRender(opts: {
         kind: "image",
         model: MODELS.imageHero,
         costUsd: result.costUsd,
-        detail: `${c.id} · ${c.aspect} · ${opts.quality} · lockup composited`,
+        detail:
+          `${c.id} · ${c.aspect} · ${opts.quality}` +
+          (hasMark ? " · mark composited" : ""),
       });
       saved.push(rel);
       console.log(`    saved ${rel} · ${inr(result.costUsd)}`);
@@ -794,6 +971,8 @@ export async function liteMarkdown(opts: {
   ideasOnly?: boolean;
   /** Pictures this run worked from, named so the set can be reproduced. */
   references?: Reference[];
+  /** The art direction given, written down for the same reason. */
+  artNote?: string;
 }): Promise<string> {
   const c = opts.campaign;
   const fence = "```";
@@ -836,6 +1015,18 @@ export async function liteMarkdown(opts: {
         (r) =>
           `- **${r.role === "frame" ? "in frame" : "look"}** — ${r.label} · \`${r.origin}\``,
       ),
+      ``,
+    );
+  }
+
+  if (opts.artNote?.trim()) {
+    lines.push(
+      `## Art direction given`,
+      ``,
+      `Attached to every frame's prompt, and it outranks the scene where the two`,
+      `disagree:`,
+      ``,
+      `> ${opts.artNote.trim().replace(/\s*\n\s*/g, " ")}`,
       ``,
     );
   }
@@ -900,10 +1091,11 @@ export async function liteMarkdown(opts: {
         ? `**Words in the frame** — these are what the render will be checked against:`
         : `**Words asked for** — check these against the render, letter by letter:`,
       ``,
-      `- Headline — "${cr.headline}"`,
-      ...(cr.supportLine ? [`- Support — "${cr.supportLine}"`] : []),
-      `- CTA — "${cr.cta}"`,
-      `- Close — "${cr.closeLine}"`,
+      ...(cr.words.length > 0
+        ? cr.words.map((w) => `- ${w.role} — "${w.text.replace(/\s+/g, " ").trim()}"`)
+        : [`- _Nothing. This frame carries no type._`]),
+      ``,
+      `The action for the caption is "${cr.cta}". It is in the picture only if it is in the list above.`,
       ``,
       `**Caption** — ready to paste:`,
       ``,

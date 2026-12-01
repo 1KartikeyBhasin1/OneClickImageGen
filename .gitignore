@@ -10,7 +10,9 @@ next-env.d.ts
 .env*.local
 
 # generated campaign artifacts — can be large, and contain client brand material
-runs/
+# Anchored: a bare `runs/` matches a directory of that name at any depth,
+# which quietly took app/api/runs/ and app/runs/ out of the repo with it.
+/runs/
 
 .DS_Store
 Thumbs.db

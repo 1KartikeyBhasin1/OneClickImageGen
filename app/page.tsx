@@ -10,6 +10,7 @@ import {
   THINKING_ESTIMATE,
 } from "@/lite/cost.ts";
 import { inr, USD_INR } from "@/lite/money.ts";
+import { ART_LIMIT } from "@/lite/pipeline.ts";
 import NewRun from "./NewRun.tsx";
 import { when } from "./when.ts";
 
@@ -54,6 +55,7 @@ export default async function Home() {
           referenceThinking={REFERENCE_THINKING_COST}
           budget={LITE_BUDGET}
           rate={USD_INR}
+          artLimit={ART_LIMIT}
         />
 
         <aside>

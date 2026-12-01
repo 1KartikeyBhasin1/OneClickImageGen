@@ -67,6 +67,13 @@ export type ReferenceLibrary = {
    * the price of a frame starts one reference higher than it looks.
    */
   standingLook: boolean;
+  /**
+   * Whether `brand/<stem>/cast.png` is in place — this client's characters,
+   * attached to every frame the way the mark is composited onto every frame.
+   * Listed here for the same reason as the look: it is on the bill before
+   * anything is picked.
+   */
+  standingCast: boolean;
 };
 
 const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".webp"]);
@@ -96,6 +103,7 @@ export async function listReferences(stem: string): Promise<ReferenceLibrary> {
     brand: await brandReferences(stem),
     priorWork: await priorFrames(stem),
     standingLook: await hasStandingLook(stem),
+    standingCast: await hasStandingCast(stem),
   };
 }
 
@@ -167,6 +175,15 @@ export async function hasStandingLook(stem: string): Promise<boolean> {
   ];
   for (const c of candidates) {
     if (await stat(c).then((s) => s.isFile()).catch(() => false)) return true;
+  }
+  return false;
+}
+
+/** Whether this brand has characters that ride on every frame. */
+export async function hasStandingCast(stem: string): Promise<boolean> {
+  for (const e of LOOK_EXT) {
+    const file = path.join(BRAND_DIR, stem, `cast.${e}`);
+    if (await stat(file).then((s) => s.isFile()).catch(() => false)) return true;
   }
   return false;
 }

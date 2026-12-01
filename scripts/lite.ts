@@ -7,7 +7,7 @@ import { findFrame, mark } from "../src/lite/verdicts.ts";
 import { isQuality, QUALITIES, REFERENCE_COST } from "../src/lite/cost.ts";
 import { inr, inrWithUsd } from "../src/lite/money.ts";
 import { handlesFromPaths } from "../src/lite/references.ts";
-import type { Mode, Quality } from "../src/lite/pipeline.ts";
+import { ART_LIMIT, dominantLine, type Mode, type Quality } from "../src/lite/pipeline.ts";
 import {
   createRun,
   executeRun,
@@ -19,7 +19,7 @@ import { runCost, runDir } from "../src/run/store.ts";
 
 /**
  * One command, under a hundred rupees: `npm run lite -- <file> [--n 2]
- * [--steer "..."] [--ideas]`
+ * [--steer "..."] [--art "..."] [--ideas]`
  *
  * Document in, image creatives out. See src/lite/pipeline.ts for what this
  * trades away against the full eleven-stage path.
@@ -57,6 +57,29 @@ function referenceHandles(): string[] {
 }
 
 /**
+ * `--art "..."` is direction for the picture, and it is the one instruction
+ * that reaches the image model: it is appended to every frame's prompt as well
+ * as being shown to the writer. `--steer` is spent on the writer alone, which
+ * is the right place for a line to say and the wrong one for a camera position.
+ *
+ * Checked here rather than on the run, because a note that is too long should
+ * cost nothing to find out about.
+ */
+function artNote(): string | undefined {
+  const given = arg("--art")?.trim();
+  if (!given) return undefined;
+  if (given.length > ART_LIMIT) {
+    console.error(
+      `! that --art note is ${given.length} characters. It rides on every frame's ` +
+        `prompt, so keep it under ${ART_LIMIT} — anything longer is a brief, and ` +
+        `decks/<name>.brief.md is where a brief lives.`,
+    );
+    process.exit(1);
+  }
+  return given;
+}
+
+/**
  * `--mark <slug> good|bad ["why"]` records what you thought of a frame.
  *
  * The slug is the frame's own name, so it can be read straight off the file
@@ -86,7 +109,7 @@ if (markTarget) {
     slug: markTarget.replace(/[.]png$/, ""),
     verdict,
     note: note && !note.startsWith("--") ? note : undefined,
-    headline: c["headline"],
+    line: dominantLine(c as never),
     treatment: c["treatment"],
     subject: c["subject"],
     aspect: c["aspect"],
@@ -105,9 +128,12 @@ if (markTarget) {
 }
 
 /**
- * `--recompose <run-id|latest>` re-places the mark and the close line on frames
- * already rendered. No model call, no spend. This is the loop for anything to
- * do with type or the logo: change it, re-place it, look at it, repeat.
+ * `--recompose <run-id|latest>` rebuilds the finished frames from the raw
+ * renders kept beside them. No model call, no spend. It is the loop for
+ * anything to do with the mark — drop a new logo in, re-place, look, repeat —
+ * and, for a brand with no mark, the free way to strip whatever an older run
+ * composited on top. It does nothing for the type, which the image model drew
+ * into the picture and only a re-render or a `--tweak` can change.
  */
 const recomposeTarget = arg("--recompose");
 if (recomposeTarget) {
@@ -125,7 +151,11 @@ if (recomposeTarget) {
   });
   for (const n of assets.notes) console.log(`  · ${n}`);
   console.log(
-    `\n${runId} · re-placing ${assets.logo || assets.logoLight ? "mark + close line" : "close line only"} · free`,
+    `\n${runId} · ` +
+      (assets.logo || assets.logoLight
+        ? "re-placing the brand mark"
+        : "no mark for this brand — putting each frame back to exactly what the model drew") +
+      " · free",
   );
   const { done, skipped } = await recompose({ runId, assets });
   for (const id of done) console.log(`  ✓ images/${id}.png`);
@@ -162,7 +192,7 @@ function print(e: RunEvent): void {
       console.log(`  ${c.tagline}`);
       for (const cr of c.creatives) {
         console.log(
-          `  · ${cr.id} (${cr.aspect}, ${cr.accentHex}) — "${cr.headline}" / ${cr.cta}`,
+          `  · ${cr.id} (${cr.aspect}, ${cr.accentHex}) — "${dominantLine(cr) ?? "no type"}" / ${cr.cta}`,
         );
         console.log(`      built as: ${cr.treatment}`);
         console.log(`      without type: ${cr.withoutType}`);
@@ -199,6 +229,10 @@ if (renderTarget) {
       again: process.argv.includes("--again"),
       logo: arg("--logo"),
       look: arg("--ref"),
+      // Given here it replaces what the run was started with: the prompts are
+      // already written, so this is the last thing about the picture that can
+      // still be changed without paying to think again.
+      artNote: artNote(),
       report: print,
     });
     const final = await runCost(runId);
@@ -213,8 +247,8 @@ if (renderTarget) {
   } catch (err) {
     console.error(`\n! ${err instanceof Error ? err.message : String(err)}`);
     console.error(
-      `  --again renders them anyway, --recompose ${runId} re-places the mark and` +
-        "\n  close line for free.",
+      `  --again renders them anyway, --recompose ${runId} re-places the brand` +
+        "\n  mark for free.",
     );
     process.exit(1);
   }
@@ -223,9 +257,13 @@ if (renderTarget) {
 const file = process.argv[2];
 if (!file || file.startsWith("--")) {
   console.error(
-    'Usage: npm run lite -- <file.pdf|file.txt|file.md> [--n 2] [--steer "..."] [--ideas]\n' +
+    'Usage: npm run lite -- <file.pdf|file.txt|file.md> [--n 2] [--steer "..."] [--art "..."] [--ideas]\n' +
       "  --n      how many image creatives (default 2)\n" +
       "  --steer  a one-off constraint for this run; a standing brief lives in decks/<name>.brief.md\n" +
+      "  --art    what the picture shows and how it looks: the only instruction\n" +
+      "           that reaches the image model, appended to every frame’s prompt\n" +
+      "           word for word. It outranks the scene the writer invents, and it\n" +
+      "           cannot change what those words say.\n" +
       "  --ideas  the thinking only — brief, big idea, copy and the full image\n" +
       "           prompt for every frame. Nothing drawn, no pixel spend.\n" +
       "           (--dry is the old name for the same thing)\n" +
@@ -239,8 +277,8 @@ if (!file || file.startsWith("--")) {
       `           Each reference is billed in on every frame, about ${inr(REFERENCE_COST)} apiece.` +
       "\n  --render <run-id|latest>     render the prompts an --ideas run wrote —\n" +
       "           no model call, exactly the creatives you reviewed\n" +
-      "  --recompose <run-id|latest>  re-place the mark and close line on frames\n" +
-      "           already rendered — no model call, no spend\n" +
+      "  --recompose <run-id|latest>  re-place the brand mark on frames already\n" +
+      "           rendered — no model call, no spend\n" +
       '  --mark <frame-slug> good|bad "why"  record what you thought of a frame;\n' +
       "           later runs for that brand read it back\n" +
       "\n  There is a UI for all of this: npm run dev",
@@ -319,11 +357,15 @@ const runId = await createRun({
   mode,
   count,
   steer: arg("--steer"),
+  artNote: artNote(),
   ideasOnly,
   quality,
   logo: arg("--logo"),
   look: arg("--ref"),
   references: referenceHandles(),
+  // `--look-ref` and `--in-frame` arrive as `path/...` handles, which only a
+  // run started here is allowed to read.
+  fromCli: true,
 });
 
 console.log(
