@@ -8,29 +8,6 @@ next-env.d.ts
 .env
 .env.local
 .env*.local
-
-# generated campaign artifacts — can be large, and contain client brand material
-# Anchored: a bare `runs/` matches a directory of that name at any depth,
-# which quietly took app/api/runs/ and app/runs/ out of the repo with it.
-/runs/
-
 .DS_Store
 Thumbs.db
 
-# licensed brand fonts
-fonts/*
-!fonts/README.md
-
-# client brand decks
-decks/
-
-# client logos, approved creatives and look references — same class of material
-# as decks/ and runs/. The folder convention is documented; the files are not
-# ours to publish.
-brand/*
-!brand/README.md
-
-# what the account team thought of each frame. One person's taste about one
-# client's work is the most client-specific material in here, so it stays out
-# of the repo with the briefs and the runs.
-feedback/

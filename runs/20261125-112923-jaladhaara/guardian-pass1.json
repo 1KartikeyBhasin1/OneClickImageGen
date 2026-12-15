@@ -1,0 +1,61 @@
+{
+  "pass": false,
+  "scores": {
+    "onBrandVoice": 8,
+    "onBrandVisual": 8,
+    "noveltyVsPrior": 9,
+    "mandatoriesCovered": 8,
+    "formatFitness": 7
+  },
+  "violations": [
+    {
+      "deliverableId": "way-in-01",
+      "rule": "Invented facts / honest-limits voice: the caption asserts a frequency ('so many jobs still begin at a bus stop') and a research claim ('We asked surveyors... Here is one call, as it was told to us'). The brief has no data on either, and the interviews have not yet been done.",
+      "severity": "major",
+      "fix": "Replace the caption's opening with: 'Surveyors get directions like these. Here is one call, as one practice remembers it.' Cut 'Years of practice, and so many jobs still begin at a bus stop with someone's son on the way.' Use the 'as it was told to us' wording only after the verbatim interview exists."
+    },
+    {
+      "deliverableId": "JD-WAY-IN-01",
+      "rule": "Invented facts: the caption states 'Every practice has a list like this.' The universal claim is unsupported by the brief and works as an unverifiable superlative.",
+      "severity": "major",
+      "fix": "Change the first caption sentence to 'One practice gave us a list like this.' (or 'Here is a list one practice remembers.'). Keep the three quotes and the close 'Jaladhaara. Get listed.' unchanged."
+    },
+    {
+      "deliverableId": "JD-WAY-THERE-01",
+      "rule": "Mandatory: no AI-generated app screens; every screen shown must be a real screen. The shot 4 videoPrompt tells a video tool the phone 'shows the real, live Jaladhaara app on its map screen' and has a finger tap to drop a pin. A generator will invent a UI. The CAPTURE NOTE inside the prompt contradicts the scene it describes.",
+      "severity": "minor",
+      "fix": "Rewrite the shot 4 videoPrompt so the phone screen is plain dark, unlit glass, matching the keyFrameSpec, with a finger entering and tapping once on the glass. Move the instruction 'composite the real recording of the pin drop here; never generate an interface' out of the prompt and into editingNotes."
+    },
+    {
+      "deliverableId": "JD-WAY-IN-01",
+      "rule": "Mandatory: real screens only, no invented screens or features. The shot 4 videoPrompt has the app 'on the surveyor's list of jobs' and the model generating the job card opening. The deck names a job card but no 'list of jobs' screen, and a generator would invent the UI.",
+      "severity": "minor",
+      "fix": "Make the shot 4 videoPrompt show a dark blank phone screen with a finger tapping once. Remove 'surveyor's list of jobs' and 'opens the job card'. State in editingNotes that the real recording of accepting a request and opening the job card is composited on the glass, and use only screens confirmed from the live app."
+    },
+    {
+      "deliverableId": "JD-WHERE-NOT-WHAT-01",
+      "rule": "Mandatory: real screens only. The shot 3 videoPrompt asks the model to render the landowner booking screen with a delivered report entry. It would generate an invented screen and possibly invented findings text, which risks an outcome implication.",
+      "severity": "minor",
+      "fix": "Rewrite the shot 3 videoPrompt as a phone with dark blank glass and a single finger tap. Remove the booking and report-entry description. Keep 'recording cuts before any report content is legible' in editingNotes for the composite."
+    },
+    {
+      "deliverableId": "img-03-way-in-bus-stop",
+      "rule": "Format fitness: img-03, img-04 and img-05 say a small real screenshot is composited, but none of the three visualDirections reserves a clear inset zone for it or a legible zone for the #1A1A18 serif headline. The 'bottom third' is dark asphalt or earth, where near-black text would fail.",
+      "severity": "minor",
+      "fix": "In each of img-03, img-04 and img-05, add one sentence naming a clear, even, light area for text and a separate small clear rectangle for the screenshot. For example: 'Upper-left sky is a pale even area for the headline; a small empty rectangle at lower right is reserved for the inset.' Or move the type onto a Paper band."
+    },
+    {
+      "deliverableId": "img-04-way-in-canal",
+      "rule": "Open item: the 'get listed' CTA destination is unconfirmed (same Play Store listing or a separate surveyor app). Unlike img-03 and JD-WAY-IN-01, this objective carries no hold note.",
+      "severity": "minor",
+      "fix": "Add to the objective: 'Hold release and any link until the client confirms the get-listed destination.' Apply the same hold to the way-in-01 slide 6 and caption."
+    },
+    {
+      "deliverableId": "img-02-way-there-line",
+      "rule": "Typography: the human line (the directions) must be serif and large. The objective says the directions descend in large serif, but the copy puts the directions in a subhead beneath the tagline headline.",
+      "severity": "minor",
+      "fix": "Specify that the subhead directions ('The field after the broken pump.' / 'Ask at the tea stall if you get lost.') are set as stacked lines in the large bold serif, descending to the blue dot. Set 'All the directions, in one pin.' at the same serif tier as the closing line, with 'Install Jaladhaara' as the only smaller sans element."
+    }
+  ],
+  "summary": "The work is strong. It stays clear of the prior campaign's mechanics, avoids outcome and verification language, and keeps one accent per piece. The reel shot durations sum correctly, and each piece closes on the name plus one action. It fails on two captions (way-in-01 and JD-WAY-IN-01) that assert unsupported market-wide claims, plus a handful of minor format issues: shot 4 prompts that invite generated app UI, missing inset zones, and an unflagged get-listed hold."
+}

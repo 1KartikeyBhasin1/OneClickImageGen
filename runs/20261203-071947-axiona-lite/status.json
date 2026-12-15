@@ -1,0 +1,20 @@
+{
+  "runId": "20261203-071947-axiona-lite",
+  "request": {
+    "file": "decks/axiona.md",
+    "mode": "maximal",
+    "count": 1,
+    "steer": "Make one vacancy card, the format the live feed runs most. 4:5, Instagram feed. This is a dense, factual, scannable job post, not a mood piece. The information IS the design.",
+    "ideasOnly": false,
+    "quality": "high",
+    "references": [],
+    "fromCli": true,
+    "source": "axiona.md",
+    "stem": "axiona"
+  },
+  "phase": "done",
+  "detail": "1 of 1 frames drawn",
+  "startedAt": "2026-12-03T07:19:47.495Z",
+  "updatedAt": "2026-12-03T07:23:25.447Z",
+  "notes": []
+}

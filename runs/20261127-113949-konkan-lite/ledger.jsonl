@@ -1,0 +1,2 @@
+{"at":"2026-11-27T11:40:41.641Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.088546,"tokens":{"in":13233,"out":6208,"cacheWrite":0,"cacheRead":0},"detail":"bold · \"Fast enough.\" · 1 creatives · 9 gaps"}
+{"at":"2026-11-27T11:41:31.873Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.064968,"detail":"fast-enough-profile-streak · 4:5 · high · lockup composited"}

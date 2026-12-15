@@ -1,0 +1,31 @@
+{
+  "pass": false,
+  "scores": {
+    "onBrandVoice": 9,
+    "onBrandVisual": 9,
+    "noveltyVsPrior": 9,
+    "mandatoriesCovered": 10,
+    "formatFitness": 8
+  },
+  "violations": [
+    {
+      "deliverableId": "NB-RD-01-which-one",
+      "rule": "Invented facts: an unsubstantiated claim about audience results. The campaign has not run and the brief has no data on how people guess.",
+      "severity": "major",
+      "fix": "In the caption, replace 'Most people get it wrong. That's sort of the point.' with 'The shirt won't help you. That's sort of the point.' Keep 'Pause at the third shot and make your guess before we tell you.'"
+    },
+    {
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "rule": "Positioning differentiator 'cut to be worn under normal work clothes, so nothing needs changing at the other end', and the carousel's own slide 2 line 'Nothing to change at the other end.' Slide 5 (role: detail) shows a person 'mid-change in a plain office toilet', which contradicts that message.",
+      "severity": "major",
+      "fix": "Rewrite the slide 5 visualDirection to drop the toilet and the change. For example: 'Tight detail from behind and above of a shoulder at an office desk, a slate-dark merino base layer visible at the open collar of a white work shirt, a rust-coloured backpack strap resting on the other shoulder, flat-locked seam on the shoulder clearly clear of the strap. No face. Flat overcast window light, 50mm, cool desaturated grade, fine knit texture. The lower half is out-of-focus pale desk and wall, clear for type.' Keep the headline 'Seams where the backpack strap isn't.'"
+    },
+    {
+      "deliverableId": "NB-RD-01-which-one",
+      "rule": "Craft/continuity: in shot 1 the helmet sits on a metal shelf among box files. In shot 4 the reveal has it hanging on a coat hook beside the radiator. Viewers who check the fairness clue will see two different helmet positions.",
+      "severity": "minor",
+      "fix": "Make shot 1's videoPrompt and keyFrameSpec place the helmet on the same coat hook, in soft focus beside the radiator, with the coat not yet visible. Or change shot 4 so the helmet is on the same metal shelf and only the wet coat on the radiator is new."
+    }
+  ],
+  "summary": "Strong, faithful execution. It avoids the split-screen, the blue-versus-rust coding and the myth-versus-fact format. All three mandatories (front light in low light, care line, UK/NL shipping) are on the product-led pieces, and all reel durations sum correctly. Two fixes are needed before publishing: remove the unsubstantiated 'Most people get it wrong' claim from the NB-RD-01 caption, and rewrite the NB-CAR-02 slide 5 toilet 'mid-change' image, which undercuts the 'nothing to change' promise."
+}

@@ -1,0 +1,61 @@
+{
+  "brand": {
+    "name": "Jaladhaara",
+    "whatTheyDo": "A live app for booking groundwater surveys. Landowners, farmers and builders pin their plot, pick a survey type and a surveyor, book a slot, track status and receive the report. Survey experts list their practice, set districts and rates, accept requests and close jobs.",
+    "audience": "Landowners, farmers and builders who need a groundwater survey, and groundwater survey experts who want to be found.",
+    "voice": "Plain and direct. The human line is a spoken question set in serif; the answer is small. No promises about what a survey will find.",
+    "palette": [
+      {
+        "hex": "#11576B",
+        "role": "accent, water blue, landowner side"
+      },
+      {
+        "hex": "#A8572B",
+        "role": "accent, earth ochre, surveyor side"
+      },
+      {
+        "hex": "#F4F1EA",
+        "role": "paper, the ground of every frame"
+      },
+      {
+        "hex": "#1A1A18",
+        "role": "text, all copy"
+      }
+    ]
+  },
+  "bigIdea": "Find Water. Get Found.",
+  "tagline": "Find Water. Get Found.",
+  "gaps": [
+    "No real photography of land or sites is supplied; the team must source real land or shoot it, with no farmer stock.",
+    "No real app screen captures are supplied, so no screen can be shown in these frames.",
+    "The Play Store badge or install artwork is not provided.",
+    "No hashtags or social handles are stated.",
+    "No stated brand typeface names, only serif for human lines and sans for app output."
+  ],
+  "creatives": [
+    {
+      "id": "landowner-question-open-land",
+      "concept": "A real stretch of open land with the landowner's spoken question set large in serif, closing on one action to book.",
+      "headline": "Is there water under this land?",
+      "supportLine": "Pin the land. Get the report.",
+      "cta": "Book a survey",
+      "closeLine": "Jaladhaara · Book a survey",
+      "caption": "Pin the land. Get the report. Jaladhaara is live: book a groundwater survey of your plot and choose your surveyor. Find Water. Get Found. jaladhaaraapp.in",
+      "accentHex": "#11576B",
+      "aspect": "4:5",
+      "imagePrompt": "A photograph of open, dry, empty farmland at early morning, shot at eye level with a 35mm lens, no people, no animals, no buildings. The horizon falls about a third down the frame, with soft pale sky above in warm paper white #F4F1EA and flat earth below, with a single thin water-blue #11576B line of a distant tree row. The scene fills the frame edge to edge. Palette: #F4F1EA, #1A1A18, #11576B. Typography: all lettering sits within the middle 80% of the frame height and at least a tenth of the width in from each side. The words \"Is there water under this land?\" set flush-left across the upper left over the quiet sky, in a large clean book serif, colour #1A1A18, about 9% of frame height per line, generous leading, over three lines. Beneath it, the words \"Pin the land. Get the report.\" set small flush-left in a clean sans, colour #11576B, about 3% of frame height. Close: the words \"Jaladhaara · Book a survey\" set small in a clean sans, colour #1A1A18, low in the frame, flush-left, inside the lower margin. Real typesetting only: no outlines, no drop shadows, no banners, no badges, no 3D. No other text, no watermark, no logo, and no app interface or phone screen anywhere."
+    },
+    {
+      "id": "surveyor-get-found-site",
+      "concept": "The surveyor half of the line, set over real working land in earth ochre, inviting experts to list their practice.",
+      "headline": "Get Found.",
+      "supportLine": "List the practice. Close the job.",
+      "cta": "Get listed",
+      "closeLine": "Jaladhaara · Get listed",
+      "caption": "List the practice. Close the job. Groundwater survey experts: register, set your districts and rates, and accept booking requests on Jaladhaara. Find Water. Get Found. jaladhaaraapp.in",
+      "accentHex": "#A8572B",
+      "aspect": "4:5",
+      "imagePrompt": "A photograph of bare ochre-brown earth on a real survey site, low wide angle with a 28mm lens, a lone surveying tripod and a set of marker stakes in the middle distance, no people. The horizon falls about a third up the frame, with the foreground of textured earth in tones of #A8572B and a pale paper-white #F4F1EA hazy sky. The scene fills the frame edge to edge. Palette: #F4F1EA, #1A1A18, #A8572B. Typography: all lettering sits within the middle 80% of the frame height and at least a tenth of the width in from each side. The words \"Get Found.\" set flush-left in the upper left over the pale sky, in a large clean book serif, colour #1A1A18, about 12% of frame height. Beneath it, the words \"List the practice. Close the job.\" set small flush-left in a clean sans, colour #A8572B, about 3% of frame height. Close: the words \"Jaladhaara · Get listed\" set small in a clean sans, colour #1A1A18, low in the frame, flush-left, inside the lower margin. Real typesetting only: no outlines, no drop shadows, no banners, no badges, no 3D. No other text, no watermark, no logo, and no app interface or phone screen anywhere."
+    }
+  ]
+}

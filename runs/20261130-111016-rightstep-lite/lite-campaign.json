@@ -1,0 +1,63 @@
+{
+  "brand": {
+    "name": "Right Step Advisors",
+    "whatTheyDo": "Career assessment plus a counselling session, for children from Class 2 through to working professionals, face-to-face or online in Delhi NCR. The lead is Class 9 and 10.",
+    "audience": "Parents of a child in Class 9 or 10 in Delhi NCR, in the weeks around results. They pay and decide.",
+    "voice": "An experienced counsellor talking to a parent across a table, with time. Plain, specific, a little slow. It names what is unknown and offers to find out. It never scares and never sells the future.",
+    "palette": []
+  },
+  "bigIdea": "A decision with something under it.",
+  "tagline": "Choose with something under it.",
+  "rejected": [
+    "Graduates in gowns tossing caps on a sunlit campus",
+    "A child at a desk with a glowing lightbulb or doodled icons floating over their head",
+    "A signpost at a fork in the road, or a compass, standing for a career choice"
+  ],
+  "gaps": [
+    "No palette or brand sheet. The site colours belong to the white-label platform. Ink blue #1F3FA8 and warm lamp yellow #F2B84B are proposed treatments drawn from the brief's named grounds, not approved brand colours, and accentHex records them on that basis.",
+    "No logo file. The mark is composited in code and nothing in the prompts asks for it.",
+    "The reference creative supplied is for Jaladhaara, a different brand. The brief does not say whether it is approved work. It was treated as already made, so its layout, headline and subject were not repeated.",
+    "The client has not confirmed that WhatsApp runs on 9899091521. The caption uses the published number and assumes this. The client must confirm before posting.",
+    "No price, testimonial, outcome story, statistic or years figure is published, so none appears. The client still has to settle 2004 against 15+ years.",
+    "The UCLA Extension Global Career Counselor certification is usable, but no frame here carries it. A later frame could name it in the support line once the client approves the wording.",
+    "Capacity and lead routing are unknown. Nobody knows who answers a WhatsApp message, or how fast.",
+    "The brief lists the assessment for Class 9 to 12 work only. The document also sells assessments for Class 2 to 7 and for adults. Neither is covered by this set.",
+    "No Hindi or Hinglish line is specified. Both frames are in Indian English per the brief."
+  ],
+  "creatives": [
+    {
+      "id": "three-boxes-no-reason",
+      "concept": "A stream option form shot flat from above, with three tick boxes already smudged, crossed and hovered over and no reason written beside any of them, so the missing basis is the whole picture.",
+      "treatment": "Form shot flat, type fills page",
+      "withoutType": "A stream option form on a flower-print plastic table cover. One tick has been rubbed out to a grey smear, a second box carries a pencil cross, and the third has a lone pencil dot beside it. A pencil lies across the form. It tells the viewer that someone has started to choose and stopped three times with nothing to go on.",
+      "headline": "Three boxes. No reason.",
+      "supportLine": "Career assessment and a counselling session, for Class 9 or 10.",
+      "cta": "Talk to a counsellor",
+      "closeLine": "Right Step Advisors · Talk to a counsellor",
+      "closeZone": "bottom-right",
+      "caption": "The stream form has three boxes and no reason to tick one.\n\nA career assessment, then a counselling session. Your daughter or son gets a basis for the Class 9 or 10 decision, not a guess.\n\nTalk to a counsellor on WhatsApp: 9899091521",
+      "accentHex": "#1F3FA8",
+      "accentWord": "reason.",
+      "subject": "Stream option form",
+      "aspect": "4:5",
+      "imagePrompt": "A flat-lay photograph shot straight down from above, mostly given over to enormous type. A printed school stream option form lies on a table covered by a plastic cloth with a faded flower print in muted green-grey. Hard, even tube-light with a cool green-grey cast, no strong shadows. The form is off-white paper (#F4F2EA) and fills the frame edge to edge, with a sliver of the flower-print cover visible at the very bottom edge only. All printed text on the form is rendered as plain grey horizontal rules with no readable words, numbers or labels. In the lower third, three empty square tick boxes sit in a horizontal row, evenly spaced, within the middle 80% of the frame. The first box has a tick rubbed out with an eraser, leaving a grey smear. The second has a hand-drawn pencil cross through it. The third is empty with a single small pencil dot beside it. A sharpened pencil lies diagonally across the lower-left of the form. The bottom-right corner of the frame is calm: plain paper and the edge of the table cover, with no objects. The paper is already flat and pale and needs no darkening. Typography: the headline is two lines, left-aligned, starting at about 18% of the frame height from the top and spanning the upper half of the frame. Line one reads \"Three boxes.\" and line two reads \"No reason.\", both in a heavy condensed grotesque sans, sentence case, each line about 15% of the frame height tall, tight leading, clean kerning, no outlines or shadows. The whole headline is in #1A1A1A except the word \"reason.\", including its full stop, which is in ink blue #1F3FA8. Beneath the headline, at about 62% of the frame height, left-aligned, the support line reads \"Career assessment and a counselling session, for Class 9 or 10.\" in a medium-weight clean sans at about 3% of the frame height, in #1A1A1A. All lettering sits within the middle 80% of the frame in both directions. No lettering of any kind appears in the top 15% of the frame. No lettering appears in the bottom-right corner, which is kept quiet. No other words, labels, logos, watermarks or numbers appear anywhere."
+    },
+    {
+      "id": "stream-chosen-in-march",
+      "concept": "A child's empty chair at the dining table at night with the form left on the seat, set under a flat statement of when the decision happens and nothing about what it is based on.",
+      "treatment": "Centred, head-on lamp-lit room",
+      "withoutType": "A dining table at night under one warm lamp, with an untouched tea glass and a parent's spectacles left on it. A child's chair is pulled out and a form is left lying on its seat. Someone got up from the decision and walked away from it unmade. The viewer reads a family with a choice pending and no basis for it.",
+      "headline": "The stream gets chosen in March.",
+      "supportLine": "Career assessment and a counselling session, for Class 9 or 10.",
+      "cta": "Book a session",
+      "closeLine": "Right Step Advisors · Book a session",
+      "closeZone": "bottom-right",
+      "caption": "The stream gets chosen in March. The chair is empty and the form is still on it.\n\nA career assessment, then an hour with a counsellor. A decision with something under it.\n\nBook a counselling session on WhatsApp: 9899091521",
+      "accentHex": "#F2B84B",
+      "accentWord": "March.",
+      "subject": "Empty chair, form",
+      "aspect": "4:5",
+      "imagePrompt": "A photograph of a lit interior at night, composed head-on and symmetrical, with centred type over the dark upper half. A middle-class Indian dining room at 9 p.m., shot at eye level with a normal lens. In the centre foreground a wooden dining chair is pulled slightly out from the table, empty, with a single printed form lying on its seat. The form's text is rendered as plain grey rules with no readable words. On the table behind it, left of centre, a steel tea glass and a pair of reading spectacles. One warm table lamp at the far side of the table gives a low pool of amber light (#F2B84B) across the chair and table. Family clutter sits at the edges: a stack of newspapers, a steel water bottle. No person is visible and no face appears. Ground for the type: the room darkens smoothly from the lamp's glow into deep brown-black shadow over the upper half of the frame, so the wall behind the lettering is dark and even. This is a gradient within the photograph only, with no panel or band. The bottom-right corner is calm: dark floor and the shadowed chair leg only, with no objects of interest. Typography: the headline is centred horizontally, in three lines, starting at about 20% of the frame height from the top. It reads \"The stream gets chosen in March.\" set in a heavy condensed grotesque sans, sentence case, each line about 9% of the frame height tall, tight leading, clean kerning, no outlines, no shadows. The words are in warm white #F6F1E6 except the word \"March.\", including its full stop, which is in lamp yellow #F2B84B. Beneath it, centred, at about 53% of the frame height, the support line reads \"Career assessment and a counselling session, for Class 9 or 10.\" in a medium-weight clean sans at about 2.6% of the frame height, in #F6F1E6. All lettering sits within the middle 80% of the frame in both directions. No lettering of any kind appears in the top 15% of the frame. No lettering appears in the bottom-right corner, which is kept quiet. No other words, labels, logos, watermarks, numbers or screens appear anywhere."
+    }
+  ]
+}

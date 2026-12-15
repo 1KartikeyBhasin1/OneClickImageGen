@@ -1,0 +1,18 @@
+{
+  "runId": "20261201-101130-caringtouch-lite",
+  "request": {
+    "file": "decks\\caringtouch.md",
+    "mode": "maximal",
+    "count": 2,
+    "ideasOnly": false,
+    "quality": "high",
+    "references": [],
+    "source": "caringtouch.md",
+    "stem": "caringtouch"
+  },
+  "phase": "done",
+  "detail": "2 of 2 frames drawn",
+  "startedAt": "2026-12-01T10:11:30.348Z",
+  "updatedAt": "2026-12-01T10:14:11.140Z",
+  "notes": []
+}

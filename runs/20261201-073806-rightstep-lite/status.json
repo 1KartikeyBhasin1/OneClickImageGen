@@ -1,0 +1,24 @@
+{
+  "runId": "20261201-073806-rightstep-lite",
+  "request": {
+    "file": "decks/rightstep.md",
+    "mode": "plain",
+    "count": 2,
+    "steer": "Both frames are one situation: a fifteen-year-old choosing a stream after the Class 10 boards, with two options in front of him and nothing to tell them apart. The child is in the frame — from behind, in profile, or as hands — and the two paths are visible as the artefact of the decision: two boxes on a stream option form, two columns in a notebook, two chairs, two doorways off one corridor. Rotate the variant between the two frames; they must not be the same construction. The copy does the explaining: the headline states the situation in plain words a parent would use, and the support line says plainly what Right Step does about it, so a parent who reads only the text understands the frame with nothing to decode.",
+    "artNote": "Set every word large, high-contrast and plainly legible — the type carries the message here, so it is big rather than small and tasteful. The two choices are two things a viewer can read and tell apart at one glance. The fifteen-year-old is present but never faces the camera. Real Indian domestic surfaces, even ordinary light, nothing aspirational, no glow, no gloss.",
+    "ideasOnly": false,
+    "quality": "high",
+    "references": [
+      "look:path/runs/20261130-113808-rightstep-lite/images/narrowed-down-to-four.png"
+    ],
+    "source": "rightstep.md",
+    "stem": "rightstep"
+  },
+  "phase": "done",
+  "detail": "2 of 2 frames drawn",
+  "startedAt": "2026-12-01T07:38:06.963Z",
+  "updatedAt": "2026-12-01T07:41:16.047Z",
+  "notes": [
+    "\"path/runs/20261130-113808-rightstep-lite/images/narrowed-down-to-four.png\" is not a reference this can reach; ignored"
+  ]
+}

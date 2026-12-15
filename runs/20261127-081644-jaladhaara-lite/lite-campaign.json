@@ -1,0 +1,70 @@
+{
+  "brand": {
+    "name": "Jaladhaara",
+    "whatTheyDo": "A live app that books groundwater surveys: landowners, farmers and builders pin their plot and book a surveyor; survey experts list their practice, accept requests, upload reports and close jobs.",
+    "audience": "Landowners, farmers and builders who need a groundwater survey, and groundwater survey experts who want to be found.",
+    "voice": "Plain and direct. The human question is spoken large; the app answers small. Makes no claim about what a survey will find.",
+    "palette": [
+      {
+        "hex": "#11576B",
+        "role": "accent: water blue, the landowner side"
+      },
+      {
+        "hex": "#A8572B",
+        "role": "accent: earth ochre, the surveyor side"
+      },
+      {
+        "hex": "#F4F1EA",
+        "role": "paper, the ground of every frame"
+      },
+      {
+        "hex": "#1A1A18",
+        "role": "text, all copy"
+      }
+    ]
+  },
+  "bigIdea": "Two people who need each other are standing in different places, and the app is the road between them.",
+  "tagline": "Find Water. Get Found.",
+  "rejected": [
+    "A farmer in a golden field holding soil in his hands",
+    "Water pouring or splashing from a tap or pump into cupped hands",
+    "A drill rig or a phone held up against open land showing a screen"
+  ],
+  "gaps": [
+    "No stated survey price, rate or turnaround that copy could use",
+    "No real photography of land or sites supplied",
+    "No stated survey types to name",
+    "Whether the surveyor accent should be ochre for surveyor-side posts is implied but not confirmed for the app listing",
+    "No install count or coverage districts stated"
+  ],
+  "creatives": [
+    {
+      "id": "two-doors-one-lane",
+      "concept": "A narrow village lane at blue hour seen from above-behind, with one lit doorway at each end and an empty lane between them, picturing two sides of a market that never met and the gap the app closes.",
+      "headline": "Between you, one lane.",
+      "supportLine": "Book a survey. List your practice.",
+      "cta": "Install the app",
+      "closeLine": "Jaladhaara · Install the app",
+      "caption": "Landowners on one end. Surveyors on the other. Jaladhaara is the lane between. Book a survey or list your practice, free on the Play Store.",
+      "accentHex": "#11576B",
+      "accentWord": "lane.",
+      "subject": "Empty village lane",
+      "aspect": "4:5",
+      "imagePrompt": "A cinematic photograph, full bleed, of a narrow unpaved village lane at blue hour, seen from a raised vantage point looking straight down the lane's length with a long lens and shallow depth of field. Packed earth between low walls, a faint damp sheen after rain. At the far end a single warm lit doorway glows; in the near foreground a person seen from behind in a plain shawl stands at the edge of the lane, small, facing the distance and not toward camera. The horizon sits in the lower third. The only colour accent is water blue #11576B in the cool dusk light. The photograph fills the frame edge to edge. The upper half of the photograph, the dusk sky and walls, deepens downward into soft shadow as a gradient inside the photograph, never a panel, band or shape. Typography: the words \"Between you, one lane.\" set flush left in the scrim starting below the top 15% of the frame, at a tenth of the frame height, in a heavy bold sans, in #FFFFFF, except the single word \"lane.\" which is set in a brighter tint of water blue, #5FC3E0. Below it the words \"Book a survey. List your practice.\" set flush left at six percent of the frame height, in a heavy bold sans, in #FFFFFF. Clean typesetting, generous leading, no outlines, no shadows, no banners. All lettering sits within the middle 80% of the frame height and at least a tenth of the width in from each side. No lettering of any kind appears in the top 15% of the frame, which is kept clear for a brand mark. The foot of the frame, the bottom eighth, carries no text and the photograph stays calm there. No other text, signs, logos or screens anywhere."
+    },
+    {
+      "id": "unopened-envelope-of-rain",
+      "concept": "A single rain-streaked tarpaulin-covered handcart left overnight at a fallow plot edge, lit by one work lamp, says the surveyor's day begins when someone asks.",
+      "headline": "Every job begins with a question.",
+      "supportLine": "Get listed. Be asked.",
+      "cta": "Get listed",
+      "closeLine": "Jaladhaara · Get listed",
+      "caption": "Every survey starts with someone asking. List your practice on Jaladhaara and be the one they find.",
+      "accentHex": "#A8572B",
+      "accentWord": "question.",
+      "subject": "Tarpaulin handcart",
+      "aspect": "4:5",
+      "imagePrompt": "A cinematic photograph, full bleed, in steady night rain, of a wooden handcart covered with a dark tarpaulin parked at the edge of an unfarmed plot, lit by a single hanging work lamp that makes the raindrops glint. A person seen from behind in a rain jacket reaches to tie down a corner of the tarpaulin, face turned away. Long lens, shallow depth of field, the horizon in the lower third, wet earth reflecting the lamp. Earth ochre #A8572B appears only in the warm lamp glow on the wet ground. The photograph fills the frame edge to edge. The upper half, the night sky and rain, deepens downward into near-black as a gradient inside the photograph, never a panel, band or shape. Typography: the words \"Every job begins with a question.\" set flush left in the scrim starting below the top 15% of the frame, at a tenth of the frame height, in a heavy bold sans, in #FFFFFF, except the single word \"question.\" which is set in a brighter tint of ochre, #E58F57. Below it the words \"Get listed. Be asked.\" set flush left at six percent of the frame height, in a heavy bold sans, in #FFFFFF. Clean typesetting, generous leading, no outlines, no shadows, no banners. All lettering sits within the middle 80% of the frame height and at least a tenth of the width in from each side. No lettering of any kind appears in the top 15% of the frame, which is kept clear for a brand mark. The foot of the frame, the bottom eighth, carries no text and the photograph stays calm there. No other text, signs, logos or screens anywhere."
+    }
+  ]
+}

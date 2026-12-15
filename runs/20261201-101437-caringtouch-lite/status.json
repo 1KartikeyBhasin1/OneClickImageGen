@@ -1,0 +1,21 @@
+{
+  "runId": "20261201-101437-caringtouch-lite",
+  "request": {
+    "file": "decks\\caringtouch.md",
+    "mode": "witty",
+    "count": 2,
+    "ideasOnly": false,
+    "quality": "high",
+    "references": [
+      "look:run/20261201-101130-caringtouch-lite/headlights-starburst-night",
+      "look:run/20261201-100840-caringtouch-lite/two-characters-one-umbrella"
+    ],
+    "source": "caringtouch.md",
+    "stem": "caringtouch"
+  },
+  "phase": "done",
+  "detail": "2 of 2 frames drawn",
+  "startedAt": "2026-12-01T10:14:37.722Z",
+  "updatedAt": "2026-12-01T10:17:43.474Z",
+  "notes": []
+}

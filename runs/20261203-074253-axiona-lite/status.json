@@ -1,0 +1,26 @@
+{
+  "runId": "20261203-074253-axiona-lite",
+  "request": {
+    "file": "decks/axiona.md",
+    "mode": "conceptual",
+    "count": 5,
+    "steer": "A feed set, not five separate posters. Exactly one threshold frame and it leads the set. One hospital-side frame. The other three are editorial, each on a different ground and a different variant. The whole set must look like one account.",
+    "ideasOnly": true,
+    "quality": "high",
+    "references": [
+      "look:path/brand/axiona/references/gold-type-system.png"
+    ],
+    "fromCli": true,
+    "source": "axiona.md",
+    "stem": "axiona"
+  },
+  "phase": "failed",
+  "detail": "the run stopped",
+  "startedAt": "2026-12-03T07:42:53.032Z",
+  "updatedAt": "2026-12-03T07:45:16.203Z",
+  "notes": [
+    "gold-type-system.png is being read for its look, not its subject",
+    "standing brief read · 22347 chars"
+  ],
+  "error": "Output hit max_tokens (16000) before the schema was complete. Raise maxTokens for this stage."
+}

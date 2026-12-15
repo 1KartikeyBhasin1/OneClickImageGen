@@ -1,0 +1,23 @@
+{
+  "runId": "20261201-104928-caringtouch-lite",
+  "request": {
+    "file": "decks/caringtouch.md",
+    "mode": "maximal",
+    "count": 2,
+    "steer": "Images should have the mascots",
+    "artNote": "Images should have the mascots",
+    "ideasOnly": false,
+    "quality": "high",
+    "references": [
+      "look:path/brand/caringtouch/references/untitled-design-8.png"
+    ],
+    "fromCli": true,
+    "source": "caringtouch.md",
+    "stem": "caringtouch"
+  },
+  "phase": "done",
+  "detail": "2 of 2 frames drawn",
+  "startedAt": "2026-12-01T10:49:28.702Z",
+  "updatedAt": "2026-12-01T10:52:46.796Z",
+  "notes": []
+}

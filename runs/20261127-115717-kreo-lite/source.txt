@@ -1,0 +1,272 @@
+===============================================================================
+KREO HEALTH — BRAND & PRODUCT REFERENCE
+kreohealth.com
+Compiled 27 November 2026
+===============================================================================
+
+PURPOSE OF THIS FILE
+A factual reference pack on Kreo Health. No campaign, no creative concept, no
+post ideas — those live in the standing brief beside this file.
+
+The source document for this account separates what was read off the live site
+from what the agency proposed. That separation is preserved here exactly,
+because almost the entire visual system for this brand is currently a proposal.
+Do not state a derived value as a brand fact.
+
+
+===============================================================================
+1. WHAT THE COMPANY IS
+===============================================================================
+
+Kreo Health is a healthcare-specific AI platform for hospitals, diagnostic
+chains, clinics and individual practitioners, operating in India and the US.
+
+Head office:    C-73, Inderpuri, New Delhi
+Phone:          +91 90135 43543
+Email:          info@kreohealth.com (support)
+                mark@kreohealth.com (partnerships)
+Response:       within 24 hours
+
+Site headline:  "AI That Thinks, Acts, and Improves Healthcare."
+Three pillars:  Think Contextually - Act Responsibly - Improve Continuously
+
+THE POSITIONING, AND IT IS LOAD-BEARING: Kreo does not sell dashboards. The
+whole proposition is the difference between software that tells you something
+and software that does something. Anything showing a chart, a graph or an
+analytics screen is selling the category Kreo positions itself against.
+
+SECOND, AND ALSO LOAD-BEARING: it is a partner, not a replacement.
+"Partnership, Not Replacement" is a stated company value. Nothing may imply
+the AI overrules a clinician or makes a clinical call.
+
+Stated values: Healthcare First - Evidence-Based Innovation - Trust Through
+Transparency - Practical Excellence - Global Healthcare, Local Understanding -
+Partnership, Not Replacement
+
+Built for hospitals, clinics and diagnostics explicitly — the site is emphatic
+that it is not generic business software adapted to healthcare.
+
+
+===============================================================================
+2. THE FOUR PRODUCTS
+===============================================================================
+
+Every creative must be traceable to one of these four. The capability lists
+below are the ONLY feature claims available. Nothing outside this table.
+
+MARKETING INTELLIGENCE AI
+  Tagline:      Turn Healthcare Marketing into a Predictable Growth Engine
+  What it does: Monitors marketing across channels, finds growth
+                opportunities, optimises spend and patient acquisition, ties
+                activity to revenue
+  May claim:    Local SEO tracking, campaign analysis, funnel optimisation,
+                lead scoring, competitive benchmarking
+
+OPERATIONS AI
+  Tagline:      Automate the Chaos of Daily Hospital Operations
+  What it does: Observes workflows across departments, detects bottlenecks,
+                automates repetitive tasks, improves coordination
+  May claim:    Workflow automation, bottleneck detection, resource
+                optimisation, process alerts, performance monitoring
+
+PATIENT RELATIONSHIP AI
+  Tagline:      Build Meaningful, Continuous Patient Engagement
+  What it does: Manages patient communication across the care journey —
+                follow-ups, reminders, education; cuts front-desk and
+                call-centre load
+  May claim:    Appointment reminders, pre- and post-procedure comms,
+                personalised journeys, sentiment tracking, SMS, WhatsApp,
+                email
+
+CLINICIAN PRODUCTIVITY AI
+  Tagline:      Give Doctors Their Time Back
+  What it does: Automates documentation and coordination, optimises schedules
+                and clinical workflows
+  May claim:    Digital prescription support, schedule optimisation, workflow
+                automation, intelligent hand-offs, time-use analytics
+
+NAMING INCONSISTENCY, UNRESOLVED: the homepage and the products page call the
+same four things different names. The homepage says Marketing Intelligence,
+Operations Automation, Patient Experience and Decision Intelligence. The
+products page says the four names used above. Use the products-page names.
+This is flagged to the client and not yet settled.
+
+KREO CONNECT: a voice AI that answers clinic and diagnostic-centre phones
+24/7, books appointments, shares prep instructions and confirms, in Hindi or
+English. It does NOT appear as a named product on the current site. Treat it as
+a sub-brand or campaign line, not a fifth product. Where it sits is an open
+item with the client.
+
+WHICH PRODUCTS CARRY A SINGLE FRAME: Patient Relationship AI and Clinician
+Productivity AI each show a gap closing inside one frame, so they work as image
+posts. Marketing Intelligence AI and Operations AI are about patterns noticed
+across a whole organisation, which a single image flattens into exactly the
+dashboard imagery the brand is positioned against. Those two want a carousel or
+a reel.
+
+
+===============================================================================
+3. AUDIENCE
+===============================================================================
+
+Three distinct people see these posts. The creative has to work for the first
+two without alienating the third.
+
+THE BUYER — hospital administrator, clinic owner, diagnostic-chain operations
+head. Staff are drowning in admin and the software they already bought made it
+worse. What lands: a specific operational gap closing, with a time attached.
+On LinkedIn, and on Instagram in the evening.
+
+THE USER — front-desk staff, call-centre teams, clinic managers. Blamed for
+things they had no bandwidth to catch. What lands: relief, not surveillance —
+the system covers them, it does not score them. On Instagram and Facebook.
+
+THE CLINICIAN — doctors, consultants. Protective of clinical judgement and
+suspicious of AI near patients. What lands: admin time returned, with nothing
+touching the clinical decision. On Instagram and WhatsApp, rarely LinkedIn.
+
+Channel fit: Clinician Productivity messages to Instagram and Facebook.
+Operations and marketing messages to Instagram plus LinkedIn.
+
+
+===============================================================================
+4. CLAIMS PUBLISHED BY THE COMPANY
+===============================================================================
+
+  - 500+ providers
+  - 2 countries
+  - 1M+ patient interactions
+  - +34% patient growth
+  - ~18 hours saved per staff member weekly
+
+These are the website's own figures. NONE of them may appear in creative
+without written client sign-off naming what each is based on. Treat all five
+as unavailable by default.
+
+TRUST STRIP, UNVERIFIED: the site displays Hospital+, Medicare, Healix,
+CarePoint and Vitality. These have not been verified as real references. Do
+not reproduce those names.
+
+NO PRICES. Kreo publishes none, and none may be invented or implied.
+
+
+===============================================================================
+5. COLOUR
+===============================================================================
+
+ONE hex is confirmed. The live site declares #4DC6E2 as both its theme-color
+and its msapplication-TileColor. That is a bright cyan-teal and it is the only
+colour taken from Kreo Health rather than derived.
+
+  ROLE                  HEX        USE                              STATUS
+  ---------------------------------------------------------------------------
+  Kreo cyan             #4DC6E2    accents, done-state, one word    CONFIRMED
+  Deep clinical navy    #0B2740    primary dark ground              derived
+  Ink                   #121417    body text on light grounds       derived
+  Clinical paper        #F4F7F8    light ground                     derived
+  Pure white            #FFFFFF    log cards, type on navy          derived
+  Slate                 #6B7A85    secondary text, timestamps       derived
+  Deep teal             #17757F    small text where cyan fails      derived
+
+RATIO: roughly 60% navy or paper as ground, 30% white or ink for type, 10%
+cyan. Cyan is a signal, not a surface. The moment it becomes a background the
+brand looks like a generic SaaS template.
+
+CONTRAST, which matters because these buyers are often on older phones:
+  - #4DC6E2 on #0B2740 is high contrast and safe for large type.
+  - #4DC6E2 on white is roughly 1.9:1 and FAILS at every size. Use #17757F
+    instead when cyan-coloured text must sit on a light ground.
+  - Cyan on navy is the correct pairing for anything small.
+
+GRADIENTS: none, or almost none. A single soft navy-to-deeper-navy vignette is
+acceptable as a photographic ground. Cyan-to-purple, cyan-to-magenta and any
+mesh gradient are off-brand — they read as consumer tech, not clinical
+infrastructure.
+
+
+===============================================================================
+6. TYPOGRAPHY
+===============================================================================
+
+NOT CONFIRMED. The site's fonts and stylesheets could not be retrieved, so the
+pairing below is a proposal, not Kreo's typefaces.
+
+Proposed: a humanist sans for everything structural, and a serif reserved for
+the one human sentence in each post. The serif is what stops the brand looking
+like every other health-tech account.
+
+  The gap sentence     a text serif — Crimson Text, Source Serif or Lora,
+                       regular, large, sentence case, generous line height
+  Headline / payoff    Inter or DM Sans SemiBold, tight tracking, sentence case
+  Log cards, times     Inter or a mono such as IBM Plex Mono; medium, with the
+                       timestamp in SemiBold, small, wide tracking
+  Product name         Inter medium, uppercase with 0.12em tracking
+  CTA                  Inter SemiBold, sentence case, never all-caps
+
+THE ONE TYPOGRAPHIC RULE THAT MATTERS MOST: the timestamp is always set heavier
+than the text beside it. The timestamp is the product.
+
+
+===============================================================================
+7. CANVAS
+===============================================================================
+
+  Feed image       1080 x 1350 (4:5) — the default for Instagram and Facebook
+  Reel and story   1080 x 1920 (9:16)
+  Margin           90px minimum on all four sides of the 4:5 canvas
+  Reels            all type between 250px from the top and 400px from the
+                   bottom, clear of the caption and the UI
+  Minimum type     32px on a 1080-wide canvas, timestamps included
+  Carousels        1080 x 1350, maximum six frames, frame one works alone
+
+All layout measurements above are derived, not supplied by the client.
+
+
+===============================================================================
+8. CALLS TO ACTION
+===============================================================================
+
+Primary, always:   Book a Demo
+Secondary:         Explore Products, Contact Sales, Schedule a Demo
+
+Instagram uses "Book a demo — link in bio." LinkedIn and Facebook can carry the
+URL directly. Contact Sales is LinkedIn only.
+
+
+===============================================================================
+9. HASHTAGS
+===============================================================================
+
+Six to ten, lowercase, no stuffing:
+  #healthcareai #hospitalmanagement #clinicmanagement #diagnosticcentre
+  #patientexperience #healthtechindia #medicalpractice #healthcareautomation
+
+First comment on Instagram. In the caption on LinkedIn.
+
+
+===============================================================================
+10. WHAT IS NOT ESTABLISHED
+===============================================================================
+
+Listed so these are not filled in with assumptions. Most of this brand's
+visual system is currently a proposal.
+
+  - Every hex except #4DC6E2
+  - The brand typefaces
+  - All layout measurements
+  - No logo files on hand. Until one is supplied no mark can be composited and
+    the brand is carried by the closing line alone.
+  - No look reference on hand — no existing Kreo creative has been supplied, so
+    there is nothing to read a register off.
+  - Which outcome numbers may be used, and on what basis
+  - Whether the trust-strip providers are real references
+  - The product naming inconsistency between homepage and products page
+  - Real social handles — the contact page's social icons link to a placeholder
+  - Where Kreo Connect sits: sub-brand, campaign line, or fifth product
+
+METHOD NOTE: the site's fonts and stylesheets could not be retrieved when this
+was compiled, so nothing here is based on a rendered view of the page.
+
+===============================================================================
+END OF FILE
+===============================================================================

@@ -1,0 +1,4 @@
+{"at":"2026-11-27T08:31:59.965Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.041812,"tokens":{"in":9171,"out":2347,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"You already run it by talking. Now it's done by the time you stop.\" · 3 creatives · 6 gaps"}
+{"at":"2026-11-27T08:32:33.780Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.067658,"detail":"chalk-dust-on-the-sleeve · 4:5 · high · lockup composited"}
+{"at":"2026-11-27T08:33:18.779Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.074592,"detail":"tiffin-and-paper · 1:1 · high · lockup composited"}
+{"at":"2026-11-27T08:33:58.444Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.067488,"detail":"the-one-voice-note · 9:16 · high · lockup composited"}

@@ -1,0 +1,18 @@
+{
+  "runId": "20261130-111016-rightstep-lite",
+  "request": {
+    "file": "decks\\rightstep.md",
+    "mode": "bold",
+    "count": 2,
+    "ideasOnly": false,
+    "quality": "high",
+    "references": [],
+    "source": "rightstep.md",
+    "stem": "rightstep"
+  },
+  "phase": "done",
+  "detail": "2 of 2 frames drawn",
+  "startedAt": "2026-11-30T11:10:16.019Z",
+  "updatedAt": "2026-11-30T11:12:16.252Z",
+  "notes": []
+}

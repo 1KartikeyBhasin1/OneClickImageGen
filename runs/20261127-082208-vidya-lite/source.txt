@@ -1,0 +1,257 @@
+===============================================================================
+VIDYA — BRAND & PRODUCT REFERENCE
+Prometrix.ai AI Agent Marketplace
+Compiled 27 November 2026
+===============================================================================
+
+PURPOSE OF THIS FILE
+This is a factual reference pack on the VIDYA brand and product. It contains no
+campaign, no creative concept, and no post ideas. Everything below is either
+taken from the live product page, from Prometrix internal documents, or from
+what the account team has established in working on the brand.
+
+Where something is not known, this file says so explicitly rather than leaving
+a gap to be filled in by guesswork. Please do not invent values for the items
+marked NOT DEFINED.
+
+
+===============================================================================
+1. WHAT VIDYA IS
+===============================================================================
+
+VIDYA is an AI agent sold on the Prometrix AI Agent Marketplace, listed under
+the Operations category. It is a coaching institute / tuition management product
+for the Indian market.
+
+The defining characteristic is that it is voice-first. The tutor speaks, in
+natural language, and the administrative work completes itself. The product is
+not positioned as a dashboard that you log into and operate; it is positioned as
+something you talk to.
+
+Official positioning line from the product page:
+    "Coaching Institute Management Software That Runs Your Academy on Your Voice"
+
+One voice-first assistant handles fee tracking, attendance, parent communication
+over WhatsApp, worksheet marking, and question paper creation. It works in
+English, Hinglish and Hindi.
+
+
+===============================================================================
+2. CAPABILITIES
+===============================================================================
+
+Stated on the product page:
+  - Automated grading
+  - AI doubt resolution
+  - Progress tracking
+  - Quiz generation
+  - Curriculum structuring
+
+Also included with the product:
+  - Analytics dashboard
+  - Chatbot integration
+  - Customizable templates
+
+The operational jobs the product is described as absorbing — the day-to-day
+work a tutor would otherwise do by hand after class:
+  - Fee tracking and pending-fee follow-up
+  - Attendance marking
+  - Parent communication over WhatsApp
+  - Worksheet and assignment marking
+  - Question paper creation
+
+
+===============================================================================
+3. LANGUAGE SUPPORT
+===============================================================================
+
+VIDYA understands and operates in three modes:
+  - English
+  - Hindi
+  - Hinglish
+
+Hinglish is a genuine product capability, not a marketing flourish. It is one of
+the strongest differentiators the product has in the Indian coaching market,
+because most tutors already run their academy by speaking — just to people
+rather than to software.
+
+Convention when writing Hinglish for this brand: write it as it is actually
+spoken, never as transliterated formal Hindi.
+
+
+===============================================================================
+4. WHO IT IS FOR
+===============================================================================
+
+Target audience as stated on the product page:
+  - Private tutors
+  - Coaching centres
+
+Sectors listed:
+  - Education
+  - E-learning
+  - Private coaching
+  - Higher education
+
+Market: India.
+
+Practical profile of the buyer, as the account team has worked with it: the
+owner-operator of a small or mid-sized coaching institute, who teaches and also
+runs the administration. The relevant moment is after class ends — fee
+follow-ups, attendance, marking, and the next day's question paper all land on
+one person in the evening.
+
+
+===============================================================================
+5. PRICING AND COMMERCIAL
+===============================================================================
+
+Price:          Rs 1,999 per month
+Billing:        Monthly
+Commitment:     Cancel at any time
+Rating shown:   5 stars from 10 reviews (as displayed on the product page)
+
+
+===============================================================================
+6. URL, CTAs AND LEAD FLOW
+===============================================================================
+
+Product page:   prometrix.ai/agent/vidya
+
+CTAs present on the product page:
+  - "Buy Now" (primary)
+  - "Get Started" and "Sign In" (header)
+  - "Book a Demo" (footer)
+  - "Back to Marketplace", plus navigation to Agents and Bundles
+
+CTA used in social and paid work to date:
+  - "Know More"
+
+Lead flow currently in operation: the prospect taps Know More, and a member of
+the team then calls them to book a demo. It is a call-back flow, not a
+self-serve signup flow, so anything that generates leads needs someone briefed
+and available on the phone.
+
+
+===============================================================================
+7. COLOUR
+===============================================================================
+
+VIDYA's assigned brand colour within the Prometrix agent lineup:
+
+    Teal            #17857E     primary / accent, owns the brand
+    Paper           #F4F1EA     background
+    Text            #1A1A18     body text
+
+House rule in use: one accent colour per frame. Where VIDYA appears alongside
+another Prometrix agent, the two accent colours are never combined in a single
+frame — each agent keeps its own.
+
+For reference, the adjacent agent colour is LexAI = ink navy #1B2A4A. This is
+listed only so it is not used for VIDYA by mistake.
+
+NOT DEFINED: tints, shades, or a full extended palette. Only the four values
+above are established.
+
+
+===============================================================================
+8. TYPOGRAPHY
+===============================================================================
+
+NOT DEFINED. VIDYA has no specified brand typeface.
+
+Prometrix's own client-facing documents are set in a Helvetica-class grotesque
+(TeX Gyre Heros / Inter), but this is the agency's document style, not a VIDYA
+brand standard, and should not be presented as one.
+
+
+===============================================================================
+9. LOGO AND VISUAL MARKS
+===============================================================================
+
+NOT DEFINED. There is no VIDYA logo specification on file — no lockup, no
+clear-space rule, no minimum size, no monochrome variant.
+
+The agent is currently identified by name set in text, alongside the Prometrix
+parent brand.
+
+
+===============================================================================
+10. TONE AND WRITING CONVENTIONS
+===============================================================================
+
+These are conventions the account team has been working to. They are working
+practice rather than an approved tone-of-voice document, and should be treated
+as such.
+
+  - Sell the outcome, not the feature. The product is described by what is
+    already finished, not by a list of what it can do.
+
+  - No feature lists inside creative. Features belong on the product page.
+
+  - Plain, spoken register. Short sentences. The brand talks the way the
+    customer talks.
+
+  - Hinglish written as spoken, never as transliterated formal Hindi. Any
+    Hinglish line should be checked by a native speaker before it ships.
+
+  - Do not show people working at laptops. The premise of the product is that
+    the laptop stays shut.
+
+  - Every piece of communication closes on the agent name and a single CTA.
+
+
+===============================================================================
+11. PARENT BRAND CONTEXT — PROMETRIX.AI
+===============================================================================
+
+VIDYA is one agent within the Prometrix AI Agent Marketplace, where users
+discover, purchase, and deploy purpose-built, no-code AI agents for their
+business.
+
+Prometrix tagline:          "Making businesses intelligent."
+Marketplace description:    "discover, purchase, and deploy purpose-built AI
+                            agents for your business"
+Footer line on site:        "Made with [blue heart] in India"
+
+Prometrix contact:
+    sales@prometrix.ai
+    +91 97180 53264
+    prometrix.ai
+
+Other agents in the Prometrix lineup, for context on where VIDYA sits:
+    LexAI   — legal drafting for lawyers (prometrix.ai/agent/lexai)
+    VOXA    — no-code AI voice agent platform
+    PRISM   — AI content intelligence agent
+    AIVA
+    FLARE   — Instagram
+    PULSE   — Facebook
+    FORGE   — LinkedIn
+    BEACON  — local SEO intelligence
+
+Prometrix's own target users as a platform: founders, marketing teams,
+agencies, B2B marketers. Note that this is the marketplace's audience, which is
+different from VIDYA's audience of tutors and coaching centres.
+
+Marketing for VIDYA is run by Eyas Ventures / Prometrix.ai.
+
+
+===============================================================================
+12. WHAT IS NOT ESTABLISHED
+===============================================================================
+
+Listed so these are not filled in with assumptions:
+
+  - No logo, lockup or mark specification
+  - No brand typeface
+  - No extended colour palette beyond the four values in section 7
+  - No approved tone-of-voice document
+  - No photography or illustration style guide
+  - No defined competitor set
+  - No documented customer personas beyond section 4
+  - No performance data, conversion rates or customer testimonials on file
+  - No formal brand book exists for VIDYA at the time of writing
+
+===============================================================================
+END OF FILE
+===============================================================================

@@ -605,7 +605,13 @@ export async function liteCampaign(opts: {
     // and type on a bare wall: well made, and about nothing. Freeing the layout
     // only pays off if the idea underneath is strong enough to need one.
     effort: "high",
-    maxTokens: 16_000,
+    // Scales with the set, because the longest thing this call writes is the
+    // per-frame image prompt — 600 to 900 tokens apiece, and more once a
+    // client brief gets specific about layout. A fixed ceiling is really a
+    // ceiling on `--n`, which is not what it is for: five frames against a
+    // 22k-character brief hit 16k and returned nothing at all, after paying
+    // for the thinking. Budget the fixed parts once, then per frame.
+    maxTokens: Math.min(48_000, 14_000 + opts.count * 4_000),
     system: [{ text: house }, { text: markRule(opts.hasMark) }, { text: register }],
     content: await withReferences(
       { look: opts.look, cast: opts.cast, references: opts.references ?? [] },

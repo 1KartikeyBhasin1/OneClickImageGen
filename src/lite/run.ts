@@ -409,6 +409,15 @@ export async function renderExisting(opts: {
   quality: Quality;
   /** Render frames that already exist, and pay for them twice. */
   again?: boolean;
+  /**
+   * Draw only these frames, by slug, and leave the rest of the set alone.
+   *
+   * One wrong word in one frame used to mean redrawing the whole set and
+   * hoping the other four came back as good — so the cheap fix was to not fix
+   * it. Naming a frame is itself the explicit ask that `again` exists for, so
+   * `--only` does not additionally need `--again`.
+   */
+  only?: string[];
   logo?: string;
   look?: string;
   /**
@@ -451,8 +460,34 @@ export async function renderExisting(opts: {
   // Rendering a run that already has frames is paying twice for the same
   // pictures. It is a legitimate thing to want — a failed frame, a changed
   // prompt — so it is allowed, but only when it is asked for by name.
-  const done = await renderedFrames(runId);
-  if (done.length > 0 && !opts.again) {
+  const only = opts.only?.length ? new Set(opts.only) : null;
+  if (only) {
+    const known = new Set(campaign.creatives.map((c) => c.id));
+    const unknown = [...only].filter((slug) => !known.has(slug));
+    if (unknown.length > 0) {
+      throw new Error(
+        `${runId} has no frame called ${unknown.join(", ")}. It has: ` +
+          [...known].join(", "),
+      );
+    }
+  }
+  const drawing = only
+    ? campaign.creatives.filter((c) => only.has(c.id))
+    : campaign.creatives;
+
+  // Frames being left alone are already drawn and stay drawn; they are not
+  // what the guard below is about, and they have to go back into the document
+  // at the end or re-rendering one frame would unlink the other four.
+  const untouched = only
+    ? (await renderedFrames(runId))
+        .filter((slug) => !only.has(slug))
+        .map((slug) => `images/${slug}.png`)
+    : [];
+
+  const done = (await renderedFrames(runId)).filter(
+    (slug) => !only || only.has(slug),
+  );
+  if (done.length > 0 && !opts.again && !only) {
     throw new Error(
       `${runId} already has ${done.length} drawn frame(s). Rendering again would bill ` +
         "for the same pictures. Ask for it again explicitly if that is what you want, " +
@@ -461,7 +496,7 @@ export async function renderExisting(opts: {
   }
 
   const spent = await runCost(runId);
-  const n = campaign.creatives.length;
+  const n = drawing.length;
   const each = perImageCost(opts.quality, attached);
   const over = overBudget({
     spent: spent.total,
@@ -490,7 +525,7 @@ export async function renderExisting(opts: {
   try {
     ({ saved, failed } = await liteRender({
       runId,
-      campaign,
+      campaign: { ...campaign, creatives: drawing },
       quality: opts.quality,
       assets,
       artNote,
@@ -522,7 +557,7 @@ export async function renderExisting(opts: {
     runId,
     campaign,
     source: prov?.[1] ?? status?.request.source ?? `${stemFromRunId(runId)}.pdf`,
-    saved,
+    saved: [...untouched, ...saved],
     mode: prov?.[2] ?? status?.request.mode ?? "conceptual",
     references: refs,
     artNote,

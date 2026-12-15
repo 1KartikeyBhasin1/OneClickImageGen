@@ -1,0 +1,3 @@
+{"at":"2026-11-27T10:15:00.490Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.09546,"tokens":{"in":10420,"out":7462,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Goa is a place worth not disturbing.\" · 2 creatives · 10 gaps"}
+{"at":"2026-11-27T10:17:53.384Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.063083,"detail":"nobody-woke-up · 4:5 · high · lockup composited"}
+{"at":"2026-11-27T10:18:33.814Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069667,"detail":"dust-on-the-last-bottle · 1:1 · high · lockup composited"}

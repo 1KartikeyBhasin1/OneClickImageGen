@@ -1,0 +1,2 @@
+{"at":"2026-11-27T07:47:07.716Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.029668,"tokens":{"in":7504,"out":1466,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"A borewell is a decision you can't take back, so ask before you drill.\" · 1 creatives · 5 gaps"}
+{"at":"2026-11-27T07:47:45.485Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068338,"detail":"one-turn-of-the-key-before-the-drill · 4:5 · high · lockup composited"}

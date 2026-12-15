@@ -227,6 +227,7 @@ if (renderTarget) {
       runId,
       quality,
       again: process.argv.includes("--again"),
+      only: args("--only"),
       logo: arg("--logo"),
       look: arg("--ref"),
       // Given here it replaces what the run was started with: the prompts are
@@ -277,6 +278,9 @@ if (!file || file.startsWith("--")) {
       `           Each reference is billed in on every frame, about ${inr(REFERENCE_COST)} apiece.` +
       "\n  --render <run-id|latest>     render the prompts an --ideas run wrote —\n" +
       "           no model call, exactly the creatives you reviewed\n" +
+      "  --only <frame-slug>  with --render, draw just that frame and leave the\n" +
+      "           rest of the set alone. Repeatable. Fixing one word in one frame\n" +
+      "           then costs one frame, not the whole set.\n" +
       "  --recompose <run-id|latest>  re-place the brand mark on frames already\n" +
       "           rendered — no model call, no spend\n" +
       '  --mark <frame-slug> good|bad "why"  record what you thought of a frame;\n' +

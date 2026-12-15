@@ -1,0 +1,3 @@
+{"at":"2026-11-27T08:22:28.475Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.038104,"tokens":{"in":7757,"out":2259,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Tutors already run the academy by talking. Now the talking is the work.\" · 2 creatives · 6 gaps"}
+{"at":"2026-11-27T08:23:03.682Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068308,"detail":"chalk-dust-after-class · 4:5 · high · lockup composited"}
+{"at":"2026-11-27T08:23:39.884Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068228,"detail":"auto-rickshaw-dictation · 4:5 · high · lockup composited"}

@@ -1,0 +1,2 @@
+{"at":"2026-11-27T12:11:31.325Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.098634,"tokens":{"in":18047,"out":6254,"cacheWrite":0,"cacheRead":0},"detail":"plain · \"The problem was already handled before anyone knew it was one, and the timestamp\" · 1 creatives · 10 gaps"}
+{"at":"2026-11-27T12:12:22.467Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069713,"detail":"reminders-sent-after-the-desk-closed · 4:5 · high · lockup composited"}

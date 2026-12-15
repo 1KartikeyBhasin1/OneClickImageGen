@@ -1,0 +1,5 @@
+{"at":"2026-11-25T10:28:52.861Z","stage":"s4-ideate","kind":"claude","model":"claude-opus-5-5","costUsd":0.334232,"detail":"\"Each piece is an ordinary photo of people at work with one question, 'Which one \" · 3 pillars · 3 rejected"}
+{"at":"2026-11-25T10:31:39.214Z","stage":"s5-deliverables","kind":"claude","model":"claude-opus-5-5","costUsd":0.721139,"detail":"5 stills · 2 carousels (13 slides) · 3 reels (15 shots) · 0 cached tokens reused"}
+{"at":"2026-11-25T10:33:03.523Z","stage":"s7-guardian","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.175801,"detail":"FAIL · 3 violations (0 blockers)"}
+{"at":"2026-11-25T10:35:23.478Z","stage":"s5-repair","kind":"claude","model":"claude-opus-5-5","costUsd":0.4922288,"detail":"rewrote reels, carousels for 2 violations · 5 stills · 2 carousels (13 slides) · 3 reels (12 shots)"}
+{"at":"2026-11-25T10:36:36.105Z","stage":"s7-guardian","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.14383179999999998,"detail":"FAIL · 5 violations (0 blockers)"}

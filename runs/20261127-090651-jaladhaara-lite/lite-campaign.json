@@ -1,0 +1,72 @@
+{
+  "brand": {
+    "name": "Jaladhaara",
+    "whatTheyDo": "A live app where landowners, farmers and builders book groundwater surveys, and survey experts list their practice and get booked.",
+    "audience": "Landowners, farmers and builders who need a groundwater survey, and groundwater survey experts who want work.",
+    "voice": "Plain and direct. The human question is spoken large in serif; the app answers small in sans. It makes no promises about what a survey will find.",
+    "palette": [
+      {
+        "hex": "#11576B",
+        "role": "Water blue, the landowner side accent"
+      },
+      {
+        "hex": "#A8572B",
+        "role": "Earth ochre, the surveyor side accent"
+      },
+      {
+        "hex": "#F4F1EA",
+        "role": "Paper, the ground of every frame"
+      },
+      {
+        "hex": "#1A1A18",
+        "role": "Text, all copy"
+      }
+    ]
+  },
+  "bigIdea": "Nobody should dig on a guess.",
+  "tagline": "Find Water. Get Found.",
+  "rejected": [
+    "A farmer in a golden field holding soil",
+    "Water pouring from a tap or a glistening drop",
+    "A drill rig boring into the ground at sunrise"
+  ],
+  "gaps": [
+    "No real app screenshots are supplied, so no screen can be shown.",
+    "No photography of real sites is supplied.",
+    "No surveyor testimonials or numbers are stated.",
+    "Survey types, districts and rates are not specified.",
+    "The document gives no languages other than English."
+  ],
+  "creatives": [
+    {
+      "id": "guess-is-expensive",
+      "concept": "A hand-torn lined page of a household ledger with a crossed-out line item, 'guess', makes the point that a guess is the costly option before you book a survey.",
+      "treatment": "Ledger page shot from above",
+      "headline": "Don't pay for a guess.",
+      "supportLine": "Book a groundwater survey with a qualified surveyor before anyone digs.",
+      "cta": "Book a survey",
+      "closeLine": "Jaladhaara · Book a survey",
+      "caption": "A borewell can't be undone. A survey can be booked first. Pick a surveyor, book a slot and get the report in the app. Jaladhaara is live on the Play Store.",
+      "accentHex": "#11576B",
+      "accentWord": "guess.",
+      "subject": "Ledger page",
+      "aspect": "4:5",
+      "imagePrompt": "A page shot flat from above: an old cream paper household ledger page, ruled in faint lines, with a plain flat paper ground colour #F4F1EA, lit by even soft daylight, no shadows beyond a slight paper edge. The page fills the frame edge to edge with no border. Two blank ruled rows near the middle carry nothing. No scrim needed, as the ground is flat paper. Typography: the headline \"Don't pay for a guess.\" set left-aligned in the upper middle of the frame in a large serif, regular weight, sentence case, about 12% of the frame height, in #1A1A18, except the word \"guess.\" which is in #11576B with its full stop attached. Beneath it, the line \"Book a groundwater survey with a qualified surveyor before anyone digs.\" set small in a clean sans, regular weight, about 3% of the frame height, in #1A1A18, left-aligned under the headline with generous space. All lettering sits within the middle 80% of the frame in both directions. No lettering of any kind appears in the top 15% of the frame. The foot of the frame, the bottom eighth, carries no text and the paper stays calm and quiet there. No other words, no numbers, no logos, no interface."
+    },
+    {
+      "id": "practice-open-sign",
+      "concept": "A hand-lettered shop-style board turned to open at a surveyor's door at night invites work, framing a survey expert's practice as a business that can be found.",
+      "treatment": "Words painted in the scene",
+      "headline": "Open for survey work.",
+      "supportLine": "List your practice, set your districts and rates, and get booking requests.",
+      "cta": "Get listed",
+      "closeLine": "Jaladhaara · Get listed",
+      "caption": "Survey experts: list your practice, set your districts and rates, accept requests and close jobs in one app. Jaladhaara is live on the Play Store.",
+      "accentHex": "#A8572B",
+      "accentWord": "survey",
+      "subject": "Painted door board",
+      "aspect": "4:5",
+      "imagePrompt": "A photograph of a weathered wooden plank door board in a lit interior at night, a single warm work lamp from the left, shot head-on with a 50mm lens, the plank surface filling the frame edge to edge, dark and still, shadows deep at the edges. The scene is darkest through the middle band where the painting sits, a gradient within the photograph, so the paint reads cleanly. Typography painted on the planks in the scene: the headline \"Open for survey work.\" set centred in the middle of the frame in a bold painted-looking but clean serif, sentence case, about 10% of the frame height, in #F4F1EA, except the word \"survey\" in #A8572B brightened to a lighter tint #D9814F for contrast. Beneath it, the line \"List your practice, set your districts and rates, and get booking requests.\" set centred, small, in a clean sans, regular weight, about 2.8% of the frame height, in #F4F1EA. All lettering sits within the middle 80% of the frame in both directions. No lettering of any kind appears in the top 15% of the frame. The foot of the frame, the bottom eighth, carries no text and the wood stays calm there. No other words, no logos, no signs beyond those quoted, no people."
+    }
+  ]
+}

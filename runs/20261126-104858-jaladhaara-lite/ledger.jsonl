@@ -1,0 +1,3 @@
+{"at":"2026-11-26T10:49:14.322Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.027628,"tokens":{"in":5179,"out":1727,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Two sides of one question: the land asks, the expert answers, and both are final\" · 2 creatives · 6 gaps"}
+{"at":"2026-11-26T10:50:03.760Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.04299,"detail":"the-question-in-the-ground · 4:5 · high · type in-frame"}
+{"at":"2026-11-26T10:50:47.787Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.04306,"detail":"the-stake-with-a-name · 4:5 · high · type in-frame"}

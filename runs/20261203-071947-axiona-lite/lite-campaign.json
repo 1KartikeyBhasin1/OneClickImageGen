@@ -1,0 +1,111 @@
+{
+  "brand": {
+    "name": "Axiona Health",
+    "whatTheyDo": "A healthcare recruitment consultancy in Delhi NCR that places Indian doctors and nurses into Gulf hospital jobs. It also handles the licensing, paperwork and visa support that normally stall them.",
+    "audience": "Indian GNM and BSc nurses and doctors who have already decided to work in the Gulf and need to know what the job is, what it pays and what comes with it. This frame is candidate-side.",
+    "voice": "A senior consultant across a desk, with time. Plain, specific, calm, short declaratives, Indian English. It leads with the fact and never with the company.",
+    "palette": [
+      {
+        "hex": "#0A2540",
+        "role": "deep navy, the anchor and headline ink (proposed, unsigned)"
+      },
+      {
+        "hex": "#0C6B74",
+        "role": "medical teal, secondary text (proposed, unsigned)"
+      },
+      {
+        "hex": "#F2A33C",
+        "role": "signal gold, accent used as a fill only (proposed, unsigned)"
+      },
+      {
+        "hex": "#F7F9FA",
+        "role": "off-white paper ground (proposed, unsigned)"
+      },
+      {
+        "hex": "#1C1C1E",
+        "role": "ink for list text on pale ground (proposed, unsigned)"
+      },
+      {
+        "hex": "#157F4C",
+        "role": "verified green, tick marks only (proposed, unsigned)"
+      }
+    ]
+  },
+  "bigIdea": "A vacancy that says the role, the pay and what comes with it, in plain print.",
+  "tagline": "The role. The pay. What's provided.",
+  "rejected": [
+    "A smiling AI-generated nurse in scrubs on a royal blue and gold gradient, with a starburst and a flag row",
+    "An aeroplane wing or Dubai skyline behind a '₹ to AED' headline",
+    "A glowing globe or handshake with network arcs and a '20% OFF' style badge"
+  ],
+  "gaps": [
+    "Duty hours, overtime terms, interview rounds and experience requirements for the Sharjah home-care GNM post are not in the document, so the card leaves them out. The client should supply them in writing.",
+    "The document says vacancy posts carry visa, air ticket and pick-up and drop. It does not confirm this exact Sharjah post provides all three, so the client should confirm before posting.",
+    "The exact posting date, number of openings and closing date are not stated and are not shown.",
+    "No logo file has been supplied. The brand name is set as plain type in the eyebrow, and the name form 'Axiona Health' is the recommended, unsigned one.",
+    "The palette is proposed, not approved. Gold is used only as a fill, and the navy, teal and gold are a treatment, not the brand's own colours.",
+    "No phone number, address or WhatsApp number is confirmed, so none is in the picture. The button says only 'Send us your CV on WhatsApp' and the caption carries hr@axionahealth.com.",
+    "The salary is the published Sharjah home-care GNM figure, so it is tied to one named role and country. It must not be reused for any other role.",
+    "The verdicts favour spare editorial frames. The client's request for a dense vacancy card follows the brief's vacancy-card section, so there is no conflict, but this frame is deliberately information-heavy."
+  ],
+  "creatives": [
+    {
+      "id": "hostel-corridor-vacancy-notice",
+      "concept": "A real printed vacancy notice taped to a nursing-hostel corridor wall with several tear-off strips already taken, so the role, country, salary and what's provided can be read in two seconds and the frame shows other people have acted on it.",
+      "treatment": "Taped notice, torn strips, head-on",
+      "withoutType": "Cover every word and what remains is a pale printed notice taped to a green-painted hostel corridor wall under tube light. It has a bold gold panel, three green ticks and a dark button, and its bottom strips have been torn off, leaving ragged stubs. That tells the viewer this is a job notice people have already acted on, but not what the job is. The words carry the role and the pay.",
+      "words": [
+        {
+          "text": "AXIONA HEALTH · VACANCY",
+          "role": "small letterspaced eyebrow that names who is posting and what this sheet is"
+        },
+        {
+          "text": "Home-care nurse",
+          "role": "the role, as the headline, with the country directly beneath it"
+        },
+        {
+          "text": "Sharjah, UAE",
+          "role": "the country, completing the headline pair"
+        },
+        {
+          "text": "AED 4,000-4,500",
+          "role": "the single loudest number, the published salary for this one role, set in a gold panel"
+        },
+        {
+          "text": "per month",
+          "role": "the period for the salary, small, under the figure"
+        },
+        {
+          "text": "Who can apply: GNM nurses",
+          "role": "the eligibility line, the one eligibility fact the document supports"
+        },
+        {
+          "text": "What is provided",
+          "role": "small label introducing the tick list"
+        },
+        {
+          "text": "Visa",
+          "role": "first provided item, with a green tick"
+        },
+        {
+          "text": "Air ticket",
+          "role": "second provided item, with a green tick"
+        },
+        {
+          "text": "Pick-up and drop",
+          "role": "third provided item, with a green tick"
+        },
+        {
+          "text": "Send us your CV on WhatsApp",
+          "role": "the one instruction, set in a navy button across the foot of the notice"
+        }
+      ],
+      "cta": "Send your CV",
+      "caption": "Home-care nurse, Sharjah, UAE. For GNM nurses. AED 4,000-4,500 per month. Visa, air ticket, pick-up and drop are provided.\n\nSend us your CV on WhatsApp, or email hr@axionahealth.com. A case manager will tell you the next step.\n\nThis is a vacancy notice. Applying does not guarantee selection.",
+      "accentHex": "#F2A33C",
+      "subject": "Hostel corridor vacancy notice",
+      "aspect": "4:5",
+      "imagePrompt": "A photograph taken dead head-on of a printed vacancy notice taped to a pale sage-green painted nursing-hostel corridor wall. The notice is the whole picture and nothing else is in the frame. Flat even cool light from a ceiling tube light, almost no shadow, normal lens at eye level, the sheet vertical and square to the camera. The A4-proportioned sheet of off-white paper #F7F9FA fills about 86% of the frame width and runs from about 4% to about 96% of frame height, held by four strips of yellowed cellotape, one top corner slightly curling. A little tape residue and one torn scrap of older paper are on the wall around it. Along the bottom edge of the sheet, between about 89% and 96% of frame height, a row of vertical tear-off strips. Several have already been torn away leaving ragged stubs, and the strips still attached are completely blank with no lettering on them. People have taken the strips. Typography: all of it flat, well-kerned, real typesetting, no outlines, no drop shadows, no 3D, no bevel, no glow. All lettering inside the middle 80% of the frame horizontally, and nothing above 7% or below 87% of frame height. Everything is left-aligned on a margin at about 14% of frame width, except where stated. Spell every word exactly as quoted. At about 10% of frame height the eyebrow \"AXIONA HEALTH · VACANCY\" in small wide-letterspaced bold capitals, about 2.3% of frame height, in teal #0C6B74. From about 14% to 21%, the line \"Home-care nurse\" in a heavy geometric sans, sentence case, about 6.8% of frame height, in navy #0A2540. At about 23% to 28%, \"Sharjah, UAE\" in the same face at bold weight, about 4.6% of frame height, in teal #0C6B74. From about 32% to 44% of frame height a flat gold rectangle #F2A33C with square corners spans from 12% to 88% of frame width. Inside it, left-aligned, \"AED 4,000-4,500\" in the heaviest weight of the same sans at about 8% of frame height in navy #0A2540, the loudest text on the sheet, and beneath it inside the same panel \"per month\" at about 2.8% of frame height in medium weight, navy #0A2540. At about 48% of frame height, \"Who can apply: Female GNM nurses\" in semi-bold sans, about 3.1% of frame height, in ink #1C1C1E. At about 53% of frame height, \"Duty: approx. 22 days a month\" in medium-weight sans, about 3.1% of frame height, in ink #1C1C1E. At about 58.5% of frame height, the label \"What is provided\" in sentence case semi-bold, about 2.7% of frame height, in teal #0C6B74. Below it, four rows, each beginning with a small drawn green check mark #157F4C about 2.9% of frame height, followed by medium-weight sans text about 3.1% of frame height in ink #1C1C1E, evenly spaced: \"Visa and air ticket\" at about 63%, \"Pick-up and drop\" at about 67.5%, \"Overtime above 260 hours\" at about 72%, \"Online interview, one round\" at about 76.5%. The word \"Pick-up\" carries a hyphen between Pick and up. From about 80.5% to 86.5% of frame height a flat navy #0A2540 rectangle with square corners spans from 12% to 88% of frame width. Inside it, centred on two lines, \"Send your CV to\" at about 2.6% of frame height and \"hr@axionahealth.com\" at about 3.4% of frame height, both in semi-bold sans, off-white #F7F9FA. Nothing else on the sheet is lettered: no logo, no seal, no stamp, no crest, no authority mark, no licence card, no phone number, no address, no URL, no date, no package price, no discount, no flag, no aeroplane, no skyline, no photograph of a person, and no icon beyond the four green ticks."
+    }
+  ]
+}

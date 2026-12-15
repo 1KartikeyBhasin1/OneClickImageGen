@@ -1,0 +1,102 @@
+{
+  "brand": {
+    "name": "The Caring Touch · Dental & Eye Care",
+    "whatTheyDo": "A single-location super speciality dental and eye care practice in New Rajinder Nagar, New Delhi, CGHS empanelled. It also offers cardiology and aviation medical examinations for DGCA, FAA, CASA and NZ CAA.",
+    "audience": "An older, CGHS-skewed patient base of government employees, pensioners and their families, many of them anxious. Also the sons and daughters who book for them, and pilots who travel for aviation medicals.",
+    "voice": "Plain, unhurried, specific, observational. Short sentences, never alarmist, no superlatives, no guarantees, no comparisons. British spelling. The characters carry the warmth, so the words can stay dry.",
+    "palette": [
+      {
+        "hex": "#00486B",
+        "role": "navy: headlines, handwriting ink, emphasis (measured off the logo)"
+      },
+      {
+        "hex": "#DA1A22",
+        "role": "red: identity accent, approximate (measured off anti-aliased logo lettering)"
+      }
+    ]
+  },
+  "bigIdea": "Worth a look: teeth, eyes and everything else you have been putting off, said plainly and from one building.",
+  "tagline": "Worth a look.",
+  "rejected": [
+    "A close-up of a gleaming white smile, or a patient in a dental chair under a lamp",
+    "An eye chart, or a giant eyeball or iris macro with a glint in it",
+    "A smiling doctor in a white coat holding a clipboard or stethoscope"
+  ],
+  "gaps": [
+    "Practitioner disclosure block: no registration numbers for Dr Neeraj Manchanda or Dr Payal Manchanda are in the document, so neither frame is publishable. Both leave the lower margin free for the block to be added.",
+    "No phone number, booking link, handle or street address. Both frames name only the practice and New Rajinder Nagar.",
+    "The supplied logo file has no 'Dental & Eye Care' descriptor, so the frames state the scope in their own words.",
+    "Top-left placement of the mark has not been approved. The guideline says top-centre, or top-right where the layout demands it.",
+    "No hex values exist for cream, gold or coral, and the two typefaces are not named. The cream (#F6EFE0) and white used here are proposed. Navy #00486B and red #DA1A22 are measured off the logo and the red is approximate.",
+    "The liked verdict on the headlights frame records no reason, so the register has been read from the frame alone.",
+    "The aviation frame borrows the generic 'REMOVE BEFORE FLIGHT' aircraft tag. The document says nothing about it, so the client should confirm they are comfortable with it.",
+    "Whether one visit can cover both dental and eye appointments is not stated. The frame says only 'one building', which the document supports as a single-location multi-speciality centre.",
+    "CGHS empanelment matters to this audience, but the document does not say what it covers, so no frame mentions it."
+  ],
+  "creatives": [
+    {
+      "id": "fridge-note-one-building",
+      "concept": "A daughter's fridge-door reminder strikes out two errands, a dentist and an eye doctor, and replaces them with one building, which makes the case for a practice that does both.",
+      "treatment": "Handwritten note on fridge door",
+      "withoutType": "A pale fridge door with a sheet of paper held by two magnets. Two lines are crossed out in red marker, and two small cartoon characters, one cream and one yellow with blue glasses, sit looking up at the crossings-out. Someone has been planning errands for a person and has just merged them. The picture says that a list of chores has been cut down, and the characters make it kindly.",
+      "words": [
+        {
+          "text": "Dentist",
+          "role": "first errand on the list, struck through in red"
+        },
+        {
+          "text": "Eye doctor",
+          "role": "second errand, also struck through"
+        },
+        {
+          "text": "Papa, it's one building.",
+          "role": "the daughter's note to her father, the line that turns two trips into one"
+        },
+        {
+          "text": "The Caring Touch, New Rajinder Nagar",
+          "role": "where the building is, written plainly as a last line"
+        }
+      ],
+      "cta": "Book an appointment",
+      "caption": "Two errands, one building. Papa can stop looking for excuses.\n\nDentistry and eye care sit under one roof at The Caring Touch in New Rajinder Nagar, New Delhi. Book an appointment for a parent, or for yourself.",
+      "accentHex": "#DA1A22",
+      "subject": "fridge door note",
+      "aspect": "4:5",
+      "imagePrompt": "A photograph taken square-on of a pale cream enamel fridge door with one sheet of plain cream paper (#F6EFE0) stuck to it by two small plain navy magnets, one at each top corner. The lettering is handwriting that belongs to the scene. Soft, flat, overcast daylight comes from a window off to the left and gives a gentle falloff across the door. Shot on a 50mm lens at eye level, the sheet fills the middle of the frame, spanning from about 18% to 82% of the frame width and from 20% to 84% of its height. The paper is flat and even and needs no scrim. The red strokes are drawn in marker. Near the lower part of the sheet, in the blank space under the last line, two small cartoon characters sit on the paper, each about 12% of the frame width, turned toward the crossed-out lines with cheerful, curious, mildly surprised expressions. Smiley is a soft cream-coloured rounded molar shape with dark friendly eyes, rosy cheeks, a small open smile and little white hands. Blinky is a bright yellow round character in thick blue round spectacles, with large expressive eyes, an open smile and little white hands. They are drawn exactly as on the attached cast sheet. Typography: all lettering is neat hand-printed ballpoint in navy #00486B on the paper, upright and fully legible, with all lettering inside the middle 80% of the frame in both directions. The word \"Dentist\" sits at about 28% of the frame height, left-aligned on the sheet, with the letters about 4% of the frame height tall and a single firm red #DA1A22 marker line struck through it. The words \"Eye doctor\" sit below it at about 36% of the frame height, same size and alignment, also struck through with a red #DA1A22 marker line. The line \"Papa, it's one building.\" sits at about 50% of the frame height, a little larger at about 5% of the frame height, in navy. Beneath it at about 58% of the frame height, in smaller handwriting at about 3.5% of the frame height, is \"The Caring Touch, New Rajinder Nagar\". No lettering of any kind appears in the top 15% of the frame, and that area stays calm: plain fridge door. Do not add any other words, labels, magnets with text, drawings, dates or logos. Keep the lower margin of the frame uncluttered."
+    },
+    {
+      "id": "remove-before-flight-medical",
+      "concept": "The red streamer that says REMOVE BEFORE FLIGHT lies on the apron where it was dropped, and the line beneath it points out that the pilot's medical is the one thing that does not come off.",
+      "treatment": "Dropped streamer on dark tarmac",
+      "withoutType": "A light aircraft in hard noon sun, its pitot tube bare, and a red cloth streamer with its warning lettering lying on the dark apron where it was pulled off and dropped. A pre-flight walk-round has just happened. The picture tells a pilot that this is about flight readiness. The cartoon characters are kept out on purpose.",
+      "words": [
+        {
+          "text": "REMOVE BEFORE FLIGHT",
+          "role": "the lettering on the dropped streamer, part of the scene"
+        },
+        {
+          "text": "Everything comes off before flight.",
+          "role": "the straight setup, smaller, in the first scale"
+        },
+        {
+          "text": "The medical doesn't.",
+          "role": "the turn, set larger as the line that carries the joke"
+        },
+        {
+          "text": "DGCA · FAA · CASA · NZ CAA aviation medicals",
+          "role": "which authorities are covered, the thing the pilot wants to know"
+        },
+        {
+          "text": "The Caring Touch, Dental & Eye Care · New Rajinder Nagar",
+          "role": "who and where, stating the full scope of the practice"
+        }
+      ],
+      "cta": "Book a medical",
+      "caption": "Everything comes off before flight. The medical doesn't.\n\nAviation medical examinations for DGCA, FAA, CASA and NZ CAA certification, at The Caring Touch in New Rajinder Nagar, New Delhi. Book a medical.",
+      "accentHex": "#DA1A22",
+      "subject": "dropped pitot streamer",
+      "aspect": "1:1",
+      "imagePrompt": "A photograph in which the dropped streamer is the subject and a quiet block of type sits low in the frame. Hard noon sun, with short sharp black shadows and a polarised deep blue sky. The upper 55% of the frame shows the nose and wing leading edge of a small white single-engine aircraft from a low three-quarter angle, with a bare pitot tube visible on the wing and no cover on it. The top 15% is calm deep blue sky and white fuselage. The lower 45% is dark grey asphalt apron, matt and fine-grained, falling slightly darker toward the bottom edge of the frame through the lighting of the scene itself, with no panel or band. On the asphalt at about 55% of the frame height, a little left of centre, lies a red cloth streamer #DA1A22 that has been pulled off the pitot and dropped, with its cover crumpled at one end. Its stitched lettering reads \"REMOVE BEFORE FLIGHT\" in white block capitals, set in a single line along the streamer, fully legible. Typography: all lettering sits inside the middle 80% of the frame in both directions, and no lettering of any kind appears in the top 15% of the frame. Below the streamer, centred, the sentence \"Everything comes off before flight.\" is set at about 4.5% of the frame height in a high-contrast serif italic, in #FFFFFF, at about 68% of the frame height. Directly beneath it, centred, \"The medical doesn't.\" is set larger, at about 9% of the frame height, in the same serif italic but in bold, in #FFFFFF, at about 77% of the frame height. Below that, at about 87% of the frame height, centred, small letter-spaced uppercase humanist sans at about 2.2% of the frame height in #FFFFFF reads \"DGCA · FAA · CASA · NZ CAA aviation medicals\". Beneath that at about 91%, in a regular sans at about 2% of the frame height in #E8E2D4, is \"The Caring Touch, Dental & Eye Care · New Rajinder Nagar\". Use clean, well-kerned typesetting with no outlines, no shadows and no effects. Do not add any other words, logos, tail numbers, registration marks, seals or people."
+    }
+  ]
+}

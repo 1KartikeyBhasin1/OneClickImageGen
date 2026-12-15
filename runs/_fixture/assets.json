@@ -1,0 +1,467 @@
+{
+  "specs": [
+    {
+      "id": "img-01-standup-hook",
+      "deliverableId": "img-01-standup-hook",
+      "type": "still",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Documentary photograph of a 9am standup meeting in a converted-warehouse design studio in Manchester. Six people in normal work clothes stand in a loose semicircle around a tall table holding laptops and mugs: knitwear, an oxford shirt, a cardigan, a plain grey tee under a blazer. Nobody looks at the camera and nobody is smiling for it; mid-conversation, one person glances at a phone. Shot handheld on 35mm from slightly outside the group at chest height, as if a colleague just walked up. Flat overcast daylight comes through large steel-framed windows camera-left, soft and directionless. Slightly underexposed, cool desaturated grade, Bone-coloured walls, Slate and Cold Grey clothing. All six shirts and collars look equally dry and pressed. The only fair clue sits at the far right edge of the frame: a matte black bike helmet hooked on the strap of a backpack slumped against a chair leg, half in shadow. A single rust-coloured mug on the table is the only warm note. The top third of the frame is an empty pale painted brick wall above the windows, kept clear for type. No whiteboards, no screens with content, no signage, no legible text or logos anywhere.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "high",
+      "overlay": {
+        "headline": "One of them rode in.",
+        "subhead": "7km in the rain this morning. Answer in the comments tomorrow.",
+        "cta": "Guess in the comments"
+      }
+    },
+    {
+      "id": "img-02-lift-line",
+      "deliverableId": "img-02-lift-line",
+      "type": "still",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Documentary photograph inside a small office lift in Utrecht at about 8:55am. Five people stand facing the closed doors in that quiet, not-looking-at-each-other lift posture. The camera is pressed into the back corner, handheld 35mm, eye level, seeing them mostly from behind and in three-quarter profile. No faces turned to the lens. Clothes are ordinary: a navy crewneck jumper, a white shirt with rolled sleeves, a camel coat, a grey hoodie under a wool overcoat, a striped shirt. Every collar and back looks dry. The one fair clue: one person has a rain-darkened waterproof jacket folded over a forearm, with a few drops falling from its hem to the speckled lino floor, a small wet patch beside their shoes. Hard overhead fluorescent panel light, slightly green-cool, flattened by brushed-steel walls. Slightly underexposed, cool desaturated grade. A rust-red scarf on one passenger is the only warm accent. The upper half of the frame is the plain brushed-steel lift doors and wall, soft and evenly lit, left clear for type. No floor-number displays, no buttons with legible numbers, no signage, no text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "1:1",
+      "complexity": "high",
+      "overlay": {
+        "headline": "Rode in. Doesn't show.",
+        "subhead": "One of these five rode 22 minutes through sleet. Answer in the comments tomorrow.",
+        "cta": "Guess in the comments"
+      }
+    },
+    {
+      "id": "img-03-trouser-clip",
+      "deliverableId": "img-03-trouser-clip",
+      "type": "still",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Tight documentary detail shot under a meeting-room table at 10am. The camera is low, almost at carpet level, handheld 35mm, looking along a row of four pairs of legs and shoes under a pale laminate table. Grey carpet tiles; chair castors; one pair of brogues, one pair of trainers, ankle boots, loafers. On the third person's left ankle a reflective-banded cycle trouser clip is still clamped around charcoal wool work trousers, gathering the fabric. It is in sharp focus, and everything else falls into soft focus. Light is flat and diffuse, spilling in from a window beyond the table's edge, so the underside of the tabletop is in deep cool shadow. Slightly underexposed, cool desaturated grade. A glimpse of a rust-coloured sock above one trainer is the only warm note. The dark, even underside of the tabletop fills the upper third of the frame, giving clean negative space for type. No faces, no screens, no paper with text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "high",
+      "overlay": {
+        "headline": "Trouser clip. Still on. 10am.",
+        "subhead": "Not the shirt, though.",
+        "cta": "Send us your giveaway"
+      }
+    },
+    {
+      "id": "img-04-collar-stairwell",
+      "deliverableId": "img-04-collar-stairwell",
+      "type": "still",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Documentary photograph in a concrete office stairwell, mid-morning. A person in a pale blue cotton oxford shirt, buttoned to one below the collar, stands on a landing and uses two fingers to pull the collar and placket aside at the collarbone. This reveals a fitted dark charcoal merino base layer neckline underneath and a flat-locked seam running along the top of the shoulder. A backpack strap rests on the other shoulder, clearly away from that seam. The frame is cropped from mid-chin to mid-chest, slightly off-centre to the left, with no full face and no smile to camera. Handheld 35mm at chest height, close. Soft flat daylight from a frosted stairwell window high camera-left falls on fine knit texture and a faint crease in the shirt cotton. Painted Bone-coloured breeze-block wall, grey steel handrail. Slightly underexposed, cool desaturated grade. A rust-coloured backpack strap is the only warm note. The right 40% of the frame is the bare, evenly lit painted wall, left clear for type. No signage, no printed labels on the garment, no text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "high",
+      "overlay": {
+        "headline": "What's under the shirt.",
+        "subhead": "Base 180. Moves sweat fast enough that you're dry by the time you sit down. Wash cool, dry flat. Ships to the UK and the Netherlands only.",
+        "cta": "Shop Base 180"
+      }
+    },
+    {
+      "id": "img-05-neck-red-light",
+      "deliverableId": "img-05-neck-red-light",
+      "type": "still",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Documentary photograph at a city junction at about 7:50am in January, still nearly dark. A commuter in a wool overcoat over ordinary work clothes, with a plain helmet and gloves, sits stopped on an upright town bike, one foot down on wet tarmac. With their left hand they pull a dark merino neck gaiter down from over the chin to below the mouth. Their breath is a visible puff of steam and the right hand stays on the handlebar. Their eyes look ahead at the junction, not at the camera, with no smile. A white front light is clearly fitted to the handlebar and switched on, throwing a short cone onto the glistening road. Shot handheld on 35mm from the pavement at hip height, three-quarter front angle, from slightly behind the light. Light comes from sodium streetlamps overhead and to the right, orange-tinged highlights on rain-wet tarmac and on beading water across the coat shoulders. The scene is otherwise cool and desaturated, slightly underexposed, with grainy shadows. An out-of-focus red traffic signal glows top-left as a soft bokeh disc, and the dark wet street and blurred building facades above the rider's head give open negative space for type in the upper third. No legible road signs, number plates, shopfront text or logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "high",
+      "overlay": {
+        "headline": "One hand. Red light. Done.",
+        "subhead": "Neck 200 pulls down without taking your helmet off. Wash cool, dry flat. Ships to the UK and the Netherlands only.",
+        "cta": "Shop Neck 200"
+      }
+    },
+    {
+      "id": "NB-CAR-01-which-one-rode-in-standup-s01",
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Wide handheld 35mm documentary frame of a small open-plan studio office in Manchester at 9am. Six colleagues stand in a loose circle for a morning standup, holding mugs and a laptop, wearing ordinary work clothes: cotton shirts, a navy jumper, chinos, one technical fleece. Nobody looks at the camera. Flat overcast daylight comes from tall windows on the right, slightly underexposed, with a cool desaturated grade. There are no bikes and no helmets in view. The upper third is a bare pale painted wall and exposed grey ceiling ductwork, plain and uncluttered, which leaves clear space for type. No screens showing content, no whiteboards, no signage, no text anywhere in the image.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "One of these people rode 7km in sleet.",
+        "subhead": "Which one?",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-01-which-one-rode-in-standup-s02",
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Tight horizontal crop at chest height across three of the same colleagues standing side by side: a white cotton shirt collar, a pale blue oxford collar, and the crew neck of a navy jumper over a shirt. Every collar is crisp, flat and dry. There are no damp patches and no visible layer lines. Flat window light from the right, 50mm, shallow depth of field so the background wall falls into soft grey blur across the top half, giving room for type. Cool desaturated grade with fine cotton weave texture visible. No faces, no text.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Start with the shirts. Nothing there.",
+        "subhead": null,
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-01-which-one-rode-in-standup-s03",
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Medium shot of one man from the same standup, mid-forties, in a grey technical half-zip fleece with a chunky sports watch on his wrist. The watch face is dark and blank. He holds a paper takeaway coffee cup with no printing on it and looks down at a colleague out of frame, mildly distracted. A soft out-of-focus office window behind him reads as a flat pale grey field filling the left half of the frame, clear for type. Overcast light, 35mm handheld, slightly underexposed, cool grade. No logos, no data, no text.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Not him. Fleece, sports watch, got the bus.",
+        "subhead": null,
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-01-which-one-rode-in-standup-s04",
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Detail shot behind the standup group. Under a rain-streaked window sits an old white panel radiator, with a dark waxed rain jacket draped over it. Faint visible steam rises off the shoulders of the jacket, and a few drops have pooled on the grey carpet tiles below. The window glass is beaded with rain and blurred. Slightly out-of-focus legs of the standing colleagues are at the left edge. Flat grey daylight with the steam catching the window light, 35mm, underexposed, cool desaturated grade. A muted rust tone on the jacket's lining is the only warm note. The upper half of the frame is soft bright window, clear for type. No text.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Look behind them. The radiator.",
+        "subhead": "Somebody's coat is steaming.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-01-which-one-rode-in-standup-s05",
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Medium shot of a woman in her late thirties standing in the standup circle. She wears a dry, neatly pressed navy cotton work shirt with sleeves pushed to the forearm and holds a mug, listening to a colleague out of frame, unaware of the camera. The hair at her crown is slightly flattened, the only hint. At her pushed-up cuff, the thin slate-dark edge of a merino base layer is just visible against her wrist. She is framed on the right third. The left two thirds is a soft out-of-focus bare pale wall, reserved for annotation type. Flat overcast window light, 50mm, slightly underexposed, cool desaturated grade. No text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Her. 22 minutes. Sleet.",
+        "subhead": "7km in. Base 180 under a cotton shirt. Dry by the time she sat down.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-01-which-one-rode-in-standup-s06",
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Office car park bike rack on a wet grey morning, shot handheld at waist height on 35mm. A single ordinary commuter bike with mudguards and a pannier rack is locked to a steel hoop, with a white front light fitted on the handlebar. Rain beads on the saddle and the tarmac is dark and wet with shallow puddles. Flat overcast daylight, slightly underexposed, cool desaturated grade. The bike sits in the lower third, and the upper two thirds is a plain pale rendered wall softened by rain haze, clear for type and wordmark. No people, no signage, no text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Rode in. Doesn't show.",
+        "subhead": "Base 180, under the shirt you already own. Shop online. Ships to the UK and the Netherlands only. Wash cool, dry flat.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s01",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Concrete office stairwell, mid-morning. A hand pulls the collar of a pale blue cotton work shirt aside at the neck, revealing a slate-dark merino base layer underneath with fine knit texture visible. The frame is cropped at the jawline, so no face is shown. Flat grey daylight falls from a stairwell window on the left onto bare grey concrete and a painted steel handrail. 50mm handheld, slightly underexposed, cool desaturated grade. The shirt and collar sit in the lower half, and the upper half is plain grey concrete wall, clear for type. No text, no signage, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "What's under the shirt.",
+        "subhead": "Not much. That's the idea.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s02",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Office car park on a wet overcast morning, shot handheld on 35mm from behind. A commuter walks away from a steel bike rack toward a glass office entrance, carrying a helmet in one hand and a backpack on one shoulder. They wear ordinary chinos, a wool overcoat and leather shoes. The tarmac is wet and dark with shallow puddles, and the bikes in the rack behind are slightly out of focus. Flat grey daylight, slightly underexposed, cool desaturated grade, with the backpack in a muted rust as the only warm note. The upper half is pale overcast sky and the plain building facade, clear for type. No signage, no text, no visible faces.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Nothing to change at the other end.",
+        "subhead": "Cut to go under the clothes you already wear.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s03",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Base 180 long-sleeve merino base layer in slate dark, laid flat on raw grey concrete and shot from directly above. The full garment is visible with sleeves straight out and the subtle flat-locked seams visible. There is no model. Soft, even overcast light with no hard shadows. Fine concrete grain and dust texture, cool desaturated grade. The garment sits in the lower two thirds, with generous empty concrete above it for type. No tags, no labels, no text.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "product",
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Base 180. The everyday one.",
+        "subhead": "Long-sleeve, 180gsm merino-nylon. Moves sweat fast enough that you're dry by the time you sit down.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s04",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Side-on medium-close shot of a person standing by a kitchen doorway at 7am, buttoning a thin white cotton shirt over a short-sleeve base layer. The shirt lies smooth and flat, with no visible sleeve edge or seam lines showing through, so the layer has effectively vanished. Cropped at the chin, no face. Cool flat window light from the left, a kettle steaming softly out of focus on a counter behind. 50mm, slightly underexposed, cool desaturated grade. The right half of the frame is a soft out-of-focus pale doorframe and wall, clear for type. No text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Base 120. Disappears under a shirt.",
+        "subhead": "Short-sleeve and lighter, for shoulder season and shorter rides.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s05",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Tight detail from behind and above of a shoulder at an office desk. A slate-dark merino base layer is visible at the open collar of a white work shirt, with a rust-coloured backpack strap resting on the other shoulder. The flat-locked seam on the shoulder sits clearly clear of the strap. No face. Flat overcast window light, 50mm, cool desaturated grade, fine knit texture. The lower half is out-of-focus pale desk and wall, clear for type. No text, no logos.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Seams where the backpack strap isn't.",
+        "subhead": "Flat-locked, and nowhere near where it rubs.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s06",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Commuter stopped at a red light on a wet city street before dawn, shot handheld at 35mm from the pavement at three-quarter angle. Helmet on, they pull a slate-dark merino neck gaiter down below the chin with one gloved hand, the other hand on the handlebar. A white front light is fitted to the handlebar and switched on, throwing a beam onto the wet tarmac. Sodium streetlight comes from above and behind, with reflections in the puddles. The gaze is on the road ahead, not on the camera. Slightly underexposed, cool desaturated grade apart from the warm sodium glow. The upper third is dark out-of-focus building and sky, clear for type. No traffic-light symbols, no signage, no text.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Neck 200. Adjustable one-handed at a red light.",
+        "subhead": "No need to take the helmet off.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-CAR-02-under-it-whole-range-s07",
+      "deliverableId": "NB-CAR-02-under-it-whole-range",
+      "type": "slide",
+      "model": "gpt-image-2.6-flare",
+      "prompt": "Quiet hallway by a front door at 7am. Three folded slate-dark merino pieces are stacked on the seat of a plain wooden chair: a long-sleeve base layer, a short-sleeve base layer and a rolled neck gaiter on top showing knit texture. A helmet hangs on a hook just in frame, and a damp floor mat lies by the door. Flat cool light comes from a frosted door pane. 35mm, slightly underexposed, desaturated grade. The chair sits low in the frame, and the upper two thirds is a plain bone-coloured painted wall, clear for type and the wordmark. No tags, no labels, no text.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.\n\nComposition note: the bottom third of the frame will have a headline typeset over it. Keep that area visually calm — open space, out-of-focus falloff, plain surface or shadow — with no important detail or faces there.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "4:5",
+      "complexity": "medium",
+      "overlay": {
+        "headline": "Three weights. One cut. That's the whole range.",
+        "subhead": "Shop online. Ships to the UK and the Netherlands only. Wash cool, dry flat.",
+        "cta": null
+      }
+    },
+    {
+      "id": "NB-RD-01-which-one-k01",
+      "deliverableId": "NB-RD-01-which-one",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph. A plain open-plan Glasgow design studio at 9am on an overcast winter day. A woman in her late thirties in a crisp white cotton shirt and navy trousers, dark hair tied back, gestures toward a laptop on a tall standing table. A man in his forties in a grey crew-neck jumper stands beside her with arms folded. Coffee mugs on the table. Out of focus on a grey shelf behind them, a black bike helmet sits among box files and is easy to miss. Rain-streaked window to one side. Flat grey daylight and cool fluorescents, slightly underexposed, cool desaturated grade, handheld feel, nobody looking at camera.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-01-which-one-k02",
+      "deliverableId": "NB-RD-01-which-one",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph. A small, slightly worn office kitchen at 9am on a grey winter morning. A man in his mid-forties with short greying hair, light blue cotton shirt sleeves rolled to the forearm, dark chinos, holds a teaspoon over a mug beside a steaming kettle on a laminate counter. A fridge covered in paper notices behind him and a small window of flat grey sky. Cool fluorescent light, slightly underexposed, cool desaturated grade, candid, not looking at camera.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-01-which-one-k03",
+      "deliverableId": "NB-RD-01-which-one",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph. A woman in her late twenties with short brown hair, in a pale blue oxford shirt buttoned to the collar, sits at a cluttered office desk typing, with a monitor, a notebook and a mug in front of her. A tall rain-streaked window behind her shows a wet grey street. Three-quarter angle at desk height. Flat overcast light and cool monitor glow, slightly underexposed, cool desaturated grade, candid, not looking at camera.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-01-which-one-k04",
+      "deliverableId": "NB-RD-01-which-one",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph. Medium shot of a woman in her late thirties with dark hair tied back, in a crisp dry white cotton shirt and navy trousers, holding a coffee mug at a tall standing table in a plain Glasgow studio, listening to someone out of frame. Behind her, softly out of focus on a grey shelf, a black bike helmet with small water droplets on its shell sits beside a slightly damp dark coat. Rain-streaked window, flat overcast light, cool fluorescents, slightly underexposed, cool desaturated grade, not looking at camera.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-02-giveaways-k01",
+      "deliverableId": "NB-RD-02-giveaways",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary close-up under a meeting-room table. A man's ankle in charcoal wool work trousers and a brown leather shoe on grey carpet, with a reflective cycle trouser clip still wrapped round it and the hem gathered tight. Chair legs and another pair of office shoes soft in the background. Cool flat fluorescent light, slightly underexposed, cool desaturated grade, shallow focus on the clip.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-02-giveaways-k02",
+      "deliverableId": "NB-RD-02-giveaways",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph. A dark rain-soaked waterproof coat draped over an old white panel radiator beneath an office window, with thin wisps of steam lifting from its shoulders. Rain running down the glass behind, wet grey street beyond. Flat overcast backlight catching the steam, slightly underexposed, cool desaturated grade.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-02-giveaways-k03",
+      "deliverableId": "NB-RD-02-giveaways",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph under an office desk. A damp dark canvas rucksack slumped on grey carpet next to a wheeled chair base, top pocket half unzipped, a small red bike rear light glowing inside it. Dim under-desk shade, cool fluorescent spill, slightly underexposed, cool desaturated grade, the red light the only warm note.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-02-giveaways-k04",
+      "deliverableId": "NB-RD-02-giveaways",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph inside a brushed-steel office lift. Over the shoulder of a woman in her early thirties in a crisp dry pale grey cotton shirt, laptop bag on her shoulder, raising one hand to her flattened, mussed helmet hair while looking at her reflection in the mirrored back wall. Cool flat overhead light, slightly underexposed, cool desaturated grade, candid.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-03-under-it-k01",
+      "deliverableId": "NB-RD-03-under-it",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph before dawn at a wet Utrecht cycle-lane traffic light. A man in his early thirties stopped on a plain black city bike with mudguards, a bright white front light fitted and switched on. Dark wool coat, normal work trousers, helmet, dark merino neck gaiter pulled up over his chin, one gloved hand rising toward it. Wet tarmac reflecting sodium streetlight and a red signal. Slightly underexposed, cool desaturated grade, no lycra, not looking at camera.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-03-under-it-k02",
+      "deliverableId": "NB-RD-03-under-it",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph in a dim concrete office basement bike park. A man in a damp dark wool coat, work trousers and helmet, backpack on one shoulder, crouching at a metal bike rack with a D-lock in hand beside a plain black city bike with mudguards and a glowing white front light. Water droplets on the mudguard and on the concrete floor. Cool fluorescent light, slightly underexposed, cool desaturated grade.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-03-under-it-k03",
+      "deliverableId": "NB-RD-03-under-it",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph on a concrete office stairwell landing. A man in his early thirties in a dry light blue cotton work shirt, coat over one arm, dark backpack strap over his right shoulder, two fingers hooked in his collar at the left side of his neck and starting to pull it aside. Tall window with flat grey daylight, cool wall lights, slightly underexposed, cool desaturated grade, candid.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    },
+    {
+      "id": "NB-RD-03-under-it-k04",
+      "deliverableId": "NB-RD-03-under-it",
+      "type": "keyframe",
+      "model": "gpt-image-2.6-sunburst",
+      "prompt": "Still, vertical 9:16, 35mm documentary photograph in a plain open-plan Utrecht office. From behind, a man in a dry, neat light blue cotton work shirt and work trousers, a damp dark wool coat in hand, about to hang it on the back of his office chair. Desk with a monitor, a mug and a cycling helmet on the corner. Large windows with flat overcast light, cool fluorescents, slightly underexposed, cool desaturated grade.\n\nHouse style: Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric. Palette, strictly: #1B2A33 (primary), #E8E3DA (background), #C3502E (accent), #7A8B91 (secondary). Never: No mountains, no landscapes, no sunrise over hills; No lycra, no race numbers, no peloton imagery; No heart-rate graphics or performance data overlays; No smiling-at-camera lifestyle stock photography; Never show someone riding without a light in the dark. Absolutely no text, words, letters, numerals, logos, wordmarks, labels, packaging copy, signage or price tags anywhere in the frame. A frame containing any lettering is unusable.",
+      "referenceAssetIds": [
+        "anchor"
+      ],
+      "aspect": "9:16",
+      "complexity": "high",
+      "overlay": null
+    }
+  ]
+}

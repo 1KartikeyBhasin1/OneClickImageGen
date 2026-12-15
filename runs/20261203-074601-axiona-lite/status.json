@@ -1,0 +1,22 @@
+{
+  "runId": "20261203-074601-axiona-lite",
+  "request": {
+    "file": "decks/axiona.md",
+    "mode": "conceptual",
+    "count": 5,
+    "steer": "A feed set, not five separate posters. Exactly one threshold frame and it leads the set. One hospital-side frame. The other three are editorial, each on a different ground and a different variant. The whole set must look like one account.",
+    "ideasOnly": true,
+    "quality": "high",
+    "references": [
+      "look:path/brand/axiona/references/gold-type-system.png"
+    ],
+    "fromCli": true,
+    "source": "axiona.md",
+    "stem": "axiona"
+  },
+  "phase": "done",
+  "detail": "1 of 1 frames drawn",
+  "startedAt": "2026-12-03T07:46:01.846Z",
+  "updatedAt": "2026-12-03T08:27:18.907Z",
+  "notes": []
+}

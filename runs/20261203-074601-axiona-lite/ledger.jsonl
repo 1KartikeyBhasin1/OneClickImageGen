@@ -1,0 +1,7 @@
+{"at":"2026-12-03T07:49:26.280Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.299346,"tokens":{"in":23343,"out":25266,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Know what's next before it stalls you.\" · 5 creatives · 12 gaps"}
+{"at":"2026-12-03T08:18:55.549Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.080923,"detail":"stethoscope-on-bag-hotel-dusk · 4:5 · high · mark composited"}
+{"at":"2026-12-03T08:19:46.996Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.087802,"detail":"missed-cbt-date-calendar · 1:1 · high · mark composited"}
+{"at":"2026-12-03T08:20:34.559Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.081003,"detail":"hostel-table-free-cbt-booklet · 9:16 · high · mark composited"}
+{"at":"2026-12-03T08:21:16.698Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.081163,"detail":"two-hours-empty-chair-desk · 4:5 · high · mark composited"}
+{"at":"2026-12-03T08:21:58.634Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.080713,"detail":"empty-locker-free-replacement · 4:5 · high · mark composited"}
+{"at":"2026-12-03T08:27:18.901Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.081003,"detail":"hostel-table-free-cbt-booklet · 9:16 · high · mark composited"}

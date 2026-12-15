@@ -1,0 +1,2 @@
+{"at":"2026-11-26T10:09:44.138Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.026642,"tokens":{"in":4701,"out":1724,"cacheWrite":0,"cacheRead":0},"detail":"\"Find Water. Get Found.\" · 2 creatives · 5 gaps"}
+{"at":"2026-11-26T10:10:25.574Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.043195,"detail":"landowner-asks-the-land · 4:5 · high · type in-frame"}

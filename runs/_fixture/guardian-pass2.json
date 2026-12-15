@@ -1,0 +1,43 @@
+{
+  "pass": false,
+  "scores": {
+    "onBrandVoice": 9,
+    "onBrandVisual": 9,
+    "noveltyVsPrior": 9,
+    "mandatoriesCovered": 7,
+    "formatFitness": 8
+  },
+  "violations": [
+    {
+      "deliverableId": "NB-RD-01-which-one",
+      "rule": "Mandatory: the merino care line 'Wash cool, dry flat.' must appear on product-led creative, and the UK/NL-only shipping line must be visible. Shot 4 names Base 180 on screen, which makes the reel product-led. Both lines appear only in the caption, which is the case the brief says is not covered.",
+      "severity": "major",
+      "fix": "In shot 4 editingNotes and onScreenText, add a fourth line, 'Wash cool, dry flat. Ships to the UK and the Netherlands only.', to the final 2s beside the tagline and wordmark, as NB-RD-03-under-it does. Alternatively, drop 'Base 180 under the shirt.' from shot 4 so the reel is pure puzzle, and keep the caption lines."
+    },
+    {
+      "deliverableId": "NB-RD-03-under-it",
+      "rule": "Mandatory legibility: the care line and the UK/NL shipping line are meant to be seen, but the editing notes give them only the final 1.5s, shared with the wordmark.",
+      "severity": "minor",
+      "fix": "Retime shot 4: 'Dry by the time you sit down.' at 1s, the range line at 3s, then the care and shipping lines with the wordmark from 4.5s to 7s, so the legal lines hold for about 2.5s."
+    },
+    {
+      "deliverableId": "img-02-lift-line",
+      "rule": "Concept: Dutch-language captions run in the NL feed. The placement says 'NL, Dutch-language caption', but the copy block is English only and no Dutch version is supplied.",
+      "severity": "minor",
+      "fix": "Add a Dutch copy variant for the subhead and CTA. For example, subhead: 'Eén van deze vijf fietste 22 minuten door natte sneeuw. Antwoord morgen in de reacties.' CTA: 'Raad mee in de reacties'. Keep the tagline 'Rode in. Doesn't show.' as the brand line, or have a native speaker confirm a Dutch rendering."
+    },
+    {
+      "deliverableId": "NB-RD-02-giveaways",
+      "rule": "Internal consistency: the editing notes say each shot can be cut as a standalone six-second loop, but the shots run 5s, 5s, 4s and 5s. The concept specifies six-second single-shot loops. Shot 4 also has a craft problem: the camera sits behind her shoulder facing a mirror, so it would appear in the reflection. The prompt's wording is clumsy too ('flatten her flattened, slightly mussed helmet hair').",
+      "severity": "minor",
+      "fix": "Change the note to 'each shot can be extended to a six-second loop in the cut', or set each shot to 6s and total to 24s. In shot 4's videoPrompt, change the camera to a side-on angle that avoids the mirror, or note that the camera is out of frame. Reword to 'tries to flatten her mussed helmet hair'."
+    },
+    {
+      "deliverableId": "NB-CAR-01-which-one-rode-in-standup",
+      "rule": "Concept: the shirt must never give the rider away. The answer slide shows the base layer edge at her cuff and flattened hair. The hair is a permitted giveaway, but a visible merino edge on the answer slide undercuts the 'Doesn't show' payoff in a way the copy does not acknowledge.",
+      "severity": "minor",
+      "fix": "Remove the visible base-layer cuff from the answer slide visualDirection. Keep her sleeves down, and let the body copy ('Base 180 under a cotton shirt') carry the reveal. Or keep the cuff and change the body to 'Only the cuff gives it away, and you had to look for it.'"
+    }
+  ],
+  "summary": "Strong, on-concept work with no invented facts, no avoided words, no prior-campaign devices, no rendered text in the image prompts, and correct reel durations. Front lights are present in every low-light product shot. One major gap fails the pass: NB-RD-01 names Base 180 but carries the care and shipping lines only in its caption. The remaining items are minor timing, localisation and craft fixes."
+}

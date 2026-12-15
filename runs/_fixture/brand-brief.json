@@ -1,0 +1,165 @@
+{
+  "brand": {
+    "name": "Northbound",
+    "category": "Merino technical base layers for cold-weather bike commuters",
+    "tagline": "Ride it out.",
+    "mission": "Make riding through winter feel like a choice rather than an ordeal, so people keep their bikes out of the shed from November to March.",
+    "whatTheyDo": "Northbound makes a small range of merino-blend base layers, neck gaiters and liner gloves designed for the specific problem of commuting by bike in cold, wet weather: you start freezing, you overheat within ten minutes of pedalling, and then you sit in a cold office in a damp shirt. Everything is built around moving between those three states rather than around a single temperature. Sold direct, online only, in the UK and the Netherlands.",
+    "whatTheyreBuildingOn": "Three winters of word-of-mouth among bike commuters in Glasgow, Manchester and Utrecht, and a reputation for being the brand that admits winter cycling is miserable and then does something about the miserable part. The equity is credibility with people who ride because it is the fastest way to work, not as a sport."
+  },
+  "positioning": {
+    "promise": "You will not arrive cold, and you will not arrive wet from the inside.",
+    "differentiators": [
+      "Designed for the 20-minute commute, not the 4-hour sportive — the thermal problem is completely different",
+      "Cut to be worn under normal work clothes, so nothing needs changing at the other end",
+      "A deliberately tiny range: three weights, one cut, no seasonal colours"
+    ],
+    "proofPoints": [
+      "Merino-nylon blend at 180gsm, tested over three winters by a group of 40 regular commuters in Scotland and the Netherlands",
+      "Flat-locked seams positioned away from where a backpack strap sits",
+      "Returns rate under 4% across the range since launch"
+    ],
+    "competitors": ["Rapha", "Endura", "Uniqlo Heattech", "Decathlon Van Rysel"]
+  },
+  "audience": {
+    "primary": "25-45, rides 3-5 days a week for transport rather than sport, in a city with wet winters. Owns one bike they rely on. Spends on gear reluctantly and only after the third miserable morning.",
+    "secondary": "People who stopped riding in October and feel guilty about it every time they walk past the bike.",
+    "insights": [
+      "The thing that stops winter riding isn't cold, it's the sweat — you dress for standing still, then overheat in ten minutes and spend the day clammy",
+      "Technical cycling brands make people who ride for transport feel like impostors; the imagery is all mountains and heart rates and nobody is carrying a laptop",
+      "The decision to stop riding for the winter is never made consciously. It happens one bad morning at a time, and by December the bike has a flat tyre."
+    ],
+    "objections": [
+      "Merino is expensive and I will probably shrink it",
+      "I already own thermals, why are these different",
+      "I don't want to look like a cyclist at my desk"
+    ]
+  },
+  "voice": {
+    "tone": ["dry", "plain-spoken", "unsentimental", "quietly funny", "never evangelical"],
+    "lexicon": {
+      "use": ["ride", "commute", "winter", "sweat", "layer", "miserable", "honest", "January"],
+      "avoid": [
+        "adventure",
+        "journey",
+        "epic",
+        "warrior",
+        "conquer",
+        "unleash",
+        "performance athlete",
+        "crush it",
+        "no excuses",
+        "game-changer"
+      ]
+    },
+    "sampleLines": [
+      "Winter cycling is miserable. We've just removed one of the reasons.",
+      "Dress for ten minutes in, not for the bus stop.",
+      "Three weights. One cut. That's the whole range.",
+      "You will still get rained on. You just won't be wet underneath."
+    ]
+  },
+  "visual": {
+    "palette": [
+      { "hex": "#1B2A33", "role": "primary", "name": "Slate Dark" },
+      { "hex": "#E8E3DA", "role": "background", "name": "Bone" },
+      { "hex": "#C3502E", "role": "accent", "name": "Rust" },
+      { "hex": "#7A8B91", "role": "secondary", "name": "Cold Grey" }
+    ],
+    "typography": [
+      { "family": "Söhne", "role": "display" },
+      { "family": "Söhne", "role": "headline" },
+      { "family": "Untitled Sans", "role": "body" }
+    ],
+    "imageryStyle": "Unglamorous documentary photography in real weather. Overcast flat daylight or sodium streetlight, never golden hour. Wet tarmac, bike racks, stairwells, office car parks, kitchen doorways at 7am. Shot on 35mm, handheld, slightly underexposed, cool desaturated grade with the rust accent as the only warm note. Real bodies in normal clothes. Steam, breath, condensation, rain on fabric.",
+    "logoRules": [
+      "Wordmark only, never an icon on its own",
+      "Slate Dark on Bone, or Bone on Slate Dark — never on the rust accent",
+      "Never on top of a face or a bike wheel"
+    ],
+    "motionStyle": "Handheld, single continuous shots, no speed ramps, no drone. Cuts on movement. Ambient sound over music where possible.",
+    "doNot": [
+      "No mountains, no landscapes, no sunrise over hills",
+      "No lycra, no race numbers, no peloton imagery",
+      "No heart-rate graphics or performance data overlays",
+      "No smiling-at-camera lifestyle stock photography",
+      "Never show someone riding without a light in the dark"
+    ]
+  },
+  "products": [
+    {
+      "name": "Base 180",
+      "sku": "NB-B180",
+      "description": "The everyday long-sleeve merino-nylon base layer at 180gsm. Worn under a work shirt.",
+      "heroFeature": "Moves moisture fast enough that you are dry by the time you sit down"
+    },
+    {
+      "name": "Base 120",
+      "sku": "NB-B120",
+      "description": "Lighter short-sleeve for shoulder season and shorter rides.",
+      "heroFeature": "Thin enough that it disappears under a shirt"
+    },
+    {
+      "name": "Neck 200",
+      "sku": "NB-N200",
+      "description": "Merino gaiter that can be pulled down without taking a helmet off.",
+      "heroFeature": "Adjustable one-handed at a red light"
+    }
+  ],
+  "priorCampaign": {
+    "idea": "\"Winter Is Not The Enemy\" — a campaign arguing that winter riding is fine actually, built on before/after split-screen images: the same commuter miserable in cotton on the left, composed in Northbound on the right.",
+    "executions": [
+      "Six split-screen static images, cold/blue left half versus warm/rust right half",
+      "A carousel built as a myth-versus-fact series about merino",
+      "A 20-second reel of someone getting dressed, cutting between two versions of the same morning"
+    ],
+    "whatWorked": "The honesty cut through — people shared the line 'winter cycling is miserable' specifically. The split-screen was instantly legible in a feed and drove the best click-through of any creative to date.",
+    "whatToAvoidRepeating": "Do not use the before/after split-screen device, the cold-blue-versus-warm-rust colour contrast as a storytelling mechanic, or the two-versions-of-the-same-morning structure — all three are now strongly associated with last year's work. Also retire the phrase 'winter is not the enemy' and the myth-versus-fact format entirely."
+  },
+  "mandatories": [
+    "Any product shown in low light must be shown with a front light fitted to the bike",
+    "Merino care line must appear on product-led creative: \"Wash cool, dry flat.\"",
+    "UK and NL shipping only — do not imply global availability"
+  ],
+  "confidence": [
+    {
+      "field": "visual.typography",
+      "note": "The deck shows the typefaces in use but never names them; Söhne and Untitled Sans were identified visually from the letterforms and may be substitutes."
+    },
+    {
+      "field": "positioning.proofPoints",
+      "note": "The deck states the sub-4% returns rate on an internal slide with no date attached, so it may be out of date. Treat as internal, not as a public claim."
+    },
+    {
+      "field": "audience.secondary",
+      "note": "Inferred from a single customer quote in the appendix; the deck does not define a secondary audience."
+    }
+  ],
+  "assetHints": [
+    {
+      "kind": "logo",
+      "page": 2,
+      "describe": "Northbound wordmark in Slate Dark on a Bone field, centred, with clear space all round — the cleanest lockup in the deck"
+    },
+    {
+      "kind": "product",
+      "page": 11,
+      "describe": "Base 180 laid flat on concrete, shot from directly above, full garment visible, no model"
+    },
+    {
+      "kind": "product",
+      "page": 12,
+      "describe": "Neck 200 rolled, three-quarter view on a bone background, showing the knit texture"
+    },
+    {
+      "kind": "lifestyle",
+      "page": 7,
+      "describe": "Full-bleed photograph of a commuter walking a bike up stairs out of a station underpass in flat grey daylight — defines the house photographic style"
+    },
+    {
+      "kind": "texture",
+      "page": 14,
+      "describe": "Macro of the merino knit with water beading on the surface, fills the page"
+    }
+  ]
+}

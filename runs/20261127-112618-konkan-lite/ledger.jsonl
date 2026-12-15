@@ -1,0 +1,2 @@
+{"at":"2026-11-27T11:26:51.237Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.06339,"tokens":{"in":12260,"out":3887,"cacheWrite":0,"cacheRead":0},"detail":"bold · \"The NDuro 2.0 is the scooter that carries the whole market home.\" · 1 creatives · 8 gaps"}
+{"at":"2026-11-27T11:27:47.492Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.064298,"detail":"fits-the-whole-market · 4:5 · high · lockup composited"}
