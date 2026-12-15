@@ -1,0 +1,356 @@
+{
+  "client": {
+    "name": "Prometrix · LexAI",
+    "descriptor": "AI legal drafting for Delhi advocates · prometrix.ai"
+  },
+  "period": {
+    "kind": "week",
+    "start": "2026-12-14",
+    "end": "2026-12-20",
+    "number": null
+  },
+  "weeks": [],
+  "campaign": {
+    "line": "Bolo. Draft taiyaar.",
+    "focus": "Speak it, and the draft is ready. This week LexAI is shown doing the two jobs advocates hate most."
+  },
+  "objective": "Demo bookings from advocates",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "2 images",
+      "checklist": [
+        {
+          "task": "Image 1 designed — dictation to DHC-format page",
+          "when": {
+            "dates": [
+              "2026-12-14"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 published",
+          "when": {
+            "dates": [
+              "2026-12-15"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 2 designed — True Typed Copy",
+          "when": {
+            "dates": [
+              "2026-12-17"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2026-12-18"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "1 reel",
+      "checklist": [
+        {
+          "task": "Screen recording of a live dictation, sample matter only",
+          "when": {
+            "dates": [
+              "2026-12-16"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Edited, subtitled, published",
+          "when": {
+            "dates": [
+              "2026-12-20"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LinkedIn",
+      "tileName": "LinkedIn",
+      "summary": "1 post",
+      "checklist": [
+        {
+          "task": "Post drafted and approved",
+          "when": {
+            "dates": [
+              "2026-12-15"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post published, comments answered same day",
+          "when": {
+            "dates": [
+              "2026-12-16"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Website",
+      "tileName": "Website",
+      "summary": "LexAI page",
+      "checklist": [
+        {
+          "task": "LexAI page: features, demo video, Book a demo form",
+          "when": {
+            "dates": [
+              "2026-12-16"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Page live, titles and meta set, submitted for indexing",
+          "when": {
+            "dates": [
+              "2026-12-17"
+            ],
+            "range": false,
+            "time": "16:00"
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Bolo. Draft taiyaar.",
+    "subline": "Speak it. The draft is ready.",
+    "body": "Advocates do not need to be told AI exists. They need to see their own Tuesday made shorter. Every asset this week shows one real task, a bail application or a typed copy of a Hindi FIR, going from the way it arrives to the format the court wants. The product is the proof. No futuristic imagery, no robots, no claims we cannot show on screen.",
+    "rules": [
+      {
+        "label": "Layout",
+        "text": "Before and after in one frame: the messy input (voice, scan) small on the left, the clean DHC-format page large on the right."
+      },
+      {
+        "label": "Colour",
+        "text": "Prometrix navy #1D2B4D, teal #1F7A6E, paper white. Court-document black for the page itself."
+      },
+      {
+        "label": "Language",
+        "text": "Hinglish in captions, the way advocates talk in the bar room. Legal terms stay in English."
+      },
+      {
+        "label": "Never",
+        "text": "No real case names, FIR numbers or client details, even blurred. Sample matters only. No accuracy or time-saved numbers we have not measured."
+      },
+      {
+        "label": "Close",
+        "text": "LexAI by Prometrix.ai — Book a 15-minute demo."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Image 1",
+      "title": "A bail application, dictated",
+      "when": {
+        "dates": [
+          "2026-12-15"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Left: a small waveform and a phone mic. Right: a full bail application page in Delhi High Court format, cleanly typed."
+        },
+        {
+          "label": "On-image",
+          "text": "Aapne bola. LexAI ne likha. · Bail applications, affidavits — court format, Hindi + English."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a demo, link in bio."
+        }
+      ],
+      "doneWhen": "Live at 11:30; the page shown is a sample matter checked by an advocate for format."
+    },
+    {
+      "code": "M2",
+      "label": "Image 2",
+      "title": "Scanned FIR in. Typed copy out.",
+      "when": {
+        "dates": [
+          "2026-12-18"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "A slightly skewed phone photo of a Hindi document (sample) beside the same text as a clean, editable Word page."
+        },
+        {
+          "label": "Caption",
+          "text": "True Typed Copy: OCR built for Hindi and English court documents, output ready in DHC format and editable in Word."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Sample document only, no real FIR. Feature wording matches the current product."
+        }
+      ],
+      "doneWhen": "Live at 18:30; DMs routed to the demo calendar."
+    },
+    {
+      "code": "R1",
+      "label": "Reel",
+      "title": "Bolo. Draft taiyaar. (screen recording)",
+      "when": {
+        "dates": [
+          "2026-12-20"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + demo clicks",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "20–25 s screen recording, sped up honestly (label “2× speed”). An advocate's voice dictates; the bail application builds on screen."
+        },
+        {
+          "label": "End",
+          "text": "Finished page scrolls past, then: Bolo. Draft taiyaar. · Book a demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Sample matter, no real names. Subtitles burned in."
+        }
+      ],
+      "doneWhen": "Live at 19:30, pinned, 24 h numbers logged."
+    },
+    {
+      "code": "L1",
+      "label": "LinkedIn",
+      "title": "Why we built LexAI for Delhi courts first",
+      "when": {
+        "dates": [
+          "2026-12-16"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Advocate engagement",
+      "fields": [
+        {
+          "label": "Shape",
+          "text": "Text post. Opens on one specific friction: retyping a scanned Hindi FIR into court format. Explains why we started narrow, with one court's format, before going wide."
+        },
+        {
+          "label": "Form",
+          "text": "No image, two hashtags at most, no emoji. Ends on an invite to try it on one real draft."
+        }
+      ],
+      "doneWhen": "Published 10:00; every comment answered the same day."
+    },
+    {
+      "code": "W1",
+      "label": "Website",
+      "title": "LexAI page live with demo booking",
+      "when": {
+        "dates": [
+          "2026-12-17"
+        ],
+        "range": false,
+        "time": "16:00"
+      },
+      "platform": "prometrix.ai",
+      "metric": "Demo form submissions",
+      "fields": [
+        {
+          "label": "Content",
+          "text": "Three features (voice drafting, True Typed Copy, PDF editor), the demo video, and a Book a demo form above the fold."
+        },
+        {
+          "label": "SEO",
+          "text": "Title and meta for AI legal drafting software India and bail application drafting tool. Submitted for indexing."
+        }
+      ],
+      "doneWhen": "Live, form tested end to end, linked from the LinkedIn post comment."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Two sample matters cleared for use on screen",
+      "when": {
+        "dates": [
+          "2026-12-14"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "An advocate to check the format of the sample pages",
+      "when": {
+        "dates": [
+          "2026-12-15"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Demo calendar link for the CTA",
+      "when": {
+        "dates": [
+          "2026-12-14"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "VIDYA brief, to plan it from next week",
+      "when": {
+        "dates": [
+          "2026-12-18"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "client": {
+    "name": "To Clean",
+    "descriptor": "Home & office deep cleaning"
+  },
+  "period": {
+    "kind": "week",
+    "start": "2026-12-14",
+    "end": "2026-12-20",
+    "number": 1
+  },
+  "weeks": [],
+  "campaign": {
+    "line": "Guests in. Dust out.",
+    "focus": "Wedding and New Year season: the house gets looked at by everyone. Book the deep clean before the guests do the inspection."
+  },
+  "objective": "Deep-clean bookings + a fixed GBP and website",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "2 images + 1 carousel",
+      "checklist": [
+        {
+          "task": "Image 1 designed and published",
+          "when": {
+            "dates": [
+              "2026-12-15"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel (bi-weekly, first of the cycle) designed and published",
+          "when": {
+            "dates": [
+              "2026-12-17"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Image 2 designed and published",
+          "when": {
+            "dates": [
+              "2026-12-18"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Video",
+      "tileName": "Video",
+      "summary": "1 video",
+      "checklist": [
+        {
+          "task": "Time-lapse shot on a real job, with the customer's permission",
+          "when": {
+            "dates": [
+              "2026-12-16",
+              "2026-12-17"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Edited and published",
+          "when": {
+            "dates": [
+              "2026-12-20"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Google Business Profile audit",
+      "tileName": "GBP",
+      "summary": "Audit",
+      "checklist": [
+        {
+          "task": "Categories, services, hours, photos, reviews and posts checked",
+          "when": {
+            "dates": [
+              "2026-12-15"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Audit shared with fixes ranked by impact",
+          "when": {
+            "dates": [
+              "2026-12-16"
+            ],
+            "range": false,
+            "time": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Website audit & fix plan",
+      "tileName": "Website",
+      "summary": "Audit + fix plan",
+      "checklist": [
+        {
+          "task": "Speed, mobile, booking flow, local SEO and trust signals checked",
+          "when": {
+            "dates": [
+              "2026-12-17"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Fix plan shared: this week / this month / later",
+          "when": {
+            "dates": [
+              "2026-12-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Guests in. Dust out.",
+    "subline": "Proof over promises: show the dirt, then show it gone.",
+    "body": "Every cleaning company says sparkling. Nobody believes it. This week's content wins on proof: one real spot, before and after, shot plainly. December is when people host, so every asset ties the clean to a date on their calendar: the wedding, the pooja, the New Year party. The audits run alongside, so the posts send people to a profile and site that convert.",
+    "rules": [
+      {
+        "label": "Layout",
+        "text": "Before/after split or a single honest close-up. Real homes, real dust, no stock photos of smiling cleaners."
+      },
+      {
+        "label": "Colour",
+        "text": "Clean white with one fresh accent from the To Clean logo. Confirm brand colours from the client."
+      },
+      {
+        "label": "Copy",
+        "text": "Short, practical, Hinglish. Talk about the spot, not the company."
+      },
+      {
+        "label": "Never",
+        "text": "No customer faces or addresses in frame, no '100% germ-free' claims, no prices on posts until the client confirms them."
+      },
+      {
+        "label": "Close",
+        "text": "To Clean — Book a deep clean before the guests arrive. WhatsApp / call number."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Image 1",
+      "title": "The under-the-sofa test",
+      "when": {
+        "dates": [
+          "2026-12-15"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Phone torch shining under a sofa: the dust line on the floor, sharp and real. Small inset: the same spot after."
+        },
+        {
+          "label": "On-image",
+          "text": "Guests won't look here. Your mother-in-law will."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a deep clean before the 25th. WhatsApp us."
+        }
+      ],
+      "doneWhen": "Live at 11:30; DMs answered within the hour."
+    },
+    {
+      "code": "C1",
+      "label": "Carousel",
+      "title": "7 places dust hides before guests arrive",
+      "when": {
+        "dates": [
+          "2026-12-17"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + shares",
+      "fields": [
+        {
+          "label": "Slides",
+          "text": "Cover + 7 spots (fan blades, behind the fridge, kitchen chimney, switchboards, window tracks, under the bed, bathroom grout) + CTA slide."
+        },
+        {
+          "label": "Format",
+          "text": "4:5, 1080×1350, one real close-up per slide with a one-line tip."
+        }
+      ],
+      "doneWhen": "Live at 18:00; this is the first of the bi-weekly carousels, the next one is due Thu 31 Dec."
+    },
+    {
+      "code": "M2",
+      "label": "Image 2",
+      "title": "Regular clean vs deep clean: what's actually in it",
+      "when": {
+        "dates": [
+          "2026-12-18"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Enquiries",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Two-column checklist card. Left: what a regular clean covers. Right: what a To Clean deep clean adds."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only list services To Clean actually offers. Checklist confirmed by the client."
+        }
+      ],
+      "doneWhen": "Live at 18:30 with a client-approved service list."
+    },
+    {
+      "code": "V1",
+      "label": "Video",
+      "title": "One kitchen, three hours, 30 seconds",
+      "when": {
+        "dates": [
+          "2026-12-20"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "Fixed-camera time-lapse of a kitchen deep clean, ending on a slow pan across the finished counter and chimney."
+        },
+        {
+          "label": "Audio",
+          "text": "Light track, no voice. On-screen text: start time, end time, the team of two."
+        }
+      ],
+      "doneWhen": "Live at 19:00, customer's written OK on file."
+    },
+    {
+      "code": "A1",
+      "label": "GBP audit",
+      "title": "Findings and fixes, shared with the client",
+      "when": {
+        "dates": [
+          "2026-12-16"
+        ],
+        "range": false,
+        "time": null
+      },
+      "platform": "Report",
+      "metric": "Fixes adopted",
+      "fields": [
+        {
+          "label": "GBP",
+          "text": "Primary category, service list, service area, hours, photo count and freshness, review volume and replies, posts, Q&A, booking link."
+        },
+        {
+          "label": "Ads plan",
+          "text": "Held, as agreed. Revisit once the GBP and site fixes are in."
+        }
+      ],
+      "doneWhen": "Report shared with fixes ranked by impact, and a go-ahead on the first three fixes."
+    },
+    {
+      "code": "A2",
+      "label": "Website audit",
+      "title": "Audit and prioritised fix plan",
+      "when": {
+        "dates": [
+          "2026-12-19"
+        ],
+        "range": false,
+        "time": null
+      },
+      "platform": "Report",
+      "metric": "Fixes adopted",
+      "fields": [
+        {
+          "label": "Website",
+          "text": "Mobile speed, booking/WhatsApp flow, local SEO titles, service-area pages, reviews and trust signals, tracking."
+        }
+      ],
+      "doneWhen": "Fix plan shared as this week / this month / later, and a go-ahead on the first three fixes."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "GBP manager access and website login",
+      "when": {
+        "dates": [
+          "2026-12-14"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "One live job this week we can film, with the customer's OK",
+      "when": {
+        "dates": [
+          "2026-12-16"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirmed service list for the deep-clean checklist",
+      "when": {
+        "dates": [
+          "2026-12-17"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Brand colours, logo files, WhatsApp number",
+      "when": {
+        "dates": [
+          "2026-12-14"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

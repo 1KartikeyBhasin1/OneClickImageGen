@@ -1,0 +1,1382 @@
+{
+  "client": {
+    "name": "The Caring Touch",
+    "descriptor": "Dental & Eye Care · New Rajinder Nagar, New Delhi"
+  },
+  "period": {
+    "kind": "month",
+    "start": "2027-01-01",
+    "end": "2027-01-31",
+    "number": null
+  },
+  "weeks": [
+    {
+      "start": "2027-01-01",
+      "end": "2027-01-10",
+      "theme": "The series closes: the last decade card, and the whole set in one place"
+    },
+    {
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "theme": "From reading to the chair: tick what you've had, bring the card"
+    },
+    {
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "theme": "Both checks, one visit: the practice's real advantage"
+    },
+    {
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "theme": "Pass it on: ask your parents' age"
+    }
+  ],
+  "campaign": {
+    "line": "Ask Your Age.",
+    "focus": "The decade series ends this month with its last card. The rest of January turns the cards into visits: bring your card, book both checks in one visit, send it to your parents. The new site goes live and carries the series."
+  },
+  "objective": "Saves, shares and bookings",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "4 carousels + 5 images",
+      "checklist": [
+        {
+          "task": "Card 70 designed on the record-card template",
+          "when": {
+            "dates": [
+              "2026-12-29",
+              "2027-01-02"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 designed and caption approved",
+          "when": {
+            "dates": [
+              "2026-12-30"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 published",
+          "when": {
+            "dates": [
+              "2027-01-01"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Card 70 final check against the doctors' signed-off intervals",
+          "when": {
+            "dates": [
+              "2027-01-04"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 designed",
+          "when": {
+            "dates": [
+              "2027-01-04"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Card 70 published, story poll “Which card did you save?”",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 2 caption approved",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 1 and Image 3 designed",
+          "when": {
+            "dates": [
+              "2027-01-07",
+              "2027-01-08"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2027-01-08"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 1 and Image 3 captions approved",
+          "when": {
+            "dates": [
+              "2027-01-11"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 1 published",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 2 and Image 4 designed",
+          "when": {
+            "dates": [
+              "2027-01-14",
+              "2027-01-15"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 3 published",
+          "when": {
+            "dates": [
+              "2027-01-15"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 2 and Image 4 captions approved",
+          "when": {
+            "dates": [
+              "2027-01-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 2 published",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 3 and Image 5 designed",
+          "when": {
+            "dates": [
+              "2027-01-21",
+              "2027-01-22"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 4 published",
+          "when": {
+            "dates": [
+              "2027-01-22"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 3 and Image 5 captions approved",
+          "when": {
+            "dates": [
+              "2027-01-25"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 3 published",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 5 published",
+          "when": {
+            "dates": [
+              "2027-01-29"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "5 reels, one shoot",
+      "checklist": [
+        {
+          "task": "R1 cut from the approved card artwork, approved",
+          "when": {
+            "dates": [
+              "2026-12-31"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R1 published",
+          "when": {
+            "dates": [
+              "2027-01-03"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Cards for the shoot printed: Card 70, blank record card, Eyes and Teeth half-cards",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "One hands-only shoot (no patients) for R2 to R5",
+          "when": {
+            "dates": [
+              "2027-01-06"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R2 edited and approved",
+          "when": {
+            "dates": [
+              "2027-01-07",
+              "2027-01-08"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R2 published",
+          "when": {
+            "dates": [
+              "2027-01-10"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R3 edited and approved",
+          "when": {
+            "dates": [
+              "2027-01-13",
+              "2027-01-15"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R3 published",
+          "when": {
+            "dates": [
+              "2027-01-17"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R4 edited and approved",
+          "when": {
+            "dates": [
+              "2027-01-20",
+              "2027-01-22"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R4 published",
+          "when": {
+            "dates": [
+              "2027-01-24"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R5 edited and approved",
+          "when": {
+            "dates": [
+              "2027-01-27",
+              "2027-01-29"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R5 published",
+          "when": {
+            "dates": [
+              "2027-01-31"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Website",
+      "tileName": "Website",
+      "summary": "Go-live + article",
+      "checklist": [
+        {
+          "task": "Revisions from the practice's staging review",
+          "when": {
+            "dates": [
+              "2027-01-04",
+              "2027-01-08"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Go-live sign-off from the practice",
+          "when": {
+            "dates": [
+              "2027-01-08"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "New site live, sitemap submitted in Search Console",
+          "when": {
+            "dates": [
+              "2027-01-11"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Campaign article drafted from the signed-off cards",
+          "when": {
+            "dates": [
+              "2027-01-11",
+              "2027-01-14"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Article read and signed off by the doctors",
+          "when": {
+            "dates": [
+              "2027-01-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Article published in the campaign slot",
+          "when": {
+            "dates": [
+              "2027-01-20"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post-launch check of site, Book button and forms",
+          "when": {
+            "dates": [
+              "2027-01-25",
+              "2027-01-29"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "One-page month report shared",
+          "when": {
+            "dates": [
+              "2027-01-29"
+            ],
+            "range": false,
+            "time": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Google Business Profile",
+      "tileName": "Google Business",
+      "summary": "4 posts, one a week",
+      "checklist": [
+        {
+          "task": "G1 approved word for word",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G1 published with Book button",
+          "when": {
+            "dates": [
+              "2027-01-06"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G2 approved word for word",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G2 published with Book button",
+          "when": {
+            "dates": [
+              "2027-01-13"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G3 approved word for word",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G3 published with Book button",
+          "when": {
+            "dates": [
+              "2027-01-20"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G4 approved word for word",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G4 published with Book button",
+          "when": {
+            "dates": [
+              "2027-01-27"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Take your card to the chair.",
+    "subline": "The series ends. The list goes with you.",
+    "body": "The decade cards got saved. A saved card is not a booked check. January closes the series with its last card, then moves people from reading to doing. Week 1 finishes the set and puts every card in one place. Week 2 says what to do with a card: tick what you've had, circle what you haven't, bring it. Week 3 returns to what only this practice can say: eyes and teeth, one visit, one roof. Week 4 asks people to pass it on, because the person who most needs the list is often a parent. The new site goes live in week 2 and holds the full series as an article. The reels use one shoot: hands, a pen and paper cards.",
+    "rules": [
+      {
+        "label": "Layout",
+        "text": "Record card: off-white stock, faint grid, numeral top-left bleeding off the edge, EYES and TEETH columns under plain rules. Assets that are not a decade card keep the card and grid; the big numeral is the one the asset is about."
+      },
+      {
+        "label": "Colour",
+        "text": "Paper #F4F1EA · Ink #1A1A18 · Dental #E2563F · Eye #17857E. The numeral is always ink."
+      },
+      {
+        "label": "Figures",
+        "text": "Blinky heads the eyes column, Smiley heads the teeth column. Same size, never on top of the list."
+      },
+      {
+        "label": "Never",
+        "text": "No photography, no patient imagery, no symptom mapped to a condition. Every caption says it is a prompt to be examined. No Republic Day tie-in."
+      },
+      {
+        "label": "Close",
+        "text": "Closing line plus the practitioner disclosure block on every asset (NMC guidelines, 6 Oct 2026). From 5 Jan the closing line is “Save the series.” without “A new card every Tuesday.”"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Image 1",
+      "title": "A new year. Ask your age.",
+      "when": {
+        "dates": [
+          "2027-01-01"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Record card, 1080×1350. The numerals 40, 50, 60 and 70 stacked in ink on the left edge. Blinky and Smiley head two empty columns. One line under them is left open."
+        },
+        {
+          "label": "On-image",
+          "text": "“New year. Which decade are you in?”"
+        },
+        {
+          "label": "Caption",
+          "text": "A new year is a good time to ask when you last had your eyes and teeth checked. Find your decade in the series, save its card, and take it to your appointment. It is a prompt to be examined, not a diagnosis. Both specialists under one roof. CGHS empanelled."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No promise on wait times or reimbursement. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 on 1 Jan with the caption approved on 30 Dec; DMs logged."
+    },
+    {
+      "code": "R1",
+      "label": "Reel",
+      "title": "The series, flipped",
+      "when": {
+        "dates": [
+          "2027-01-03"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s motion edit, no new shoot. Every card published so far, in order, flips to the next. The numeral is large and a pen tick lands on one line per card."
+        },
+        {
+          "label": "On-image",
+          "text": "“One card per decade.”"
+        },
+        {
+          "label": "End",
+          "text": "“Last card on Tuesday. Save the series.” + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only text and intervals from the cards as published and signed off. Card 70 is not shown."
+        }
+      ],
+      "doneWhen": "Approved on 31 Dec, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M2",
+      "label": "Card 70",
+      "title": "In your seventies · final campaign carousel",
+      "when": {
+        "dates": [
+          "2027-01-05"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 4–5 slides, built from the approved record-card template."
+        },
+        {
+          "label": "Eyes",
+          "text": "Checks and intervals exactly as the doctors sign them off for this decade. Nothing added by us."
+        },
+        {
+          "label": "Teeth",
+          "text": "Checks and intervals exactly as the doctors sign them off for this decade. Nothing added by us."
+        },
+        {
+          "label": "End",
+          "text": "Last slide: “That's the series. Save it.” Card 00 stays pinned."
+        },
+        {
+          "label": "Story",
+          "text": "Poll on the day: “Which card did you save?”"
+        },
+        {
+          "label": "Guardrail",
+          "text": "No check or interval the doctors have not signed off in writing. Confirm the decade against the series list before design."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with medical sign-off on intervals; saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G1",
+      "label": "GBP post",
+      "title": "Checks in your sixties and seventies",
+      "when": {
+        "dates": [
+          "2027-01-06"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Cards 60 and 70 recropped to 1200×900, numeral and both column headings in frame."
+        },
+        {
+          "label": "Copy",
+          "text": "Both decade lists with intervals, condensed; the line that the practice covers both in one visit. Book button."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Intervals word for word as on the signed-off cards."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word, Book button tested."
+    },
+    {
+      "code": "M3",
+      "label": "Image 2",
+      "title": "Find your decade",
+      "when": {
+        "dates": [
+          "2027-01-08"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Every published decade card fanned like a hand of playing cards, numerals showing, Blinky and Smiley on the top card."
+        },
+        {
+          "label": "On-image",
+          "text": "“Your decade has a list. Find it.”"
+        },
+        {
+          "label": "Caption",
+          "text": "The series is done. Start at the pinned Card 00, find your decade, save its card. Take the list to your appointment. It is a prompt to be examined, not a diagnosis. Book eyes and teeth in one visit."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No new intervals in the caption. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with approved caption; saves and DMs logged."
+    },
+    {
+      "code": "R2",
+      "label": "Reel",
+      "title": "The seventies list, ticked",
+      "when": {
+        "dates": [
+          "2027-01-10"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down on the printed Card 70. A pen ticks each check one by one, a soft click per tick, the interval appearing beside it."
+        },
+        {
+          "label": "End",
+          "text": "“That's the series. Save it, and ask your age.” + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces, nothing that reads as a patient. Intervals as on the signed-off card."
+        }
+      ],
+      "doneWhen": "Approved on 8 Jan, live at 19:00, readable on mute."
+    },
+    {
+      "code": "W1",
+      "label": "Website",
+      "title": "New site goes live",
+      "when": {
+        "dates": [
+          "2027-01-04",
+          "2027-01-11"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "thecaringtouch.in",
+      "metric": "Site live and forms working",
+      "fields": [
+        {
+          "label": "Scope",
+          "text": "Revisions from the practice's staging review (4–8 Jan), then the new HTML site replaces the old one on 11 Jan."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Titles and meta for dental clinic + eye clinic New Rajinder Nagar; CGHS empanelment visible above the fold. Sitemap submitted in Search Console after go-live."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No new claims on any page beyond the existing text. Go-live only after the practice's written OK and domain access."
+        }
+      ],
+      "doneWhen": "Live on 11 Jan, every page checked on mobile, contact form and Book button tested, sitemap submitted, practice's OK on file."
+    },
+    {
+      "code": "M4",
+      "label": "Carousel 1",
+      "title": "Bring your card",
+      "when": {
+        "dates": [
+          "2027-01-12"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template."
+        },
+        {
+          "label": "Slides",
+          "text": "1 “Don't just read the card. Bring it.” 2 “Tick what you've had.” 3 “Circle what you haven't.” 4 “Ask the doctor about the circles.” (blank tick-box card to save) 5 “Book both checks. One visit.”"
+        },
+        {
+          "label": "Caption",
+          "text": "Save the blank card, tick it against your decade's list, bring it to your appointment. It is a prompt to be examined, not a diagnosis. Book eyes and teeth in one visit."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No new intervals; the blank card has tick boxes only. Disclosure block on the last slide."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with approved caption; saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G2",
+      "label": "GBP post",
+      "title": "Bring your card",
+      "when": {
+        "dates": [
+          "2027-01-13"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Carousel 1 slide 1 recropped to 1200×900."
+        },
+        {
+          "label": "Copy",
+          "text": "Three short lines: tick what you've had, circle what you haven't, bring it. Then the one-visit line for eyes and teeth. Book button."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No intervals, no wait times, no prices."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word, Book button tested."
+    },
+    {
+      "code": "M5",
+      "label": "Image 3",
+      "title": "Tick. Circle. Bring.",
+      "when": {
+        "dates": [
+          "2027-01-15"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Blank record card, pen mid-tick on one line, one other line circled. Blinky and Smiley head the columns."
+        },
+        {
+          "label": "On-image",
+          "text": "“Tick what you've had. Circle the rest.”"
+        },
+        {
+          "label": "Caption",
+          "text": "Most of us know what we have done and not done. Write it down, bring it, and ask. A prompt to be examined, not a diagnosis. Book both checks in one visit."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No symptom, no condition named. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with approved caption; DMs logged."
+    },
+    {
+      "code": "R3",
+      "label": "Reel",
+      "title": "Bring your card",
+      "when": {
+        "dates": [
+          "2027-01-17"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down. A hand lays a blank record card on a desk, ticks two lines, circles one."
+        },
+        {
+          "label": "On-image",
+          "text": "“Tick what you've had. Circle what you haven't. Bring it.”"
+        },
+        {
+          "label": "End",
+          "text": "“Bring your card. Book both checks. Save the series.” + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces, nothing that reads as a patient."
+        }
+      ],
+      "doneWhen": "Approved on 15 Jan, live at 19:00, readable on mute."
+    },
+    {
+      "code": "M6",
+      "label": "Carousel 2",
+      "title": "Eyes and teeth. One visit.",
+      "when": {
+        "dates": [
+          "2027-01-19"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template."
+        },
+        {
+          "label": "Slides",
+          "text": "1 “Two checks. Usually two bookings.” 2 Eyes column, Blinky: “Ask for your decade's eye list.” 3 Teeth column, Smiley: “Ask for your decade's teeth list.” 4 Both columns under one roof line: “Both specialists. One roof.” 5 “Book one visit for both. CGHS empanelled.”"
+        },
+        {
+          "label": "Caption",
+          "text": "Most people book eyes and teeth a year apart, in two places. Here both specialists are under one roof, in New Rajinder Nagar. A prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No wait times, visit length, price or reimbursement promise. Disclosure block on the last slide."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with approved caption; saves and DMs logged at 24 h and 72 h."
+    },
+    {
+      "code": "W2",
+      "label": "Article",
+      "title": "Ask your age: what to check in each decade",
+      "when": {
+        "dates": [
+          "2027-01-20"
+        ],
+        "range": false,
+        "time": null
+      },
+      "platform": "Website",
+      "metric": "Form submissions",
+      "fields": [
+        {
+          "label": "Copy",
+          "text": "One page in the campaign article slot. Decade by decade, eyes and teeth, using only the lists and intervals from the signed-off cards. Ends on “Ask your age. Book both checks in one visit.”"
+        },
+        {
+          "label": "Local SEO",
+          "text": "Title and meta built around dental clinic + eye clinic New Rajinder Nagar. Linked from the home page."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Nothing beyond the signed-off lists. States that it is a prompt to be examined. Disclosure block on the page."
+        }
+      ],
+      "doneWhen": "Live on 20 Jan, doctors' sign-off on file, indexing requested in Search Console."
+    },
+    {
+      "code": "G3",
+      "label": "GBP post",
+      "title": "Eyes and teeth, one visit",
+      "when": {
+        "dates": [
+          "2027-01-20"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Carousel 2 slide 4 recropped to 1200×900."
+        },
+        {
+          "label": "Copy",
+          "text": "Both specialists under one roof, New Rajinder Nagar, CGHS empanelled, book one visit for both. Book button."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Dental clinic and eye clinic, New Rajinder Nagar, in the first line."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No wait times, prices or reimbursement promise."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word, Book button tested."
+    },
+    {
+      "code": "M7",
+      "label": "Image 4",
+      "title": "Eyes and teeth. One roof.",
+      "when": {
+        "dates": [
+          "2027-01-22"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Single record card, a plain roof line drawn across the top of both columns, Blinky left, Smiley right."
+        },
+        {
+          "label": "On-image",
+          "text": "“Eyes and teeth. One roof.”"
+        },
+        {
+          "label": "Caption",
+          "text": "New Rajinder Nagar. Dental and eye care at one address. CGHS empanelled. Book both checks in one visit. A prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No full address unless the practice supplies it. No wait-time or reimbursement promise. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with approved caption; DMs logged."
+    },
+    {
+      "code": "R4",
+      "label": "Reel",
+      "title": "One visit",
+      "when": {
+        "dates": [
+          "2027-01-24"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down. An Eyes half-card and a Teeth half-card slide together into one record card, and a single slot mark is drawn across both."
+        },
+        {
+          "label": "On-image",
+          "text": "“Eyes. Teeth. One visit.”"
+        },
+        {
+          "label": "End",
+          "text": "“Both specialists, one roof. CGHS empanelled.” + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces. No wait times or reimbursement claim."
+        }
+      ],
+      "doneWhen": "Approved on 22 Jan, live at 19:00, readable on mute."
+    },
+    {
+      "code": "M8",
+      "label": "Carousel 3",
+      "title": "Whose decade is next?",
+      "when": {
+        "dates": [
+          "2027-01-26"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares + saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 4 slides, record-card template."
+        },
+        {
+          "label": "Slides",
+          "text": "1 “You know your age. Do you know theirs?” 2 “Your parents have a decade too.” with the decade numerals in a row. 3 “Find their card. Send it.” 4 “Go with them. Book both checks in one visit.”"
+        },
+        {
+          "label": "Caption",
+          "text": "Ask your parents their age, then send them the card for their decade. It is a prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No condition named, no claim about older people's health. No Republic Day tie-in. Disclosure block on the last slide."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with approved caption; shares and saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G4",
+      "label": "GBP post",
+      "title": "Ask your parents' age",
+      "when": {
+        "dates": [
+          "2027-01-27"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Image 5 recropped to 1200×900."
+        },
+        {
+          "label": "Copy",
+          "text": "Ask your parents their age, find their decade's list, book both checks in one visit. Book button."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No intervals unless copied word for word from the signed-off cards."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word, Book button tested."
+    },
+    {
+      "code": "M9",
+      "label": "Image 5",
+      "title": "Whose decade is next?",
+      "when": {
+        "dates": [
+          "2027-01-29"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Record card with the numeral slot empty and a pen about to write in it. Blinky and Smiley head the columns."
+        },
+        {
+          "label": "On-image",
+          "text": "“Whose decade is next?”"
+        },
+        {
+          "label": "Caption",
+          "text": "Think of someone in your family. Ask their age, send them the card for their decade. A prompt to be examined, not a diagnosis. Book both checks in one visit."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No symptom, no condition named. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with approved caption; shares logged."
+    },
+    {
+      "code": "A1",
+      "label": "Check",
+      "title": "Month-one site and profile check",
+      "when": {
+        "dates": [
+          "2027-01-25",
+          "2027-01-29"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "Report",
+      "metric": "Pages indexed, forms working",
+      "fields": [
+        {
+          "label": "Scope",
+          "text": "Live site on mobile and desktop, Book button and contact form tested, Search Console indexing, Google Business calls and bookings, saves and shares on the month's Meta posts."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Report only what Search Console, Google Business and Meta show. No targets or figures promised."
+        }
+      ],
+      "doneWhen": "One-page report shared with the practice on 29 Jan, with every issue found marked fixed or owned."
+    },
+    {
+      "code": "R5",
+      "label": "Reel",
+      "title": "Pass it on",
+      "when": {
+        "dates": [
+          "2027-01-31"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down. A printed card is passed across a table from one pair of hands to another, and the second pair ticks the first line."
+        },
+        {
+          "label": "On-image",
+          "text": "“Whose decade is next?”"
+        },
+        {
+          "label": "End",
+          "text": "“Ask your parents' age. Send them their card. Save the series.” + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces, nothing that reads as a patient."
+        }
+      ],
+      "doneWhen": "Approved on 29 Jan, live at 19:00, readable on mute."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Card 70 eye and teeth intervals, signed off by the doctors in writing (needed for M2, R2 and G1)",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on the Image 1 caption",
+      "when": {
+        "dates": [
+          "2026-12-30"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirmation on the reception counter card (still open from the December plan)",
+      "when": {
+        "dates": [
+          "2026-12-30"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Shoot on 6 Jan confirmed: a quiet corner, no patients in frame, practice free for the session",
+      "when": {
+        "dates": [
+          "2026-12-31"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Review feedback on the staging site (still open from the December plan)",
+      "when": {
+        "dates": [
+          "2026-12-31"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Domain and hosting access for go-live",
+      "when": {
+        "dates": [
+          "2027-01-04"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on the Image 2 caption and G1",
+      "when": {
+        "dates": [
+          "2027-01-05"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Written go-live OK for the new site",
+      "when": {
+        "dates": [
+          "2027-01-08"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on Carousel 1 and Image 3 captions, and G2",
+      "when": {
+        "dates": [
+          "2027-01-11"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Doctors' sign-off on the campaign article",
+      "when": {
+        "dates": [
+          "2027-01-18"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on Carousel 2 and Image 4 captions, and G3",
+      "when": {
+        "dates": [
+          "2027-01-18"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on Carousel 3 and Image 5 captions, and G4",
+      "when": {
+        "dates": [
+          "2027-01-25"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

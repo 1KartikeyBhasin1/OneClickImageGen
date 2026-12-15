@@ -1,0 +1,375 @@
+{
+  "client": {
+    "name": "The Caring Touch",
+    "descriptor": "Dental & Eye Care · New Rajinder Nagar, New Delhi"
+  },
+  "period": {
+    "kind": "week",
+    "start": "2026-12-14",
+    "end": "2026-12-20",
+    "number": 2
+  },
+  "weeks": [],
+  "campaign": {
+    "line": "Ask Your Age.",
+    "focus": "Week 2 of 5: In your forties. The checks change every decade. Almost nobody updates the list."
+  },
+  "objective": "Saves, shares and bookings",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "1 carousel + 1 image",
+      "checklist": [
+        {
+          "task": "Card 40 final check against the doctors' signed-off intervals",
+          "when": {
+            "dates": [
+              "2026-12-14"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Card 40 published, story poll “Which decade are you in?”",
+          "when": {
+            "dates": [
+              "2026-12-15"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 2 designed and approved",
+          "when": {
+            "dates": [
+              "2026-12-17"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2026-12-18"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "1 reel",
+      "checklist": [
+        {
+          "task": "Record-card tick sequence shot (no patients)",
+          "when": {
+            "dates": [
+              "2026-12-16"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Edited, approved, published",
+          "when": {
+            "dates": [
+              "2026-12-20"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Website",
+      "tileName": "Website",
+      "summary": "Rebuild sprint",
+      "checklist": [
+        {
+          "task": "Home, dental and eye pages built on the new HTML site",
+          "when": {
+            "dates": [
+              "2026-12-17"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Existing text and images carried over, local SEO titles added",
+          "when": {
+            "dates": [
+              "2026-12-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Staging link shared with the practice for review",
+          "when": {
+            "dates": [
+              "2026-12-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Google Business Profile",
+      "tileName": "Google Business",
+      "summary": "1 post (GBP A)",
+      "checklist": [
+        {
+          "task": "GBP A approved word for word",
+          "when": {
+            "dates": [
+              "2026-12-15"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "GBP A published with Book button",
+          "when": {
+            "dates": [
+              "2026-12-16"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Ask your age what it needs checking.",
+    "subline": "Card 40: the decade where things are still silent.",
+    "body": "This week runs on the forties card. It is a reference to save, not a post to like: two columns, eyes and teeth, five checks at most, each with an interval the doctors gave. Image 2 makes the practice's real advantage plain: both checks in one visit. The reel shows the card being ticked line by line, and the GBP post brings the forties and fifties lists to people already deciding whether to call.",
+    "rules": [
+      {
+        "label": "Layout",
+        "text": "Record card: off-white stock, faint grid, numeral top-left bleeding off the edge, EYES and TEETH columns under plain rules."
+      },
+      {
+        "label": "Colour",
+        "text": "Paper #F4F1EA · Ink #1A1A18 · Dental #E2563F · Eye #17857E. The numeral is always ink."
+      },
+      {
+        "label": "Figures",
+        "text": "Blinky heads the eyes column, Smiley heads the teeth column. Same size, never on top of the list."
+      },
+      {
+        "label": "Never",
+        "text": "No photography, no patient imagery, no symptom mapped to a condition. Every caption says it is a prompt to be examined."
+      },
+      {
+        "label": "Close",
+        "text": "Closing line plus the practitioner disclosure block on every asset (NMC guidelines, 6 Oct 2026)."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Card 40",
+      "title": "In your forties · campaign carousel",
+      "when": {
+        "dates": [
+          "2026-12-15"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 4–5 slides, built from the approved record-card template."
+        },
+        {
+          "label": "Eyes",
+          "text": "Baseline eye-pressure check · reading vision changes · yearly screening where diabetes is in the picture. Intervals per the doctors."
+        },
+        {
+          "label": "Teeth",
+          "text": "Gum health · grinding and wear · routine exam at the practice's interval."
+        },
+        {
+          "label": "Story",
+          "text": "“Which decade are you in?” poll on the day. Card 00 stays pinned."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with medical sign-off on intervals; saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "M2",
+      "label": "Image 2",
+      "title": "Eyes and teeth. One visit.",
+      "when": {
+        "dates": [
+          "2026-12-18"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Single record card split down the middle: Blinky one side, Smiley the other, one appointment slot drawn across both."
+        },
+        {
+          "label": "Caption",
+          "text": "Most people book these a year apart, in two places. At The Caring Touch both specialists are under one roof. CGHS empanelled. Book one visit for both."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No promise on wait times or reimbursement. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with approved caption; DMs logged."
+    },
+    {
+      "code": "R1",
+      "label": "Reel",
+      "title": "The forties list, ticked",
+      "when": {
+        "dates": [
+          "2026-12-20"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down on the printed Card 40. A pen ticks each check one by one, a soft click per tick, interval appearing beside it."
+        },
+        {
+          "label": "End",
+          "text": "“Save the series. A new card every Tuesday.” + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces, nothing that reads as a patient."
+        }
+      ],
+      "doneWhen": "Approved, live at 19:00, readable on mute."
+    },
+    {
+      "code": "W1",
+      "label": "Website",
+      "title": "New site: home + dental + eye pages",
+      "when": {
+        "dates": [
+          "2026-12-14",
+          "2026-12-19"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "thecaringtouch.in",
+      "metric": "Staging approved",
+      "fields": [
+        {
+          "label": "Scope",
+          "text": "New HTML site keeping the existing text and images. This week: home page, dental service page, eye service page."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Titles and meta for dental clinic + eye clinic New Rajinder Nagar; CGHS empanelment visible above the fold."
+        },
+        {
+          "label": "Next",
+          "text": "Week 3: contact page, Search Console connection, and the slot for the campaign article."
+        }
+      ],
+      "doneWhen": "Staging link shared and the practice has the three pages to review."
+    },
+    {
+      "code": "G1",
+      "label": "GBP A",
+      "title": "Checks in your forties and fifties",
+      "when": {
+        "dates": [
+          "2026-12-16"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Cards 40 and 50 recropped to 1200×900, numeral and both column headings in frame."
+        },
+        {
+          "label": "Copy",
+          "text": "Both decade lists with intervals, condensed; the line that the practice covers both in one visit. Book button."
+        }
+      ],
+      "doneWhen": "Live, approved word for word, Book button tested."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Card 50 intervals confirmed in writing (needed for GBP A)",
+      "when": {
+        "dates": [
+          "2026-12-14"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on Image 2 caption",
+      "when": {
+        "dates": [
+          "2026-12-17"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Review of the staging site",
+      "when": {
+        "dates": [
+          "2026-12-19"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirmation on the reception counter card",
+      "when": {
+        "dates": [
+          "2026-12-18"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

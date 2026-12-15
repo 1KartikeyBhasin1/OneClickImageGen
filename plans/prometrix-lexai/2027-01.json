@@ -1,0 +1,1052 @@
+{
+  "client": {
+    "name": "Prometrix · LexAI",
+    "descriptor": "AI legal drafting for Delhi advocates · prometrix.ai"
+  },
+  "period": {
+    "kind": "month",
+    "start": "2027-01-01",
+    "end": "2027-01-31",
+    "number": null
+  },
+  "weeks": [
+    {
+      "start": "2027-01-01",
+      "end": "2027-01-10",
+      "theme": "Bolo: voice drafting. An affidavit, dictated in Hindi and in English."
+    },
+    {
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "theme": "Scan karo: True Typed Copy. Photo in, editable page out."
+    },
+    {
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "theme": "Sudharo: PDF editor. Fix the one line, not the whole draft."
+    },
+    {
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "theme": "Apna draft laaiye: voice, scan and PDF in one place, then the demo ask."
+    }
+  ],
+  "campaign": {
+    "line": "Bolo. Draft taiyaar.",
+    "focus": "Speak it, and the draft is ready. In December we showed two jobs; in January LexAI shows the full set, voice, scan and PDF edit, one week each, and then asks advocates to bring one real draft to a demo. Posting runs Tue, Fri and Sun, starting Tue 5 Jan."
+  },
+  "objective": "Demo bookings from advocates",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "2 images a week, 8 in all",
+      "checklist": [
+        {
+          "task": "Images 1 and 2 designed (affidavit dictated; Hindi dictation)",
+          "when": {
+            "dates": [
+              "2026-12-31",
+              "2027-01-02"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Images 1 and 2 approved",
+          "when": {
+            "dates": [
+              "2027-01-04"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 published",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Images 3 and 4 designed (photo to typed copy; edit in Word)",
+          "when": {
+            "dates": [
+              "2027-01-07",
+              "2027-01-08"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2027-01-08"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Images 3 and 4 approved",
+          "when": {
+            "dates": [
+              "2027-01-11"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 3 published",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Images 5 and 6 designed (PDF editor; the full loop)",
+          "when": {
+            "dates": [
+              "2027-01-14",
+              "2027-01-15"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 4 published",
+          "when": {
+            "dates": [
+              "2027-01-15"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Images 5 and 6 approved",
+          "when": {
+            "dates": [
+              "2027-01-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 5 published",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Images 7 and 8 designed (three inputs, one place; bring your draft)",
+          "when": {
+            "dates": [
+              "2027-01-21",
+              "2027-01-22"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 6 published",
+          "when": {
+            "dates": [
+              "2027-01-22"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Images 7 and 8 approved",
+          "when": {
+            "dates": [
+              "2027-01-25"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 7 published",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 8 published",
+          "when": {
+            "dates": [
+              "2027-01-29"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "1 reel a week, 4 in all",
+      "checklist": [
+        {
+          "task": "One screen-recording session for all four reels, sample matters only",
+          "when": {
+            "dates": [
+              "2026-12-29"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 1 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-06",
+              "2027-01-08"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 1 published",
+          "when": {
+            "dates": [
+              "2027-01-10"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 2 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-13",
+              "2027-01-15"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 2 published",
+          "when": {
+            "dates": [
+              "2027-01-17"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 3 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-20",
+              "2027-01-22"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 3 published",
+          "when": {
+            "dates": [
+              "2027-01-24"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 4 recut from the month's footage, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-27",
+              "2027-01-29"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 4 published",
+          "when": {
+            "dates": [
+              "2027-01-31"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LinkedIn",
+      "tileName": "LinkedIn",
+      "summary": "1 post a week, 4 in all",
+      "checklist": [
+        {
+          "task": "Post 1 drafted and approved",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 1 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-06"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        },
+        {
+          "task": "Post 2 drafted and approved",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 2 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-13"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        },
+        {
+          "task": "Post 3 drafted and approved",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 3 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-20"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        },
+        {
+          "task": "Post 4 drafted and approved",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 4 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-27"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Bolo. Draft taiyaar.",
+    "subline": "Speak it. The draft is ready.",
+    "body": "Advocates do not need to be told AI exists. They need to see their own Tuesday made shorter, and in December we showed two jobs doing it. January shows the rest of the way a draft actually comes to an advocate's desk: spoken, scanned, or already typed and needing one change. Week 1 is voice, an affidavit dictated in Hindi and in English. Week 2 is the scan, True Typed Copy, photo in and editable page out. Week 3 is the PDF editor, one line fixed without redoing the draft. Week 4 puts the three together and asks the advocate to bring one real draft to a 15-minute demo. The product is the proof every week: one real task, going from the way it arrives to the format the court wants. No futuristic imagery, no robots, no claims we cannot show on screen.",
+    "rules": [
+      {
+        "label": "LAYOUT",
+        "text": "Before and after in one frame: the messy input small on the left, the clean DHC-format page large on the right. The small input changes by week: voice in week 1, scan in week 2, PDF in week 3, all three in week 4."
+      },
+      {
+        "label": "COLOUR",
+        "text": "Prometrix navy #1D2B4D, teal #1F7A6E, paper white. Court-document black for the page itself."
+      },
+      {
+        "label": "LANGUAGE",
+        "text": "Hinglish in captions, the way advocates talk in the bar room. Legal terms stay in English."
+      },
+      {
+        "label": "NEVER",
+        "text": "No real case names, FIR numbers or client details, even blurred. Sample matters only. No accuracy or time-saved numbers we have not measured."
+      },
+      {
+        "label": "CLOSE",
+        "text": "LexAI by Prometrix.ai — Book a 15-minute demo."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Image 1",
+      "title": "An affidavit, dictated",
+      "when": {
+        "dates": [
+          "2027-01-05"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: a small waveform and a phone mic. Right: a full sample affidavit page in Delhi High Court format, cleanly typed."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Ab affidavit bhi. Aapne bola. LexAI ne likha."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Two or three lines in Hinglish. December was the bail application; same dictation, now an affidavit. Court format, Hindi + English."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a demo, link in bio."
+        }
+      ],
+      "doneWhen": "Approved 4 Jan; live Tue 5 Jan at 11:30; the page shown is a sample affidavit checked by an advocate for format; 24 h profile visits and demo clicks logged."
+    },
+    {
+      "code": "M2",
+      "label": "Image 2",
+      "title": "Hindi mein bolo, Hindi mein draft",
+      "when": {
+        "dates": [
+          "2027-01-08"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: a small waveform with a line of Hindi beside it. Right: the Hindi version of the same sample affidavit, as a clean DHC-format page."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Hindi mein bolo. Hindi mein draft. · Court format, Hindi + English."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Hinglish. Ask advocates which draft they would dictate first, and to answer in the comments."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample matter only. Hindi page checked by an advocate. Feature wording matches the feature sheet from the client. No accuracy claim."
+        }
+      ],
+      "doneWhen": "Approved 4 Jan; live Fri 8 Jan at 18:30; DMs routed to the demo calendar."
+    },
+    {
+      "code": "R1",
+      "label": "Reel 1",
+      "title": "Bolo. Draft taiyaar. (the affidavit)",
+      "when": {
+        "dates": [
+          "2027-01-10"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + demo clicks",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "20–25 s screen recording, sped up honestly (label “2× speed”). An advocate's voice dictates the sample affidavit; the page builds on screen."
+        },
+        {
+          "label": "END",
+          "text": "Finished page scrolls past, then: Bolo. Draft taiyaar. · Book a demo."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample matter, no real names. Subtitles burned in."
+        }
+      ],
+      "doneWhen": "Approved 8 Jan; live Sun 10 Jan at 19:30, pinned; 24 h numbers logged."
+    },
+    {
+      "code": "L1",
+      "label": "LinkedIn post 1",
+      "title": "Why LexAI starts from your voice",
+      "when": {
+        "dates": [
+          "2027-01-06"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Advocate engagement",
+      "fields": [
+        {
+          "label": "SHAPE",
+          "text": "Text post. Opens on one scene: an advocate talking a draft through out loud. Explains why LexAI starts from voice and ends in the court's own format."
+        },
+        {
+          "label": "FORM",
+          "text": "No image, two hashtags at most, no emoji. Ends on an invite to try it on one real draft."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No time-saved number, no claim about other tools."
+        }
+      ],
+      "doneWhen": "Approved 5 Jan; published Wed 6 Jan at 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M3",
+      "label": "Image 3",
+      "title": "Photo in. Editable page out.",
+      "when": {
+        "dates": [
+          "2027-01-12"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: a small, slightly skewed phone photo of a sample Hindi document. Right: the same text as a clean DHC-format page."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Photo kheenchi. Typed copy mili."
+        },
+        {
+          "label": "CAPTION",
+          "text": "True Typed Copy in two lines: what goes in (scan or photo, Hindi or English) and what comes out (DHC format, editable in Word)."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a demo, link in bio."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample document only, no real order or FIR. Wording matches the feature sheet."
+        }
+      ],
+      "doneWhen": "Approved 11 Jan; live Tue 12 Jan at 11:30; sample page checked by an advocate; 24 h numbers logged."
+    },
+    {
+      "code": "M4",
+      "label": "Image 4",
+      "title": "Typed copy, then your edit",
+      "when": {
+        "dates": [
+          "2027-01-15"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: the small scan. Right: the typed page in Word with one line highlighted as changed by the advocate."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Typed copy aapki. Edit bhi aapka."
+        },
+        {
+          "label": "CAPTION",
+          "text": "The output is editable in Word, so your changes go straight in. Hinglish, two lines. Ask people to save it for the next scan that lands on their desk."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample document only. No claim about accuracy."
+        }
+      ],
+      "doneWhen": "Approved 11 Jan; live Fri 15 Jan at 18:30; DMs routed to the demo calendar."
+    },
+    {
+      "code": "R2",
+      "label": "Reel 2",
+      "title": "Scan in, typed copy out (screen recording)",
+      "when": {
+        "dates": [
+          "2027-01-17"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + demo clicks",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "20–25 s screen recording of a sample scanned Hindi document going in and the typed page appearing beside it. Label “2× speed” if sped up."
+        },
+        {
+          "label": "END",
+          "text": "Clean page held for two seconds, then: Bolo. Draft taiyaar. · Book a demo."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample document, no real names. Subtitles burned in."
+        }
+      ],
+      "doneWhen": "Approved 15 Jan; live Sun 17 Jan at 19:30, pinned; 24 h numbers logged."
+    },
+    {
+      "code": "L2",
+      "label": "LinkedIn post 2",
+      "title": "True Typed Copy: what it does, and where you still check",
+      "when": {
+        "dates": [
+          "2027-01-13"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Advocate engagement",
+      "fields": [
+        {
+          "label": "SHAPE",
+          "text": "Text post. Says in plain words what True Typed Copy takes in and gives out, and that the advocate reads every page before it goes anywhere."
+        },
+        {
+          "label": "FORM",
+          "text": "No image, two hashtags at most, no emoji. Ends on an invite to try it on one scan."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Limits and wording come from the client's feature sheet. No accuracy figure."
+        }
+      ],
+      "doneWhen": "Approved 12 Jan; published Wed 13 Jan at 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M5",
+      "label": "Image 5",
+      "title": "One line to change, not the whole draft",
+      "when": {
+        "dates": [
+          "2027-01-19"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: a small finished PDF page with one line marked. Right: the same sample page corrected, in DHC format."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Ek line badalni hai. Poora draft nahi."
+        },
+        {
+          "label": "CAPTION",
+          "text": "The PDF editor in two lines: fix a finished draft without going back to the start. Hinglish."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a demo, link in bio."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "What the PDF editor can change is stated as on the feature sheet. Sample page only."
+        }
+      ],
+      "doneWhen": "Approved 18 Jan; live Tue 19 Jan at 11:30; sample page checked by an advocate; 24 h numbers logged."
+    },
+    {
+      "code": "M6",
+      "label": "Image 6",
+      "title": "Bolo. Padho. Sudharo.",
+      "when": {
+        "dates": [
+          "2027-01-22"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: three small steps stacked, a mic, a page being read, a line being edited. Right: the finished sample page."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Bolo. Padho. Sudharo. Draft taiyaar."
+        },
+        {
+          "label": "CAPTION",
+          "text": "The loop of a draft with LexAI in three lines: speak it, read it, fix the one line. Ask people to save it."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample matter only. No time-saved number."
+        }
+      ],
+      "doneWhen": "Approved 18 Jan; live Fri 22 Jan at 18:30; DMs routed to the demo calendar."
+    },
+    {
+      "code": "R3",
+      "label": "Reel 3",
+      "title": "One line fixed in the PDF editor (screen recording)",
+      "when": {
+        "dates": [
+          "2027-01-24"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + demo clicks",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "20–25 s screen recording: a finished sample draft is opened, one line is changed in the PDF editor, the page updates. Label “2× speed” if sped up."
+        },
+        {
+          "label": "END",
+          "text": "Corrected page, then: Bolo. Draft taiyaar. · Book a demo."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Sample matter, no real names. Subtitles burned in. Show only what the editor does today."
+        }
+      ],
+      "doneWhen": "Approved 22 Jan; live Sun 24 Jan at 19:30, pinned; 24 h numbers logged."
+    },
+    {
+      "code": "L3",
+      "label": "LinkedIn post 3",
+      "title": "The last mile of a draft is a small edit",
+      "when": {
+        "dates": [
+          "2027-01-20"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Advocate engagement",
+      "fields": [
+        {
+          "label": "SHAPE",
+          "text": "Text post. Opens on the one line you notice only after the draft is done. Explains why the PDF editor sits next to voice drafting and True Typed Copy."
+        },
+        {
+          "label": "FORM",
+          "text": "No image, two hashtags at most, no emoji. Ends on an invite to try it on one real draft."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Feature wording as on the feature sheet. No time-saved number."
+        }
+      ],
+      "doneWhen": "Approved 19 Jan; published Wed 20 Jan at 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M7",
+      "label": "Image 7",
+      "title": "Voice. Scan. PDF. Ek hi jagah.",
+      "when": {
+        "dates": [
+          "2027-01-26"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: three small inputs side by side, a waveform, a phone photo of a document, a PDF page. Right: the clean DHC-format page."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Voice. Scan. PDF. Ek hi jagah."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Three weeks, three ways a draft arrives, one place it ends up. Ask them to bring one of their own. Hinglish."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a 15-minute demo, link in bio."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Posts on 26 Jan as scheduled with no Republic Day hook or greeting."
+        }
+      ],
+      "doneWhen": "Approved 25 Jan; live Tue 26 Jan at 11:30; 24 h profile visits and demo clicks logged."
+    },
+    {
+      "code": "M8",
+      "label": "Image 8",
+      "title": "Apna ek draft laaiye",
+      "when": {
+        "dates": [
+          "2027-01-29"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Demo clicks + DMs",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Left: a small sample draft page. Right: the clean DHC-format page with a navy and teal strip at the foot for the demo."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Apna ek draft laaiye. 15 minute ka demo."
+        },
+        {
+          "label": "CAPTION",
+          "text": "What the 15 minutes covers, in the client's own outline. Hinglish, short, one clear ask."
+        },
+        {
+          "label": "CTA",
+          "text": "Book a 15-minute demo, link in bio."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Describe the demo only as the client outlines it. Promise no output we have not shown."
+        }
+      ],
+      "doneWhen": "Approved 25 Jan; live Fri 29 Jan at 18:30; DMs routed to the demo calendar."
+    },
+    {
+      "code": "R4",
+      "label": "Reel 4",
+      "title": "Bolo. Draft taiyaar. (January cut)",
+      "when": {
+        "dates": [
+          "2027-01-31"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + demo clicks",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "20–25 s recut of the best clips from Reels 1 to 3: dictate, scan, edit, one short title card each."
+        },
+        {
+          "label": "END",
+          "text": "Finished page, then: Bolo. Draft taiyaar. · Book a demo."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Clips from the sample matters only. Subtitles burned in. Nothing new filmed."
+        }
+      ],
+      "doneWhen": "Approved 29 Jan; live Sun 31 Jan at 19:30, pinned; 24 h numbers for Reels 1 to 4 logged in one sheet."
+    },
+    {
+      "code": "L4",
+      "label": "LinkedIn post 4",
+      "title": "Bring one real draft",
+      "when": {
+        "dates": [
+          "2027-01-27"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Demo bookings",
+      "fields": [
+        {
+          "label": "SHAPE",
+          "text": "Text post. Recaps the month in three lines (voice, scan, PDF edit), then says what the 15-minute demo looks like."
+        },
+        {
+          "label": "FORM",
+          "text": "No image, two hashtags at most, no emoji. Ends on the demo link."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Describe the demo only as the client's outline says. No time-saved number."
+        }
+      ],
+      "doneWhen": "Approved 26 Jan; published Wed 27 Jan at 10:00; every comment answered the same day; demo link clicks logged."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Demo calendar link confirmed live (same link as December)",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "VIDYA brief, still owed from 18 Dec. Nothing on VIDYA is planned until it arrives.",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Sample matters cleared for use on screen: an affidavit (Hindi and English versions), a scanned Hindi document, a finished draft for the PDF editor",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Feature sheet: what voice drafting, True Typed Copy and the PDF editor do today, and what they do not",
+      "when": {
+        "dates": [
+          "2026-12-29"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "One screen-recording session with an advocate's voice, for all four reels",
+      "when": {
+        "dates": [
+          "2026-12-29"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "An advocate to check the format of every sample page from the session",
+      "when": {
+        "dates": [
+          "2026-12-30"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Outline of what the 15-minute demo covers",
+      "when": {
+        "dates": [
+          "2027-01-18"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval of the week's two images",
+      "when": {
+        "dates": [
+          "2027-01-04",
+          "2027-01-11",
+          "2027-01-18",
+          "2027-01-25"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval of the week's LinkedIn post",
+      "when": {
+        "dates": [
+          "2027-01-05",
+          "2027-01-12",
+          "2027-01-19",
+          "2027-01-26"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval of the week's reel",
+      "when": {
+        "dates": [
+          "2027-01-08",
+          "2027-01-15",
+          "2027-01-22",
+          "2027-01-29"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

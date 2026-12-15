@@ -1,0 +1,1101 @@
+{
+  "client": {
+    "name": "Kreo Health",
+    "descriptor": "Patient management system for clinics and doctors"
+  },
+  "period": {
+    "kind": "month",
+    "start": "2027-01-01",
+    "end": "2027-01-31",
+    "number": null
+  },
+  "weeks": [
+    {
+      "start": "2027-01-01",
+      "end": "2027-01-10",
+      "theme": "Follow-ups: the patient who was told to come back and did not"
+    },
+    {
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "theme": "Booking: phone and walk-in on one page, not two"
+    },
+    {
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "theme": "The file: last visit and last prescription in one place"
+    },
+    {
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "theme": "Put together: your clinic's morning in a 15-minute demo"
+    }
+  ],
+  "campaign": {
+    "line": "Clinic chalao, register nahin.",
+    "focus": "December showed the front desk before and after Kreo. January takes the three jobs the register does worst, one week each: follow-ups, booking and the patient file. The last week puts them together and asks for the demo."
+  },
+  "objective": "Demo requests from clinics",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "9 images, 2 a week",
+      "checklist": [
+        {
+          "task": "Image 1 designed and approved",
+          "when": {
+            "dates": [
+              "2026-12-30"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 published",
+          "when": {
+            "dates": [
+              "2027-01-01"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Image 2 designed from real product screens and approved",
+          "when": {
+            "dates": [
+              "2027-01-04"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 3 designed and approved",
+          "when": {
+            "dates": [
+              "2027-01-07"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 3 published",
+          "when": {
+            "dates": [
+              "2027-01-08"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Image 4 designed and approved",
+          "when": {
+            "dates": [
+              "2027-01-11"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 4 published",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 5 designed from real product screens and approved",
+          "when": {
+            "dates": [
+              "2027-01-14"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 5 published",
+          "when": {
+            "dates": [
+              "2027-01-15"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Image 6 designed and approved",
+          "when": {
+            "dates": [
+              "2027-01-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 6 published",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 7 designed from real product screens and approved",
+          "when": {
+            "dates": [
+              "2027-01-21"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 7 published",
+          "when": {
+            "dates": [
+              "2027-01-22"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        },
+        {
+          "task": "Image 8 designed from the Image 2, 5 and 7 crops and approved",
+          "when": {
+            "dates": [
+              "2027-01-25"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 8 published",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 9 designed and approved",
+          "when": {
+            "dates": [
+              "2027-01-28"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 9 published",
+          "when": {
+            "dates": [
+              "2027-01-29"
+            ],
+            "range": false,
+            "time": "18:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "5 reels, 1 a week",
+      "checklist": [
+        {
+          "task": "One screen recording + reception desk shoot, serving all 5 reels",
+          "when": {
+            "dates": [
+              "2026-12-30"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 1 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-02"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 1 published and pinned",
+          "when": {
+            "dates": [
+              "2027-01-03"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 2 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-09"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 2 published and pinned",
+          "when": {
+            "dates": [
+              "2027-01-10"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 3 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-16"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 3 published and pinned",
+          "when": {
+            "dates": [
+              "2027-01-17"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 4 edited, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-23"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 4 published and pinned",
+          "when": {
+            "dates": [
+              "2027-01-24"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        },
+        {
+          "task": "Reel 5 cut from Reels 1 to 4, subtitled, approved",
+          "when": {
+            "dates": [
+              "2027-01-30"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Reel 5 published and pinned",
+          "when": {
+            "dates": [
+              "2027-01-31"
+            ],
+            "range": false,
+            "time": "19:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LinkedIn",
+      "tileName": "LinkedIn",
+      "summary": "4 posts, 1 a week",
+      "checklist": [
+        {
+          "task": "Post 1 drafted and approved by founder",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 1 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-06"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        },
+        {
+          "task": "Post 2 drafted and approved by founder",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 2 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-13"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        },
+        {
+          "task": "Post 3 drafted and approved by founder",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 3 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-20"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        },
+        {
+          "task": "Post 4 drafted and approved by founder",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post 4 published, comments answered same day",
+          "when": {
+            "dates": [
+              "2027-01-27"
+            ],
+            "range": false,
+            "time": "10:00"
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Clinic chalao, register nahin.",
+    "subline": "Run the clinic, not the register.",
+    "body": "Doctors do not buy software; they buy a calmer OPD. December showed the reception desk with and without Kreo. January goes to the three things a register does worst. Week 1 is the follow-up nobody called about. Week 2 is the phone booking and the walk-in sharing one page. Week 3 is the last prescription nobody can find. Each week starts with the paper version, then shows the same moment on a Kreo demo record, in the same peer-to-peer voice as before. Week 4 puts the three together and gives the clinic one thing to do: book a 15-minute demo and see its own morning on Kreo.",
+    "rules": [
+      {
+        "label": "Layout",
+        "text": "Real product screens, cropped to the one feature being shown, beside the analogue thing it replaces."
+      },
+      {
+        "label": "Colour",
+        "text": "Kreo brand colours (confirm with client) on clean white. One accent per post."
+      },
+      {
+        "label": "Language",
+        "text": "English with Hindi lines where they land better. Clinic vocabulary: OPD, follow-up, token, walk-in."
+      },
+      {
+        "label": "Never",
+        "text": "No real patient names or data on screen, only demo records. No time-saved or revenue numbers we have not measured."
+      },
+      {
+        "label": "Close",
+        "text": "Kreo Health — Book a 15-minute demo."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Image 1",
+      "title": "Naya saal, purana register",
+      "when": {
+        "dates": [
+          "2027-01-01"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Top-down photo of the same dog-eared appointment register, a pen beside it and one fresh sticky note on the cover reading \"follow-up?\". Nothing else."
+        },
+        {
+          "label": "On-image",
+          "text": "Naya saal. Purana register?"
+        },
+        {
+          "label": "Caption",
+          "text": "New year, same notebook. Last year's follow-ups are still in it, waiting for someone to call. Kreo keeps them where the whole team can see them."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No resolutions, no numbers, no claim about results."
+        }
+      ],
+      "doneWhen": "Designed and approved 2026-12-30; live Fri 1 Jan at 18:30 with the close line on the image."
+    },
+    {
+      "code": "R1",
+      "label": "Reel",
+      "title": "The follow-up that slipped",
+      "when": {
+        "dates": [
+          "2027-01-03"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "20–25 s split-screen. Left: \"come back in a week\" is scribbled on a register page, then buried under new papers; the patient's chair stays empty. Right: the same patient on Kreo, the reminder goes out and the patient is back at the desk."
+        },
+        {
+          "label": "End",
+          "text": "Clinic chalao, register nahin. · Book a demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Staff or actors only, with consent; no real patients. Screens show a demo record only."
+        }
+      ],
+      "doneWhen": "Edited, subtitled and approved 2027-01-02; live Sun 3 Jan at 19:30, pinned, subtitles readable on mute."
+    },
+    {
+      "code": "M2",
+      "label": "Image 2",
+      "title": "Agli visit kab? Profile mein likha hai",
+      "when": {
+        "dates": [
+          "2027-01-05"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Product screen of a demo patient profile, cropped to the next follow-up field, beside a torn sticky note that says \"follow-up?\"."
+        },
+        {
+          "label": "On-image",
+          "text": "Agli visit kab? Profile mein likha hai."
+        },
+        {
+          "label": "Caption",
+          "text": "The doctor says \"come back in a week\". Where does that line go? On the patient's profile, so anyone at the desk can see it."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Demo record only. Show the follow-up field only if it is on the client's confirmed feature list."
+        }
+      ],
+      "doneWhen": "Designed from real product screens and approved 2027-01-04; live Tue 5 Jan at 11:30."
+    },
+    {
+      "code": "L1",
+      "label": "LinkedIn 1",
+      "title": "The patient who was told to come back",
+      "when": {
+        "dates": [
+          "2027-01-06"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Engagement from doctors and clinic owners",
+      "fields": [
+        {
+          "label": "Shape",
+          "text": "Text post from the founder's voice. Follows one patient told \"come back in a week\" and names where it breaks: not written down, nobody calls, no reminder."
+        },
+        {
+          "label": "Close",
+          "text": "What Kreo does at each of those points, and an invite to see it on a 15-minute call. Two hashtags, no emoji."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No no-show or retention numbers unless the client gives us measured ones."
+        }
+      ],
+      "doneWhen": "Founder approval 2027-01-05; published 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M3",
+      "label": "Image 3",
+      "title": "Yaad dilana Kreo ka kaam",
+      "when": {
+        "dates": [
+          "2027-01-08"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Demo follow-up reminder, cropped from the product, beside a handwritten call list with demo names."
+        },
+        {
+          "label": "On-image",
+          "text": "Yaad dilana Kreo ka kaam. Aapka nahin."
+        },
+        {
+          "label": "Caption",
+          "text": "Calling every follow-up by hand is a job nobody has time for. Kreo sends the reminder; the desk gets on with the day."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Name how the reminder is sent (SMS, WhatsApp or other) only as the client confirms. Demo records only."
+        }
+      ],
+      "doneWhen": "Designed and approved 2027-01-07; live Fri 8 Jan at 18:30 with the reminder channel confirmed by the client."
+    },
+    {
+      "code": "R2",
+      "label": "Reel",
+      "title": "Aaj kaun wapas aane wala hai?",
+      "when": {
+        "dates": [
+          "2027-01-10"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "20–25 s split-screen. Left: a receptionist flips register pages with a pen to work out who is due back today. Right: she opens Kreo and finds the same patients."
+        },
+        {
+          "label": "End",
+          "text": "Clinic chalao, register nahin. · Book a demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Show only the screen the client confirms (a due list or the patient profile). Staff or actors with consent; demo records only."
+        }
+      ],
+      "doneWhen": "Edited, subtitled and approved 2027-01-09; live Sun 10 Jan at 19:30, pinned, subtitles readable on mute."
+    },
+    {
+      "code": "M4",
+      "label": "Image 4",
+      "title": "Do naam, ek hi time",
+      "when": {
+        "dates": [
+          "2027-01-12"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Top-down photo of an appointment page where two names sit in the same time slot, one crossed out, with a phone beside it."
+        },
+        {
+          "label": "On-image",
+          "text": "Do naam, ek hi time."
+        },
+        {
+          "label": "Caption",
+          "text": "A phone call and a walk-in land on the same line of the same page. Somebody gets crossed out. Kreo books the slot on one screen."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Demo or made-up names only."
+        }
+      ],
+      "doneWhen": "Designed and approved 2027-01-11; live Tue 12 Jan at 11:30."
+    },
+    {
+      "code": "L2",
+      "label": "LinkedIn 2",
+      "title": "Phone, walk-in and the page they share",
+      "when": {
+        "dates": [
+          "2027-01-13"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Engagement from doctors and clinic owners",
+      "fields": [
+        {
+          "label": "Shape",
+          "text": "Text post from the founder's voice. The front desk at 9 a.m.: phone bookings and walk-ins on one page, and where it breaks: a double slot, no confirmation, nobody sure who is waiting."
+        },
+        {
+          "label": "Close",
+          "text": "What Kreo does at each of those points, and an invite to a 15-minute call. Two hashtags, no emoji."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Describe only booking and reminders the client has confirmed as live. No waiting-time figures."
+        }
+      ],
+      "doneWhen": "Founder approval 2027-01-12; published 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M5",
+      "label": "Image 5",
+      "title": "Slot book. Reminder set.",
+      "when": {
+        "dates": [
+          "2027-01-15"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Product screen of a demo appointment being booked, cropped to the slot and the reminder, beside a pencilled diary page."
+        },
+        {
+          "label": "On-image",
+          "text": "Slot book. Reminder set."
+        },
+        {
+          "label": "Caption",
+          "text": "One booking, one screen, and the patient is reminded. The page stops being the only place anyone looks."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only the booking and reminder flow live today. Demo record, not a real patient."
+        }
+      ],
+      "doneWhen": "Designed from real product screens and approved 2027-01-14; live Fri 15 Jan at 18:30."
+    },
+    {
+      "code": "R3",
+      "label": "Reel",
+      "title": "Phone aur walk-in, ek hi line",
+      "when": {
+        "dates": [
+          "2027-01-17"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "20–25 s split-screen. Left: a walk-in stands at the desk while the phone rings; the receptionist squeezes both into the same page. Right: both go into Kreo in turn, each with its own slot."
+        },
+        {
+          "label": "End",
+          "text": "Clinic chalao, register nahin. · Book a demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Do not show a token or queue screen unless it is on the client's confirmed feature list. Staff or actors with consent."
+        }
+      ],
+      "doneWhen": "Edited, subtitled and approved 2027-01-16; live Sun 17 Jan at 19:30, pinned, subtitles readable on mute."
+    },
+    {
+      "code": "M6",
+      "label": "Image 6",
+      "title": "Pichli prescription kahan hai?",
+      "when": {
+        "dates": [
+          "2027-01-19"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Top-down photo of loose paper prescription slips beside a worn file folder. Nothing else."
+        },
+        {
+          "label": "On-image",
+          "text": "Pichli prescription kahan hai?"
+        },
+        {
+          "label": "Caption",
+          "text": "The patient is in the chair and the last visit is in a folder somewhere. Kreo keeps every visit on the patient's profile."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No readable patient names or handwriting on the slips."
+        }
+      ],
+      "doneWhen": "Designed and approved 2027-01-18; live Tue 19 Jan at 11:30."
+    },
+    {
+      "code": "L3",
+      "label": "LinkedIn 3",
+      "title": "Why the second visit is harder than the first",
+      "when": {
+        "dates": [
+          "2027-01-20"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Engagement from doctors and clinic owners",
+      "fields": [
+        {
+          "label": "Shape",
+          "text": "Text post from the founder's voice. A returning patient sits down and the doctor needs three things: what was prescribed, what was billed, when the next visit is due. Names where clinics lose them: slips in different places."
+        },
+        {
+          "label": "Close",
+          "text": "What Kreo keeps on the profile, and an invite to a 15-minute call. Two hashtags, no emoji."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only profile contents the client has confirmed. No figures."
+        }
+      ],
+      "doneWhen": "Founder approval 2027-01-19; published 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M7",
+      "label": "Image 7",
+      "title": "Pichli visit, ek jagah",
+      "when": {
+        "dates": [
+          "2027-01-22"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Product screen of a demo patient profile, cropped to visit history and prescriptions, beside a torn paper slip."
+        },
+        {
+          "label": "On-image",
+          "text": "Pichli visit, ek jagah."
+        },
+        {
+          "label": "Caption",
+          "text": "Visits, prescriptions and bills on one profile. The doctor sees the history before the patient has finished saying hello."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only features Kreo has today. Demo record, not a real patient."
+        }
+      ],
+      "doneWhen": "Designed from real product screens and approved 2027-01-21; live Fri 22 Jan at 18:30 with callouts confirmed by the client."
+    },
+    {
+      "code": "R4",
+      "label": "Reel",
+      "title": "Doctor ka sawaal: pichli baar kya diya tha?",
+      "when": {
+        "dates": [
+          "2027-01-24"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "20–25 s split-screen. Left: the doctor asks what was prescribed last time; staff dig through a folder while the patient waits. Right: the doctor opens the patient's profile on Kreo and the last visit is there."
+        },
+        {
+          "label": "End",
+          "text": "Clinic chalao, register nahin. · Book a demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Staff or actors with consent; demo record on screen. No time-saved claim."
+        }
+      ],
+      "doneWhen": "Edited, subtitled and approved 2027-01-23; live Sun 24 Jan at 19:30, pinned, subtitles readable on mute."
+    },
+    {
+      "code": "M8",
+      "label": "Image 8",
+      "title": "Follow-up. Slot. File.",
+      "when": {
+        "dates": [
+          "2027-01-26"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Profile visits + demo clicks",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Three pairs in a row, each a cropped Kreo screen beside the paper it replaces: sticky note, appointment page, prescription slip. Reuse the crops from Images 2, 5 and 7."
+        },
+        {
+          "label": "On-image",
+          "text": "Follow-up. Slot. File. Ek jagah."
+        },
+        {
+          "label": "Caption",
+          "text": "Three jobs the register does worst, on one screen each. Which one costs your desk the most? Tell us and we will show it first in the demo."
+        }
+      ],
+      "doneWhen": "Designed and approved 2027-01-25; live Tue 26 Jan at 11:30; all three crops match the earlier images."
+    },
+    {
+      "code": "L4",
+      "label": "LinkedIn 4",
+      "title": "Three questions before you change clinic software",
+      "when": {
+        "dates": [
+          "2027-01-27"
+        ],
+        "range": false,
+        "time": "10:00"
+      },
+      "platform": "LinkedIn",
+      "metric": "Engagement from doctors and clinic owners",
+      "fields": [
+        {
+          "label": "Shape",
+          "text": "Text post from the founder's voice. Three questions for any vendor, us included: where does the next follow-up live, how does a walk-in get booked, where does the last prescription sit."
+        },
+        {
+          "label": "Close",
+          "text": "Invite clinics to a 15-minute call where we answer all three on a demo record. Two hashtags, no emoji."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Answers come only from the client's confirmed feature list. No switching-time or comparison claims."
+        }
+      ],
+      "doneWhen": "Founder approval 2027-01-26; published 10:00; every comment answered the same day."
+    },
+    {
+      "code": "M9",
+      "label": "Image 9",
+      "title": "15 minute. Aapka OPD.",
+      "when": {
+        "dates": [
+          "2027-01-29"
+        ],
+        "range": false,
+        "time": "18:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Demo clicks + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Clean white, one demo patient screen cropped large, one accent colour."
+        },
+        {
+          "label": "On-image",
+          "text": "15 minute mein dekhiye apna OPD Kreo par."
+        },
+        {
+          "label": "Caption",
+          "text": "A demo is your morning on a demo record: the follow-up, the booking, the file. Fifteen minutes, no slides."
+        },
+        {
+          "label": "CTA",
+          "text": "Kreo Health — Book a 15-minute demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Describe only what the client's confirmed feature list lets us show."
+        }
+      ],
+      "doneWhen": "Designed and approved 2027-01-28; live Fri 29 Jan at 18:30 with the demo link working."
+    },
+    {
+      "code": "R5",
+      "label": "Reel",
+      "title": "Kreo par ek subah",
+      "when": {
+        "dates": [
+          "2027-01-31"
+        ],
+        "range": false,
+        "time": "19:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Reach + demo clicks",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "20–25 s cut of one front-desk morning from the month's footage: the follow-up goes out, the walk-in is booked, the doctor opens the last visit. Register stays shut on the desk."
+        },
+        {
+          "label": "End",
+          "text": "Clinic chalao, register nahin. · Book a demo."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Use only footage already shot and approved for Reels 1 to 4. No new claims."
+        }
+      ],
+      "doneWhen": "Cut, subtitled and approved 2027-01-30; live Sun 31 Jan at 19:30, pinned, subtitles readable on mute."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Demo login with sample patient data for screens (still owed from December)",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirmed list of live features, including follow-up reminders, how reminders are sent, booking, and what the patient profile holds (still owed)",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Brand colours and logo files (still owed)",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Reception desk for one shoot day, and staff or actors with consent, for all 5 reels",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Founder approval on LinkedIn post 1",
+      "when": {
+        "dates": [
+          "2027-01-05"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Founder approval on LinkedIn post 2",
+      "when": {
+        "dates": [
+          "2027-01-12"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Founder approval on LinkedIn post 3",
+      "when": {
+        "dates": [
+          "2027-01-19"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Founder approval on LinkedIn post 4",
+      "when": {
+        "dates": [
+          "2027-01-26"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}
