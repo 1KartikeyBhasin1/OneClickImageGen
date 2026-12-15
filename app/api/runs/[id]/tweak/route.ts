@@ -1,3 +1,4 @@
+import { IMAGES_PAUSED, ImagesPausedError } from "../../../../../src/config.ts";
 import { isQuality } from "../../../../../src/lite/cost.ts";
 import { isRunId, readStatus } from "../../../../../src/lite/run.ts";
 import { revertFrame, tweakFrame } from "../../../../../src/lite/tweak.ts";
@@ -17,6 +18,10 @@ export async function POST(
   const { id } = await params;
   if (!isRunId(id)) {
     return Response.json({ error: "That is not a run id." }, { status: 400 });
+  }
+
+  if (IMAGES_PAUSED) {
+    return Response.json({ error: new ImagesPausedError().message }, { status: 409 });
   }
 
   const body = (await request.json().catch(() => null)) as {

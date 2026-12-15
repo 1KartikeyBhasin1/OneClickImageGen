@@ -45,6 +45,24 @@ export const ASPECT_PLAN: Record<Aspect, { render: RenderSize; crop: { w: number
   "16:9": { render: "1536x1024", crop: { w: 1536, h: 864 } },
 };
 
+/**
+ * Image generation is paused on the pdf-plans branch, which makes weekly plan
+ * PDFs instead. Checked inside the image adapter, the one place every render,
+ * edit and revision passes through, so no path through the studio, the API
+ * routes or the scripts can reach a paid image call while it is off. Set
+ * IMAGE_GENERATION=on to bring it back without touching code.
+ */
+export const IMAGES_PAUSED = process.env.IMAGE_GENERATION !== "on";
+
+export class ImagesPausedError extends Error {
+  constructor() {
+    super(
+      "Image generation is paused on this branch: it makes weekly plan PDFs instead. " +
+        "Set IMAGE_GENERATION=on in .env.local to turn it back on.",
+    );
+  }
+}
+
 /** Cost guard: a runaway loop should hit this, not your card. */
 export const MAX_RENDERS_PER_RUN = Number(process.env.MAX_RENDERS_PER_RUN ?? 48);
 

@@ -3,6 +3,7 @@
     "../prometrix-reels/clients/Prometrix"
   ],
   "studio": [
-    "prometrix-lexai"
+    "Lex",
+    "vidya"
   ]
 }

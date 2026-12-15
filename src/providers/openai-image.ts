@@ -1,6 +1,13 @@
 import OpenAI, { toFile } from "openai";
 import sharp from "sharp";
-import { ASPECT_PLAN, IMAGE_PRICING, MODELS, type Aspect } from "../config.ts";
+import {
+  ASPECT_PLAN,
+  IMAGE_PRICING,
+  IMAGES_PAUSED,
+  ImagesPausedError,
+  MODELS,
+  type Aspect,
+} from "../config.ts";
 
 /**
  * Image adapter.
@@ -77,6 +84,7 @@ export async function renderImage(opts: {
   /** Skip the crop when you want the raw render (e.g. the style anchor). */
   raw?: boolean;
 }): Promise<RenderResult> {
+  if (IMAGES_PAUSED) throw new ImagesPausedError();
   const model = opts.model ?? MODELS.imageHero;
   const size = ASPECT_PLAN[opts.aspect].render;
   const refs = opts.references ?? [];
@@ -141,6 +149,7 @@ export async function editImage(opts: {
   quality?: "low" | "medium" | "high" | "xhigh";
   references?: ImageReference[];
 }): Promise<RenderResult> {
+  if (IMAGES_PAUSED) throw new ImagesPausedError();
   const model = opts.model ?? MODELS.imageHero;
 
   const files = await Promise.all(
@@ -188,6 +197,7 @@ export async function reviseImage(opts: {
   model?: string;
   references?: ImageReference[];
 }): Promise<RenderResult> {
+  if (IMAGES_PAUSED) throw new ImagesPausedError();
   const model = opts.model ?? MODELS.imageHero;
 
   const files = await Promise.all(

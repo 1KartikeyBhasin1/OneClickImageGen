@@ -232,6 +232,135 @@ Assume 12 stills, 3 carousels × 5 slides, 3 reel packs × 3 key-frames = **36 r
 | Phase B — images, 36 renders mixed sunburst/flare | **$5 – 9** |
 | **Total** | **≈ $8 – 15** |
 
+### The writer reads the client's library, and does not repeat it — 2026-12-15
+
+The image studio on this machine holds nothing about the clients: no decks,
+no runs. What the agency knows lives in the team's reels repo,
+`prometrix-reels/clients/<Client>/`: brand briefs, client notes, the notes on
+every reel already made, old weekly plan PDFs, reports. So each client now
+links its folders in `plans/<client>/sources.json` (the nine are linked), can
+have old plans and documents uploaded into `plans/<client>/library/`, and
+still reads the studio's material for its names when the studio has any.
+
+`src/plans/sources.ts` reads all of it fresh for every plan, within 160k
+characters (client notes first, then plans, then the newest past work, then
+reports), and builds an **already-made** list — every reel and video folder,
+every earlier plan's headline, week themes and asset titles, the studio's
+ideas — that `house/planning.md` puts off limits: not the idea, not the hook,
+not the headline reworded. Series and recurring formats continue.
+
+Tested on a copy: February for Dr Pradhan left December's blood-in-urine story
+and the reels already made for prostate, kidney and bladder, one a week, and
+opened on his move to Shalby, Gurugram — a fact only the reels notes had; the
+December plan still said Dwarka. About $0.01–0.08 more a plan.
+
+`pdfjs-dist` joins `serverExternalPackages`: bundled, it could not read one
+PDF inside Next, which the command line never showed.
+
+**The studio's material arrived on main** ("build up", 2026-12-15): `decks/`
+documents and standing briefs, `feedback/` verdicts and `runs/` for seven
+clients, now tracked in the repo with the ignore rules for them removed, and
+`plans/` committed beside them. `pdf-plans` takes both commits, and drops its
+own `/plans/` ignore rule to match. Each client's `studio` names now point at
+the studio's stems — axiona, caringtouch, konkan, kreo, pradhan, rightstep,
+and Lex + vidya for Prometrix (December's plan owed a VIDYA brief). Edu
+Consultancy and To Clean have none. That adds 3 files (5–40k characters) and
+5–15 studio ideas to the already-made list per client; the largest library,
+Dr Pradhan's, is 142k of the 160k budget.
+
+### Each client gets a profile; the plans page gets its own face — 2026-12-15
+
+Until now the writer knew a client only through their earlier plans: the one
+line under the name, the campaign, the briefs. Nothing about what they sell,
+to whom, for how much, or what they have confirmed — so every figure became
+"filled in from the client". Each client now has `plans/<client>/profile.md`,
+edited from the plans page, read in full by every plan written for them and
+treated as confirmed. It opens as a draft filled from the latest plan (the
+description, channels, language and never-say rules, objective) with a hint
+under each heading the plans cannot answer; `<!-- hints -->` are stripped
+before the writer sees it, so an unfilled template claims nothing. It replaces
+the `notes.md` that was documented but never existed. A client with no profile
+is said to have none, so the writer does not take silence for permission.
+
+The page leaves the studio's grey lightbox — that grey is for judging
+pictures — for paper white and the navy and teal of the PDFs, scoped under
+`.pl`: the month with arrows, a strip of written / awaiting / approved /
+spent, and a card per client with the month's line, its week themes and
+counts, its channels, Open / Download, and Approve / Reject.
+
+### Approve or reject, and the plans learn from it — 2026-12-15
+
+Each month's plan is approved or rejected, on the page or with `plan approve`
+/ `plan reject --reason`. A rejection must say why, and the plan is rewritten
+at once from the reason with the rejected version beside it; the rejected
+version is kept in `plans/<client>/rejected/`, and the rewrite comes back
+unreviewed.
+
+**The reasons are the point.** Every verdict goes into
+`plans/<client>/feedback.jsonl`, and every plan written after carries the
+record: this client's verdicts in full, and the last dozen rejections across
+all clients, since "captions too long" is about the reviewer, not the client.
+`house/planning.md` tells the writer a rejection reason is a standing
+instruction and an approved plan is the standard. The file is plain JSON
+lines: delete a line and the plans forget it.
+
+Tested on a copy of `plans/`: told "at most 4 asks of the client, no caption
+over two short sentences", the rewrite of Right Step went from 8 asks to 4 and
+its longest caption from 179 characters to 110. A step on many scattered days
+now prints as "14 dates · Thu 31 Dec – Sat 30" rather than wrapping down the
+margin.
+
+### The plans go monthly — 2026-12-15
+
+The agency stops planning week by week: from January 2027 each client gets
+one plan per calendar month. A month is the client's usual week four or five
+times over, so the document stays the one they know and grows a layer: a theme
+for each week inside the month, listed on the cover, and the briefs grouped
+under the week they go out in. (A calendar page with every asset on its day
+was tried and dropped: the cover and the week headings already say it.)
+
+**The weeks are the calendar's, not the model's.** `weeksOfMonth` cuts the
+month into Monday–Sunday weeks and folds a stub of three days or fewer into
+its neighbour, so January 2027 opens with Fri 1 – Sun 10 rather than a weekend
+on its own. The prompt lists those weeks with every date in them; the model
+writes a theme for each, and the start and end it gives are overwritten.
+
+**A plan's period is a month or a week.** The weekly plans of 14 Dec stay on
+file as `plans/<client>/2026-12-14.json` and still render; months are kept as
+`2027-01.json`. History is whatever came before, of either kind, which is how
+January continues from the last week of December. Codes run on through the
+month (M1–M8), a date from the month before reads "Wed 30 Dec", and the checks
+now flag a post outside the month, prep more than ten days before it, a week
+with nothing going out, and a theme count that does not match the calendar.
+The answer is four times longer, so the call has 64k tokens.
+
+### Images paused; the studio writes the Monday plans — 2026-12-15
+
+On the `pdf-plans` branch the work is the weekly plan PDF each client gets on
+Monday, not the frames. Image generation is paused inside the image adapter
+(`IMAGES_PAUSED`, back on with `IMAGE_GENERATION=on`), the one place every
+render, edit and revision passes through, and the studio's drawing routes
+refuse up front so no run pays for ideas it cannot draw.
+
+**A plan is JSON, the PDF is a rendering of it.** `src/plans/schema.ts` is the
+shape read off the nine plans sent for 14–20 Dec; `src/plans/render.ts` sets
+it in pdfkit to the same layout, for free, as often as anyone edits it. Every
+date is stored ISO and the weekday is computed, because "Tue 16" for a
+Wednesday is the error that looks completely correct.
+
+**Next week is written from the weeks before it.** `generatePlan` sends the
+client's last four plans, `plans/<client>/notes.md`, an optional note for the
+week and any document in `decks/`, under the doctrine in `house/planning.md`:
+continue the campaign rather than restart it, keep the client's channels and
+slots and rules, never invent a figure, carry over what the client still owes.
+One Sonnet call per client. Dates outside the week and a broken week count are
+reported, not repaired.
+
+A client joins with one earlier plan on disk: `npm run plan -- import` reads a
+hand-made PDF into the record. The nine plans of 14 Dec were transcribed by
+hand into `plans/` (gitignored, client material) as the first week of each
+record.
+
 ### A brand whose characters are half the brand — 2026-12-01
 
 The Caring Touch is a dental and eye practice whose communication is built on

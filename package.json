@@ -14,7 +14,8 @@
     "render": "node --env-file=.env.local --experimental-strip-types scripts/render.ts",
     "deck": "node --experimental-strip-types scripts/make-deck.ts",
     "compose-test": "node --experimental-strip-types scripts/compose-test.ts",
-    "lite": "node --env-file=.env.local --experimental-strip-types scripts/lite.ts"
+    "lite": "node --env-file=.env.local --experimental-strip-types scripts/lite.ts",
+    "plan": "node --env-file-if-exists=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plan.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

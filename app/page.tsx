@@ -1,95 +1,147 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import Link from "next/link";
-import { loadRegisters } from "@/lite/house.ts";
-import { listDocuments } from "@/lite/documents.ts";
-import { listRuns } from "@/lite/run.ts";
-import {
-  LITE_BUDGET,
-  QUALITY_COST,
-  REFERENCE_COST,
-  REFERENCE_THINKING_COST,
-  THINKING_ESTIMATE,
-} from "@/lite/cost.ts";
-import { inr, USD_INR } from "@/lite/money.ts";
-import { ART_LIMIT } from "@/lite/pipeline.ts";
-import NewRun from "./NewRun.tsx";
-import { when } from "./when.ts";
+import { addMonths, formatWhen, monthOf, periodShort, toIso, weeksOfMonth } from "@/plans/dates.ts";
+import { feedbackFor, planStatus } from "@/plans/feedback.ts";
+import { profileIsFilled, readProfile } from "@/plans/profile.ts";
+import { listLibrary, readSources } from "@/plans/sources.ts";
+import { loadAgency } from "@/plans/render.ts";
+import type { Plan } from "@/plans/schema.ts";
+import { clientDir, listClients, listPlans, loadPlan } from "@/plans/store.ts";
+import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
 
 /**
- * The front of the studio: start a set, or go back to one.
+ * The front of the studio on this branch: every client's monthly plan.
  *
- * Everything on the left spends money, so the money is on the left too — the
- * two ways a run can end are a choice between a price, not a checkbox buried in
- * options. Everything on the right is already paid for.
+ * Image generation is paused here, so the work is the plan document: one
+ * PDF per client per month, written from the plans before it (the weekly
+ * plans sent until December 2026 among them, listed as history), reviewed
+ * here, and rewritten when it is sent back. The image studio is still at
+ * /studio for ideas-only runs.
  *
- * Nothing is cached. The registers are files on disk, the documents are a
- * folder, and the runs change while you watch them.
+ * Nothing is cached: the plans are files, and they change when someone edits
+ * one by hand or writes next month.
  */
 export const dynamic = "force-dynamic";
 
+/** Spend per plan, from the ledger beside the plans. Older lines name a week. */
+async function spendByPlan(client: string): Promise<Record<string, number>> {
+  const raw = await readFile(path.join(clientDir(client), "ledger.jsonl"), "utf8").catch(() => "");
+  const out: Record<string, number> = {};
+  for (const line of raw.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const l = JSON.parse(line) as { plan?: string; week?: string; costUsd?: number };
+      const key = l.plan ?? l.week ?? "";
+      out[key] = (out[key] ?? 0) + (l.costUsd ?? 0);
+    } catch {
+      // A torn line costs its own entry, not the page.
+    }
+  }
+  return out;
+}
+
+/** The month's weeks as the card shows them: dates, theme, how much goes out. */
+function weekSummary(p: Plan): PlanSummary["weeks"] {
+  if (p.period.kind !== "month") return [];
+  const month = monthOf(p.period.start);
+  const weeks = p.weeks.length ? p.weeks : weeksOfMonth(month).map((w) => ({ ...w, theme: "" }));
+  return weeks.map((w) => ({
+    range: formatWhen({ dates: [w.start, w.end], range: true, time: null }, month),
+    theme: w.theme,
+    count: p.assets.filter((a) => {
+      const d = [...a.when.dates].sort()[0]!;
+      return d >= w.start && d <= w.end;
+    }).length,
+  }));
+}
+
 export default async function Home() {
-  const [registers, documents, runs] = await Promise.all([
-    loadRegisters(),
-    listDocuments(),
-    listRuns(12),
-  ]);
+  const [clients, agency] = await Promise.all([listClients(), loadAgency()]);
+  const rows: ClientRow[] = [];
+  for (const key of clients) {
+    const [keys, spend, feedback, profile, sources, uploaded] = await Promise.all([
+      listPlans(key),
+      spendByPlan(key),
+      feedbackFor(key),
+      readProfile(key),
+      readSources(key),
+      listLibrary(key),
+    ]);
+    const plans = await Promise.all(
+      keys.map(async (k): Promise<(PlanSummary & { name: string; descriptor: string }) | null> => {
+        try {
+          const p = await loadPlan(key, k);
+          return {
+            key: k,
+            kind: p.period.kind,
+            label: periodShort(p.period),
+            number: p.period.number,
+            headline: p.creative.headline,
+            subline: p.creative.subline,
+            campaign: p.campaign.line,
+            focus: p.campaign.focus,
+            objective: p.objective,
+            assets: p.assets.length,
+            weeks: weekSummary(p),
+            channels: p.channels.map((c) => ({ name: c.tileName, summary: c.summary })),
+            status: await planStatus(key, k),
+            rejections: feedback.filter((f) => f.plan === k && f.verdict === "rejected").length,
+            spentUsd: spend[k] ?? 0,
+            name: p.client.name,
+            descriptor: p.client.descriptor,
+          };
+        } catch {
+          return null;
+        }
+      }),
+    );
+    const good = plans.filter((p): p is NonNullable<typeof p> => p !== null);
+    const latest = good[good.length - 1];
+    rows.push({
+      key,
+      name: latest?.name ?? key,
+      descriptor: latest?.descriptor ?? "",
+      plans: good.map(({ name: _n, descriptor: _d, ...summary }) => summary),
+      verdicts: feedback.length,
+      broken: keys.length - good.length,
+      spentUsd: Object.values(spend).reduce((a, b) => a + b, 0),
+      profile: profile === undefined ? "missing" : profileIsFilled(profile) ? "filled" : "empty",
+      sources: sources.folders.length + uploaded.length,
+    });
+  }
+
+  const nextMonth = addMonths(monthOf(toIso(new Date())), 1);
 
   return (
-    <main className="shell">
-      <header className="masthead">
-        <div className="wordmark">Studio</div>
-        <p>
-          A brand document in, a set of campaign frames out. The ideas and the
-          prompts come first and cost cents; the pictures are a separate yes.
-        </p>
+    <div className="pl">
+      <header className="pl-top">
+        <div className="pl-top-inner">
+          <div className="pl-brand">
+            <span className="pl-mark">{agency.wordmark}</span>
+            <span className="pl-mark-suffix">{agency.wordmarkSuffix}</span>
+            <span className="pl-brand-sep" aria-hidden="true" />
+            <span className="pl-brand-title">Monthly plans</span>
+          </div>
+          <nav className="pl-nav">
+            <Link href="/studio">Image studio</Link>
+          </nav>
+        </div>
       </header>
 
-      <div className="layout">
-        {/* Money, budget and quality are priced on the server: LITE_BUDGET_USD
-            is not a public variable, so the browser cannot read it itself. */}
-        <NewRun
-          registers={registers}
-          documents={documents}
-          qualityCost={QUALITY_COST}
-          thinking={THINKING_ESTIMATE}
-          referenceCost={REFERENCE_COST}
-          referenceThinking={REFERENCE_THINKING_COST}
-          budget={LITE_BUDGET}
-          rate={USD_INR}
-          artLimit={ART_LIMIT}
-        />
-
-        <aside>
-          <h2 className="aside-title">Made already</h2>
-          {runs.length === 0 ? (
-            <p className="empty">
-              Nothing yet. The first set you make will sit here.
+      <main className="pl-main">
+        {rows.length === 0 ? (
+          <section className="pl-empty">
+            <h1>No clients yet</h1>
+            <p>
+              A client joins with one earlier plan. Import their last plan PDF to start their record:
             </p>
-          ) : (
-            <div className="runs">
-              {runs.map((r) => (
-                <Link key={r.runId} href={`/runs/${r.runId}`} className="run-line">
-                  <div className="run-brand">{r.brand ?? r.stem}</div>
-                  <p className="run-idea">
-                    {r.tagline ?? r.detail ?? "waiting to start"}
-                  </p>
-                  <div className="run-facts">
-                    <span>{when(r.updatedAt)}</span>
-                    <span>
-                      {r.images > 0
-                        ? `${r.images} drawn`
-                        : r.creatives > 0
-                          ? `${r.creatives} ideas`
-                          : r.phase}
-                    </span>
-                    <span>{inr(r.costUsd)}</span>
-                    {r.stale ? <span>stalled?</span> : null}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </aside>
-      </div>
-    </main>
+            <code>npm run plan -- import their-plan.pdf --client name</code>
+          </section>
+        ) : (
+          <PlansBoard clients={rows} defaultMonth={nextMonth} />
+        )}
+      </main>
+    </div>
   );
 }
