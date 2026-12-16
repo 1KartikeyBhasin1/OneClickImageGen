@@ -16,10 +16,10 @@ import {
   weeksOfMonth,
 } from "./dates.ts";
 import { feedbackContext, planStatus } from "./feedback.ts";
-import { profileForPrompt, readProfile } from "./profile.ts";
+import { readScope, scopeForPrompt, scopeProblems } from "./scope.ts";
 import { libraryForPrompt } from "./sources.ts";
 import { Plan, type When } from "./schema.ts";
-import { clientDir, listPlans, loadPlan, savePlan } from "./store.ts";
+import { clientDir, listPlans, loadPlan, readClientInfo, savePlan } from "./store.ts";
 
 /**
  * Next month's plan for one client, written from the plans before it.
@@ -29,13 +29,10 @@ import { clientDir, listPlans, loadPlan, savePlan } from "./store.ts";
  * plan written without them would be a fresh pitch every month. So every
  * call carries the client's last few plans in full — the weekly plans the
  * agency sent until December 2026 count, which is how the first month
- * continues from them — plus two optional files the account team keeps:
+ * continues from them — plus, optionally, a note for this month only:
  *
- *   plans/<client>/profile.md  who the client is: what they sell, to whom,
- *                              where, and the facts they have confirmed
- *                              (see profile.ts; edited on the plans page)
- *   --note "..."               this month only: "Card 50 intervals arrived",
- *                              "no shoot in week 2, the doctor is travelling"
+ *   --note "..."   "Card 50 intervals arrived",
+ *                  "no shoot in week 2, the doctor is travelling"
  *
  * and the client's library (see sources.ts): the team's own folder on the
  * client, anything uploaded, and the image studio's material — read fresh for
@@ -61,6 +58,8 @@ const MAX_TOKENS = 64_000;
 
 /** How far before the month a client input or a prep step may be dated. */
 const LEAD_DAYS = 10;
+/** A podcast episode early in the month is recorded, and its guests fixed, about two weeks before. */
+const PODCAST_LEAD_DAYS = 16;
 
 async function readOptional(file: string): Promise<string | undefined> {
   try {
@@ -93,7 +92,7 @@ function allDates(p: Plan): { where: string; when: When; post: boolean }[] {
  * What is checked in code after the model answers. Reported, not repaired:
  * a date moved by a program is a date nobody decided.
  */
-export function checkPlan(p: Plan, month: string): string[] {
+export function checkPlan(p: Plan, month: string, leadDays = LEAD_DAYS): string[] {
   const problems: string[] = [];
   const first = monthStart(month);
   const last = monthEnd(month);
@@ -101,7 +100,7 @@ export function checkPlan(p: Plan, month: string): string[] {
     for (const d of when.dates) {
       // What goes out goes out in the month. Inputs and prep can start a
       // little before it, so the first week is not waiting on them.
-      const earliest = post ? first : addDays(first, -LEAD_DAYS);
+      const earliest = post ? first : addDays(first, -leadDays);
       if (d < earliest || d > last) {
         problems.push(`${where} is dated ${dayIn(d, month)} (${d}), outside ${monthName(month)}.`);
       }
@@ -148,10 +147,14 @@ export async function generatePlan(opts: {
   // Everything that started before this month: earlier months, and the
   // weekly plans the months took over from.
   const keys = (await listPlans(opts.client)).filter((k) => k !== month && periodOfKey(k).start < first);
-  if (keys.length === 0) {
+  // A client added from the plans page has no plan yet: their first month is
+  // written from their files alone (see "The first plan" in planning.md).
+  const isFirst = keys.length === 0;
+  const info = await readClientInfo(opts.client);
+  if (isFirst && !info) {
     throw new Error(
-      `${opts.client} has no plan before ${monthName(month)} to continue from. Import one of their ` +
-        `earlier PDFs first: npm run plan -- import <file.pdf> --client ${opts.client}`,
+      `${opts.client} has no plan before ${monthName(month)} to continue from. Add them with Add client ` +
+        `on the plans page, or import one of their earlier PDFs: npm run plan -- import <file.pdf> --client ${opts.client}`,
     );
   }
   const history = await Promise.all(
@@ -161,19 +164,25 @@ export async function generatePlan(opts: {
       status: await planStatus(opts.client, k),
     })),
   );
-  const lastPlan = history[history.length - 1]!.plan;
+  const lastPlan = history[history.length - 1]?.plan;
   const lastMonth = history.filter((h) => h.plan.period.kind === "month").pop()?.plan;
   const expectedNumber =
     lastMonth?.period.number && monthOf(lastMonth.period.start) < month
       ? lastMonth.period.number + monthsBetween(monthOf(lastMonth.period.start), month)
       : null;
 
-  const [doctrine, profile, document, feedback] = await Promise.all([
+  const [doctrine, document, feedback, scope] = await Promise.all([
     planningDoctrine(),
-    readProfile(opts.client).then(profileForPrompt),
     libraryForPrompt(opts.client, month),
     feedbackContext(opts.client),
+    readScope(opts.client, month),
   ]);
+  if (isFirst && !document && !opts.note?.trim() && !scope?.extra) {
+    throw new Error(
+      `There is nothing yet to write ${info!.name}'s first plan from. Open Sources on their card and link ` +
+        `their folder or upload their brief, or add a note saying what they do and what the month is for.`,
+    );
+  }
 
   const calendar = weeks
     .map((w, i) => {
@@ -183,8 +192,12 @@ export async function generatePlan(opts: {
     })
     .join("\n");
 
-  const since =
-    lastPlan.period.kind === "week"
+  const since = !lastPlan
+    ? `This is the first plan the agency writes for ${info!.name}` +
+      (info!.descriptor ? ` (${info!.descriptor})` : "") +
+      `. There are no earlier plans: set the engagement up from the client's library and the notes, ` +
+      `as "The first plan" in your instructions says. Number it month 1.`
+    : lastPlan.period.kind === "week"
       ? `The last plan was the weekly plan for ${lastPlan.period.start} to ${lastPlan.period.end}` +
         (lastPlan.period.number ? ` (week ${lastPlan.period.number})` : "") +
         `. The agency now plans by the month: this is the first or an early monthly plan, and it ` +
@@ -196,24 +209,24 @@ export async function generatePlan(opts: {
           : ` The earlier plans do not number their months; leave the number null.`);
 
   const content =
-    `Earlier plans for this client, oldest first:\n\n` +
-    history
-      .map(
-        (h) =>
-          `<plan ${h.plan.period.kind}="${h.key}"${h.status ? ` verdict="${h.status.verdict}"` : ""}>\n` +
-          `${JSON.stringify(h.plan, null, 1)}\n</plan>`,
-      )
-      .join("\n\n") +
+    (isFirst
+      ? `<new-client>\nName: ${info!.name}\n` +
+        (info!.descriptor ? `What they do, as the account team put it: ${info!.descriptor}\n` : "") +
+        `No plan has been written for this client before.\n</new-client>`
+      : `Earlier plans for this client, oldest first:\n\n` +
+        history
+          .map(
+            (h) =>
+              `<plan ${h.plan.period.kind}="${h.key}"${h.status ? ` verdict="${h.status.verdict}"` : ""}>\n` +
+              `${JSON.stringify(h.plan, null, 1)}\n</plan>`,
+          )
+          .join("\n\n")) +
     (document ? `\n\n${document}` : "") +
-    (profile
-      ? `\n\n<client-profile>\nWho this client is, kept by the account team. Every fact here is confirmed and may be used; ` +
-        `where it disagrees with an earlier plan, it is the newer word:\n\n${profile}\n</client-profile>`
-      : `\n\n<client-profile>\nNo profile has been filled in for this client: what they do, sell and charge is known ` +
-        `only from the earlier plans. Use nothing beyond them.\n</client-profile>`) +
     (feedback ? `\n\n<account-lead-feedback>\n${feedback}\n</account-lead-feedback>` : "") +
     (opts.note?.trim()
       ? `\n\n<this-month>\nThe account team's notes for this month, which outrank the earlier plans where they disagree:\n${opts.note.trim()}\n</this-month>`
       : "") +
+    (scope ? `\n\n${scopeForPrompt(scope, month)}` : "") +
     `\n\nWrite the plan for ${monthName(month)}: ${first} to ${last}. Its period kind is "month". ` +
     `The month is planned in these ${weeks.length} weeks; give one entry in \`weeks\` for each, ` +
     `in order, with these start and end dates:\n${calendar}\n\n${since}` +
@@ -238,13 +251,17 @@ export async function generatePlan(opts: {
   // The month and its weeks are facts the caller gave, not the model's to pick.
   const plan: Plan = {
     ...data,
+    // A first plan has no earlier plan to take the client's name from: it is
+    // the name the account team gave when they added the client.
+    client: isFirst ? { ...data.client, name: info!.name } : data.client,
     period: { ...data.period, kind: "month", start: first, end: last },
     weeks:
       data.weeks.length === weeks.length
         ? data.weeks.map((w, i) => ({ ...w, start: weeks[i]!.start, end: weeks[i]!.end }))
         : data.weeks,
   };
-  const problems = checkPlan(plan, month);
+  const problems = checkPlan(plan, month, scope?.podcast.mode === "on" ? PODCAST_LEAD_DAYS : LEAD_DAYS);
+  if (scope) problems.push(...scopeProblems(plan, scope, weeks.map((w) => ({ ...w, theme: "" }))));
   if (expectedNumber && plan.period.number !== expectedNumber) {
     problems.push(`numbered month ${plan.period.number ?? "none"}, expected ${expectedNumber}.`);
   }

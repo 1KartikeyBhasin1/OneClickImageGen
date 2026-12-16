@@ -48,7 +48,7 @@ export const Field = z.object({
 export const Asset = z.object({
   code: z
     .string()
-    .describe("M1, M2 for Meta posts, R1 reel, C1 carousel, V1 video, W1 website, G1 Google Business, L1 LinkedIn, A1 audit"),
+    .describe("M1, M2 for Meta posts, R1 reel, C1 carousel, V1 video, L1 LinkedIn, G1 Google Business, B1 website article or blog, W1 other website work (a page built or changed), E1 podcast episode, S1 YouTube Short, A1 audit"),
   label: z
     .string()
     .describe("what it is called in this plan: 'Image 1', 'Reel', 'GBP post', 'Blog', 'Carousel', 'Card 40'"),

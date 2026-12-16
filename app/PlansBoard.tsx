@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 
 /**
  * The month's plans, one card per client: write, open, approve or reject,
- * and keep each client's profile.
+ * set a month's scope (pieces a week, Google Business, website, special work),
+ * see what the writer reads about each client, add a new client, and archive
+ * one who has left (and restore them).
  *
  * Writing and rewriting are Claude calls, the only things here that spend
  * money, and the page says so where they are. A rejection asks why, then
@@ -32,6 +34,8 @@ export type PlanSummary = {
   /** How many times this month's plan has been sent back. */
   rejections: number;
   spentUsd: number;
+  /** When the plan's file was last written: a scope saved after it is not in it yet. */
+  writtenAt: string;
 };
 
 export type ClientRow = {
@@ -43,9 +47,10 @@ export type ClientRow = {
   verdicts: number;
   broken: number;
   spentUsd: number;
-  profile: "filled" | "empty" | "missing";
   /** Linked folders and uploaded files the writer reads. */
   sources: number;
+  /** The months with a scope of their own, by month: its one-line summary and when it was saved. */
+  scopes: Record<string, { summary: string; saved: string }>;
 };
 
 type Work =
@@ -84,17 +89,42 @@ function initials(name: string): string {
     .join("");
 }
 
-export default function PlansBoard({ clients, defaultMonth }: { clients: ClientRow[]; defaultMonth: string }) {
+/** A client who has left, as plans/_archived/ keeps them. */
+export type ArchivedRow = { key: string; name: string; descriptor: string; plans: number; archived: string };
+
+export default function PlansBoard({
+  clients,
+  archived,
+  defaultMonth,
+}: {
+  clients: ClientRow[];
+  archived: ArchivedRow[];
+  defaultMonth: string;
+}) {
   const router = useRouter();
   const [month, setMonth] = useState(defaultMonth);
   const label = useMemo(() => monthLabel(month), [month]);
   const [work, setWork] = useState<Record<string, Work>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [panel, setPanel] = useState<Record<string, "note" | "reject" | null>>({});
+  const [panel, setPanel] = useState<Record<string, "note" | "reject" | "remove" | null>>({});
+  const [moving, setMoving] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState<Record<string, string>>({});
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [batch, setBatch] = useState(false);
-  const [profileOf, setProfileOf] = useState<ClientRow | null>(null);
   const [sourcesOf, setSourcesOf] = useState<ClientRow | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [scopeOf, setScopeOf] = useState<ClientRow | null>(null);
+  // A client just added: their Sources open once the refreshed list has them.
+  const [openAfter, setOpenAfter] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openAfter) return;
+    const c = clients.find((x) => x.key === openAfter);
+    if (c) {
+      setSourcesOf(c);
+      setOpenAfter(null);
+    }
+  }, [openAfter, clients]);
 
   const planOf = (c: ClientRow) => c.plans.find((p) => p.key === month);
   const written = clients.filter((c) => planOf(c));
@@ -166,7 +196,21 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
     router.refresh();
   }
 
-  const toggle = (c: ClientRow, which: "note" | "reject") =>
+  /** Archive a client who has left, or bring one back. Moves their folder; deletes nothing. */
+  async function move(key: string, action: "archive" | "restore"): Promise<void> {
+    setMoving(key);
+    setMoveError((e) => ({ ...e, [key]: "" }));
+    try {
+      await post("/api/plans/archived", { client: key, action });
+      setPanel((p) => ({ ...p, [key]: null }));
+      router.refresh();
+    } catch (err) {
+      setMoveError((e) => ({ ...e, [key]: err instanceof Error ? err.message : String(err) }));
+    }
+    setMoving(null);
+  }
+
+  const toggle = (c: ClientRow, which: "note" | "reject" | "remove") =>
     setPanel((p) => ({ ...p, [c.key]: p[c.key] === which ? null : which }));
 
   return (
@@ -192,7 +236,14 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
           </div>
         </div>
         <div className="pl-hero-action">
-          {missing.length === 0 && !batch ? (
+          {clients.length === 0 ? (
+            <>
+              <button type="button" className="pl-btn pl-btn-primary" onClick={() => setAdding(true)}>
+                Add your first client
+              </button>
+              <p className="pl-hint">Give their name and link their files; the first plan is written from those.</p>
+            </>
+          ) : missing.length === 0 && !batch ? (
             // Nothing left to write: a status, not a button that cannot be pressed.
             <>
               <div className="pl-done">
@@ -241,6 +292,15 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
         </div>
       </section>
 
+      <div className="pl-grid-head">
+        <h2>
+          Clients <span>{clients.length}</span>
+        </h2>
+        <button type="button" className="pl-btn pl-btn-secondary" onClick={() => setAdding(true)}>
+          + Add client
+        </button>
+      </div>
+
       <section className="pl-grid">
         {clients.map((c) => {
           const plan = planOf(c);
@@ -278,7 +338,7 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                   <span className="pl-spinner" aria-hidden="true" />
                   <div>
                     <strong>{w.what}…</strong>
-                    <span>Usually 2–3 minutes. You can keep working on other clients.</span>
+                    <span>Usually 2–3 minutes; up to 15 for a month with a big scope. You can keep working on other clients.</span>
                   </div>
                 </div>
               ) : plan ? (
@@ -318,13 +378,35 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                 </div>
               ) : (
                 <div className="pl-card-empty">
-                  <p>No plan for {label} yet.</p>
-                  <span>
-                    It will continue from {history[0] ? `the ${history[0].label} plan` : "their earlier plans"}
-                    {c.profile === "filled" ? " and their profile" : ""}.
-                  </span>
+                  {c.plans.length === 0 ? (
+                    <>
+                      <p>New client: no plans yet.</p>
+                      <span>
+                        Their first plan is written from their files
+                        {c.sources === 0 ? " — open Sources and link their folder or upload their brief first" : ""}.
+                        It sets up the channels, the weekly rhythm and the rules every later month continues.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <p>No plan for {label} yet.</p>
+                      <span>
+                        It will continue from {history[0] ? `the ${history[0].label} plan` : "their earlier plans"}.
+                      </span>
+                    </>
+                  )}
                 </div>
               )}
+
+              {c.scopes[month] ? (
+                <div className={`pl-scope-strip${plan && c.scopes[month]!.saved > plan.writtenAt ? " is-stale" : ""}`}>
+                  <span className="pl-label">Scope</span>
+                  <span>{c.scopes[month]!.summary}</span>
+                  {plan && c.scopes[month]!.saved > plan.writtenAt ? (
+                    <em>Changed after this plan was written: Write again to apply it.</em>
+                  ) : null}
+                </div>
+              ) : null}
 
               {w.kind === "done" ? (
                 <div className="pl-notice">
@@ -364,6 +446,31 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                       onClick={() => void judge(c, "rejected")}
                     >
                       Reject and rewrite
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {panel[c.key] === "remove" ? (
+                <div className="pl-panel is-reject">
+                  <label>Remove {c.name}?</label>
+                  <p className="pl-hint">
+                    For a client who has left. They come off this page and out of “Write missing plans”. Nothing is
+                    deleted: their plans, verdicts and links move to <code>plans/_archived/{c.key}</code>, and you can
+                    restore them from Archived clients at the foot of the page.
+                  </p>
+                  {moveError[c.key] ? <p className="pl-bad">{moveError[c.key]}</p> : null}
+                  <div className="pl-panel-go">
+                    <button type="button" className="pl-btn pl-btn-ghost" onClick={() => toggle(c, "remove")}>
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="pl-btn pl-btn-danger"
+                      disabled={moving !== null}
+                      onClick={() => void move(c.key, "archive")}
+                    >
+                      {moving === c.key ? "Removing…" : "Remove and archive"}
                     </button>
                   </div>
                 </div>
@@ -428,11 +535,11 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
 
               <footer className="pl-card-foot">
                 <div className="pl-foot-links">
-                  <button type="button" className={`pl-link${c.profile !== "filled" ? " is-warn" : ""}`} onClick={() => setProfileOf(c)}>
-                    {c.profile === "filled" ? "Profile" : "Add profile"}
-                  </button>
                   <button type="button" className={`pl-link${c.sources === 0 ? " is-warn" : ""}`} onClick={() => setSourcesOf(c)}>
                     Sources{c.sources ? ` (${c.sources})` : ""}
+                  </button>
+                  <button type="button" className="pl-link" onClick={() => setScopeOf(c)}>
+                    Scope{c.scopes[month] ? " •" : ""}
                   </button>
                   <button type="button" className={`pl-link${panel[c.key] === "note" ? " is-on" : ""}`} onClick={() => toggle(c, "note")}>
                     Note{notes[c.key]?.trim() ? " •" : ""}
@@ -442,6 +549,14 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                       Write again
                     </button>
                   ) : null}
+                  <button
+                    type="button"
+                    className={`pl-link pl-link-quiet${panel[c.key] === "remove" ? " is-on" : ""}`}
+                    disabled={w.kind === "writing"}
+                    onClick={() => toggle(c, "remove")}
+                  >
+                    Remove
+                  </button>
                 </div>
                 <div className="pl-foot-meta">
                   {history.slice(0, 3).map((p) => (
@@ -460,6 +575,67 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
         })}
       </section>
 
+      {archived.length > 0 ? (
+        <details className="pl-archived">
+          <summary>
+            Archived clients <span>{archived.length}</span>
+          </summary>
+          <p className="pl-hint">
+            Clients who have left. Their plans and verdicts are kept in <code>plans/_archived/</code>; restoring puts
+            them back on the page as they were.
+          </p>
+          <ul>
+            {archived.map((a) => (
+              <li key={a.key}>
+                <div className="pl-archived-who">
+                  <strong>{a.name}</strong>
+                  <span>
+                    {a.descriptor ? `${a.descriptor} · ` : ""}
+                    {a.plans} plan{a.plans === 1 ? "" : "s"}
+                    {a.archived
+                      ? ` · archived ${new Date(a.archived).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+                      : ""}
+                  </span>
+                  {moveError[a.key] ? <span className="pl-bad">{moveError[a.key]}</span> : null}
+                </div>
+                <button
+                  type="button"
+                  className="pl-btn pl-btn-secondary"
+                  disabled={moving !== null}
+                  onClick={() => void move(a.key, "restore")}
+                >
+                  {moving === a.key ? "Restoring…" : "Restore"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      {scopeOf ? (
+        <ScopeEditor
+          client={scopeOf}
+          month={month}
+          label={label}
+          onClose={(changed) => {
+            setScopeOf(null);
+            if (changed) router.refresh();
+          }}
+        />
+      ) : null}
+
+      {adding ? (
+        <AddClient
+          onClose={(key) => {
+            setAdding(false);
+            if (key) {
+              setOpenAfter(key);
+              router.refresh();
+            }
+          }}
+        />
+      ) : null}
+
       {sourcesOf ? (
         <SourcesEditor
           client={sourcesOf}
@@ -469,44 +645,123 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
           }}
         />
       ) : null}
-
-      {profileOf ? (
-        <ProfileEditor
-          client={profileOf}
-          onClose={(changed) => {
-            setProfileOf(null);
-            if (changed) router.refresh();
-          }}
-        />
-      ) : null}
     </>
   );
 }
 
+type Mode = "usual" | "on" | "off";
+
+type ScopeForm = {
+  posts: string;
+  reels: string;
+  carousels: string;
+  liMode: Mode;
+  liPosts: string;
+  gbpMode: Mode;
+  gbpPosts: string;
+  webMode: Mode;
+  articles: string;
+  forGbp: boolean;
+  webNotes: string;
+  podMode: Mode;
+  episodes: string;
+  shorts: string;
+  podNotes: string;
+  extra: string;
+};
+
+type ScopeData = {
+  posts: number | null;
+  reels: number | null;
+  carousels: number | null;
+  linkedin: { mode: Mode; postsPerWeek: number | null };
+  gbp: { mode: Mode; postsPerWeek: number | null };
+  website: { mode: Mode; articlesPerWeek: number | null; forGbp: boolean; notes: string };
+  podcast?: { mode: Mode; episodes: number | null; shortsPerWeek: number | null; notes: string };
+  extra: string;
+  saved: string;
+};
+
+const BLANK_SCOPE: ScopeForm = {
+  posts: "",
+  reels: "",
+  carousels: "",
+  liMode: "usual",
+  liPosts: "",
+  gbpMode: "usual",
+  gbpPosts: "",
+  webMode: "usual",
+  articles: "",
+  forGbp: false,
+  webNotes: "",
+  podMode: "usual",
+  episodes: "",
+  shorts: "",
+  podNotes: "",
+  extra: "",
+};
+
+function toForm(s: ScopeData): ScopeForm {
+  const n = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
+  return {
+    posts: n(s.posts),
+    reels: n(s.reels),
+    carousels: n(s.carousels),
+    liMode: s.linkedin?.mode ?? "usual",
+    liPosts: n(s.linkedin?.postsPerWeek),
+    gbpMode: s.gbp?.mode ?? "usual",
+    gbpPosts: n(s.gbp?.postsPerWeek),
+    webMode: s.website?.mode ?? "usual",
+    articles: n(s.website?.articlesPerWeek),
+    forGbp: s.website?.forGbp ?? false,
+    webNotes: s.website?.notes ?? "",
+    podMode: s.podcast?.mode ?? "usual",
+    episodes: n(s.podcast?.episodes),
+    shorts: n(s.podcast?.shortsPerWeek),
+    podNotes: s.podcast?.notes ?? "",
+    extra: s.extra,
+  };
+}
+
 /**
- * Who the client is, edited in place. Opens on the saved profile, or on a
- * starting one filled from their latest plan; nothing is written until Save.
+ * A month's scope for one client. Blank counts mean "as usual": the writer
+ * keeps the earlier plans' rhythm. Free; used the next time the month is
+ * written or rewritten.
  */
-function ProfileEditor({ client, onClose }: { client: ClientRow; onClose: (changed: boolean) => void }) {
-  const [text, setText] = useState<string | null>(null);
-  const [saved, setSaved] = useState(true);
-  const [state, setState] = useState<"idle" | "saving" | "error">("idle");
+function ScopeEditor({
+  client,
+  month,
+  label,
+  onClose,
+}: {
+  client: ClientRow;
+  month: string;
+  label: string;
+  onClose: (changed: boolean) => void;
+}) {
+  const [form, setForm] = useState<ScopeForm | null>(null);
+  const [from, setFrom] = useState<string | null>(null);
+  const [state, setState] = useState<"idle" | "saving">("idle");
   const [error, setError] = useState("");
+  const written = client.plans.some((p) => p.key === month);
 
   useEffect(() => {
     let live = true;
-    fetch(`/api/plans/${client.key}/profile`)
+    fetch(`/api/plans/${client.key}/scope?month=${month}`)
       .then((r) => r.json())
-      .then((d: { text: string; saved: boolean }) => {
+      .then((d: { scope: ScopeData | null; earlier: { month: string; scope: ScopeData } | null }) => {
         if (!live) return;
-        setText(d.text);
-        setSaved(d.saved);
+        if (d.scope) setForm(toForm(d.scope));
+        else if (d.earlier) {
+          setForm(toForm(d.earlier.scope));
+          setFrom(d.earlier.month);
+        } else setForm(BLANK_SCOPE);
       })
-      .catch(() => live && setText(""));
+      .catch(() => live && setForm(BLANK_SCOPE));
     return () => {
       live = false;
     };
-  }, [client.key]);
+  }, [client.key, month]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose(false);
@@ -514,28 +769,86 @@ function ProfileEditor({ client, onClose }: { client: ClientRow; onClose: (chang
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  async function save(): Promise<void> {
+  const set = (patch: Partial<ScopeForm>) => setForm((f) => (f ? { ...f, ...patch } : f));
+
+  async function save(f: ScopeForm): Promise<void> {
     setState("saving");
+    setError("");
     try {
-      const res = await fetch(`/api/plans/${client.key}/profile`, {
+      const res = await fetch(`/api/plans/${client.key}/scope`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({
+          month,
+          scope: {
+            posts: f.posts,
+            reels: f.reels,
+            carousels: f.carousels,
+            linkedin: { mode: f.liMode, postsPerWeek: f.liPosts },
+            gbp: { mode: f.gbpMode, postsPerWeek: f.gbpPosts },
+            website: { mode: f.webMode, articlesPerWeek: f.articles, forGbp: f.forGbp, notes: f.webNotes },
+            podcast: { mode: f.podMode, episodes: f.episodes, shortsPerWeek: f.shorts, notes: f.podNotes },
+            extra: f.extra,
+          },
+        }),
       });
       if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Could not save.");
       onClose(true);
     } catch (err) {
-      setState("error");
       setError(err instanceof Error ? err.message : String(err));
+      setState("idle");
     }
   }
 
+  const fromLabel = from ? monthLabel(from) : "";
+
+  type CountKey = "posts" | "reels" | "carousels" | "liPosts" | "gbpPosts" | "articles" | "episodes" | "shorts";
+  const countField = (key: CountKey, name: string, placeholder = "usual", per = "a week") => (
+    <label className="pl-count">
+      <span>{name}</span>
+      <input
+        type="number"
+        min={0}
+        max={21}
+        inputMode="numeric"
+        className="pl-src-input"
+        placeholder={placeholder}
+        value={form?.[key] ?? ""}
+        onChange={(e) => set({ [key]: e.target.value } as Partial<ScopeForm>)}
+      />
+      <em>{per}</em>
+    </label>
+  );
+
+  const modeField = (key: "liMode" | "gbpMode" | "webMode" | "podMode", name: string) => (
+    <div className="pl-seg" role="radiogroup" aria-label={name}>
+      {(
+        [
+          ["usual", "As usual"],
+          ["on", "On"],
+          ["off", "Off"],
+        ] as const
+      ).map(([v, t]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={form?.[key] === v}
+          className={form?.[key] === v ? "is-on" : ""}
+          onClick={() => set({ [key]: v } as Partial<ScopeForm>)}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="pl-modal-back" role="presentation" onClick={() => onClose(false)}>
-      <div className="pl-modal" role="dialog" aria-modal="true" aria-label={`${client.name} profile`} onClick={(e) => e.stopPropagation()}>
+      <div className="pl-modal" role="dialog" aria-modal="true" aria-label={`${client.name} scope`} onClick={(e) => e.stopPropagation()}>
         <header className="pl-modal-head">
           <div>
-            <div className="pl-eyebrow">Client profile</div>
+            <div className="pl-eyebrow">Scope for {label}</div>
             <h2>{client.name}</h2>
           </div>
           <button type="button" className="pl-arrow" aria-label="Close" onClick={() => onClose(false)}>
@@ -543,12 +856,12 @@ function ProfileEditor({ client, onClose }: { client: ClientRow; onClose: (chang
           </button>
         </header>
         <p className="pl-modal-lede">
-          What the plan writer knows about this client beyond their earlier plans: what they sell, to whom, where,
-          and the facts they have confirmed. Everything here is treated as true and may be used in a plan.
-          {saved ? "" : " This is a starting draft filled from their latest plan — it is not saved yet."} Lines
-          inside <code>&lt;!-- --&gt;</code> are hints and are never sent.
+          What you have agreed with {client.name} for {label}. The plan must meet it, and the counts are checked once it
+          is written. Leave a count blank to keep their usual rhythm.
+          {from ? ` Started from ${fromLabel}'s scope: save to use it for ${label} too, or change it.` : ""}
         </p>
-        {text === null ? (
+
+        {!form ? (
           <div className="pl-working">
             <span className="pl-spinner" aria-hidden="true" />
             <div>
@@ -556,20 +869,301 @@ function ProfileEditor({ client, onClose }: { client: ClientRow; onClose: (chang
             </div>
           </div>
         ) : (
-          <textarea className="pl-profile" spellCheck value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="pl-add">
+            <div className="pl-channel">
+              <div className="pl-channel-head">
+                <strong>Instagram &amp; Facebook</strong>
+                <em>Blank keeps their usual rhythm; 0 for none.</em>
+              </div>
+              <div className="pl-counts">
+                {countField("posts", "Image posts")}
+                {countField("reels", "Reels")}
+                {countField("carousels", "Carousels")}
+              </div>
+            </div>
+
+            <div className="pl-channel">
+              <div className="pl-channel-head">
+                <strong>LinkedIn</strong>
+                {modeField("liMode", "LinkedIn")}
+              </div>
+              {form.liMode === "on" ? <div className="pl-counts">{countField("liPosts", "LinkedIn posts", "any")}</div> : null}
+            </div>
+
+            <div className="pl-channel">
+              <div className="pl-channel-head">
+                <strong>Google Business Profile</strong>
+                {modeField("gbpMode", "Google Business Profile")}
+              </div>
+              {form.gbpMode === "on" ? <div className="pl-counts">{countField("gbpPosts", "GBP posts", "any")}</div> : null}
+            </div>
+
+            <div className="pl-channel">
+              <div className="pl-channel-head">
+                <strong>Website</strong>
+                {modeField("webMode", "Website")}
+              </div>
+              {form.webMode === "on" ? (
+                <>
+                  <div className="pl-counts">{countField("articles", "Articles / blogs", "any")}</div>
+                  <textarea
+                    className="pl-src-input"
+                    rows={2}
+                    placeholder="What the website work is. e.g. Rebuild the Services page, add a page for each clinic, fix mobile speed, set up the booking form."
+                    value={form.webNotes}
+                    onChange={(e) => set({ webNotes: e.target.value })}
+                  />
+                  <label className="pl-check">
+                    <input type="checkbox" checked={form.forGbp} onChange={(e) => set({ forGbp: e.target.checked })} />
+                    Tie it to the Google Business Profile: same name, address and phone, a page per service and area, map
+                    and reviews link
+                  </label>
+                </>
+              ) : null}
+            </div>
+
+            <div className="pl-channel">
+              <div className="pl-channel-head">
+                <strong>Podcast &amp; YouTube</strong>
+                {modeField("podMode", "Podcast and YouTube")}
+              </div>
+              {form.podMode === "on" ? (
+                <>
+                  <div className="pl-counts">
+                    {countField("episodes", "Episodes", "any", "this month")}
+                    {countField("shorts", "YouTube Shorts", "any")}
+                  </div>
+                  <textarea
+                    className="pl-src-input"
+                    rows={2}
+                    placeholder="Optional: topics, guests, format. e.g. Two 20-minute episodes with Dr Pradhan answering patients' questions; one recording day."
+                    value={form.podNotes}
+                    onChange={(e) => set({ podNotes: e.target.value })}
+                  />
+                </>
+              ) : null}
+            </div>
+
+            <div className="pl-field">
+              <span>Special work this month (optional)</span>
+              <textarea
+                className="pl-src-input"
+                rows={3}
+                placeholder="Anything beyond the regular content, in your words. e.g. New landing page for the Gurugram clinic: 3 sections and a booking form, live by 20 Jan. It gets its own section in the plan, with steps, dates and what the client must send."
+                value={form.extra}
+                onChange={(e) => set({ extra: e.target.value })}
+              />
+            </div>
+          </div>
         )}
+
         <footer className="pl-modal-foot">
-          {state === "error" ? (
+          {error ? (
             <span className="pl-bad">{error}</span>
           ) : (
-            <span className="pl-hint">Free: no model call. Read by every plan written for {client.name}.</span>
+            <span className="pl-hint">
+              Free. Used the next time {label} is written{written ? ": press Write again to apply it to this plan" : ""}.
+            </span>
           )}
           <span className="pl-spacer" />
-          <button type="button" className="pl-btn pl-btn-ghost" onClick={() => onClose(false)}>
+          <button
+            type="button"
+            className="pl-btn pl-btn-ghost"
+            disabled={!form || state === "saving"}
+            onClick={() => void save(BLANK_SCOPE)}
+            title="Back to their usual rhythm, no GBP change, no special work"
+          >
+            Clear
+          </button>
+          <button type="button" className="pl-btn pl-btn-primary" disabled={!form || state === "saving"} onClick={() => form && void save(form)}>
+            {state === "saving" ? "Saving…" : "Save scope"}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/** Letters and digits only, lower case: "Jaladhaara" and "Jaladhara" meet at their start. */
+function squash(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** Whether a folder or studio name looks like the client being typed. */
+function looksLike(name: string, candidate: string): boolean {
+  const a = squash(name);
+  const b = squash(candidate.split("/").pop() ?? candidate);
+  if (a.length < 3 || b.length < 3) return false;
+  return a.includes(b) || b.includes(a) || a.slice(0, 5) === b.slice(0, 5);
+}
+
+/**
+ * A new client: their name, what they do, and the files the writer should
+ * know them from. Free; nothing is written until their first plan is asked for.
+ */
+function AddClient({ onClose }: { onClose: (key: string | null) => void }) {
+  const [name, setName] = useState("");
+  const [descriptor, setDescriptor] = useState("");
+  const [options, setOptions] = useState<{ folders: string[]; studio: string[] } | null>(null);
+  const [folders, setFolders] = useState<Set<string>>(new Set());
+  const [studio, setStudio] = useState<Set<string>>(new Set());
+  const [other, setOther] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [state, setState] = useState<"idle" | "saving">("idle");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/plans/clients")
+      .then((r) => r.json())
+      .then((d: { folders: string[]; studio: string[] }) => setOptions(d))
+      .catch(() => setOptions({ folders: [], studio: [] }));
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  // Until a box is ticked by hand, tick what matches the name as it is typed.
+  useEffect(() => {
+    if (touched || !options) return;
+    setFolders(new Set(options.folders.filter((f) => looksLike(name, f))));
+    setStudio(new Set(options.studio.filter((s) => looksLike(name, s))));
+  }, [name, options, touched]);
+
+  function flip(set: Set<string>, value: string, apply: (s: Set<string>) => void): void {
+    const next = new Set(set);
+    if (next.has(value)) next.delete(value);
+    else next.add(value);
+    setTouched(true);
+    apply(next);
+  }
+
+  async function create(): Promise<void> {
+    setState("saving");
+    setError("");
+    try {
+      const res = await fetch("/api/plans/clients", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name,
+          descriptor,
+          folders: [...folders, ...other.split("\n").map((f) => f.trim()).filter(Boolean)],
+          studio: [...studio],
+        }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { key?: string; error?: string };
+      if (!res.ok || !d.key) throw new Error(d.error ?? "Could not add the client.");
+      onClose(d.key);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setState("idle");
+    }
+  }
+
+  const label = (f: string) => f.split("/").pop() ?? f;
+
+  return (
+    <div className="pl-modal-back" role="presentation" onClick={() => onClose(null)}>
+      <div className="pl-modal" role="dialog" aria-modal="true" aria-label="Add a client" onClick={(e) => e.stopPropagation()}>
+        <header className="pl-modal-head">
+          <div>
+            <div className="pl-eyebrow">New client</div>
+            <h2>Add a client</h2>
+          </div>
+          <button type="button" className="pl-arrow" aria-label="Close" onClick={() => onClose(null)}>
+            ×
+          </button>
+        </header>
+        <p className="pl-modal-lede">
+          Their first plan is written from the files you link here: it sets up their channels, weekly rhythm and
+          rules, and every month after continues from it. You can upload a brief or old plans next.
+        </p>
+
+        <div className="pl-add">
+          <label className="pl-field">
+            <span>Name</span>
+            <input
+              className="pl-src-input"
+              autoFocus
+              placeholder="As it goes on the plan: Jaladhaara, Dr Mehta's Clinic"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label className="pl-field">
+            <span>What they do</span>
+            <input
+              className="pl-src-input"
+              placeholder="One line, under their name on the plan: Rainwater harvesting for housing societies, Pune"
+              value={descriptor}
+              onChange={(e) => setDescriptor(e.target.value)}
+            />
+          </label>
+
+          <div className="pl-field">
+            <span>Their folder in the reels repo</span>
+            {!options ? (
+              <em className="pl-hint">Looking…</em>
+            ) : options.folders.length === 0 ? (
+              <em className="pl-hint">Every folder there is already linked to a client.</em>
+            ) : (
+              <div className="pl-checks">
+                {options.folders.map((f) => (
+                  <label key={f} className={folders.has(f) ? "is-on" : ""} title={f}>
+                    <input type="checkbox" checked={folders.has(f)} onChange={() => flip(folders, f, setFolders)} />
+                    {label(f)}
+                  </label>
+                ))}
+              </div>
+            )}
+            <textarea
+              className="pl-src-input"
+              rows={1}
+              placeholder="Or another folder, one per line: ../prometrix-reels/clients/NewClient"
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+            />
+          </div>
+
+          <div className="pl-field">
+            <span>Their documents in the image studio</span>
+            {!options ? (
+              <em className="pl-hint">Looking…</em>
+            ) : options.studio.length === 0 ? (
+              <em className="pl-hint">The studio has no document that is not already linked.</em>
+            ) : (
+              <div className="pl-checks">
+                {options.studio.map((s) => (
+                  <label key={s} className={studio.has(s) ? "is-on" : ""}>
+                    <input type="checkbox" checked={studio.has(s)} onChange={() => flip(studio, s, setStudio)} />
+                    {s}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <footer className="pl-modal-foot">
+          {error ? (
+            <span className="pl-bad">{error}</span>
+          ) : (
+            <span className="pl-hint">Free: no model call. Their Sources open next, to upload a brief or old plans.</span>
+          )}
+          <span className="pl-spacer" />
+          <button type="button" className="pl-btn pl-btn-ghost" onClick={() => onClose(null)}>
             Cancel
           </button>
-          <button type="button" className="pl-btn pl-btn-primary" disabled={text === null || state === "saving"} onClick={() => void save()}>
-            {state === "saving" ? "Saving…" : "Save profile"}
+          <button
+            type="button"
+            className="pl-btn pl-btn-primary"
+            disabled={!name.trim() || state === "saving"}
+            onClick={() => void create()}
+          >
+            {state === "saving" ? "Adding…" : "Add client"}
           </button>
         </footer>
       </div>
@@ -597,7 +1191,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 /**
- * What the writer reads about a client besides the profile: linked folders,
+ * What the writer reads about a client besides its earlier plans: linked folders,
  * uploaded old plans and documents, the image studio's material — and what
  * reading them yields, including everything it will be told not to repeat.
  */
@@ -692,7 +1286,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
           </button>
         </header>
         <p className="pl-modal-lede">
-          Every plan for {client.name} is written from their profile, their earlier plans, and everything here: read
+          Every plan for {client.name} is written from their earlier plans and everything here: read
           fresh each time, so new notes in the folders count at once. Anything already made is listed for the writer
           as off limits.
         </p>
@@ -785,7 +1379,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
                 </div>
               ) : null}
               {info.files.length === 0 ? (
-                <p className="pl-hint">Nothing linked yet: the writer knows this client only from the profile and the earlier plans.</p>
+                <p className="pl-hint">Nothing linked yet: the writer knows this client only from their earlier plans.</p>
               ) : null}
             </section>
           </div>

@@ -1,13 +1,13 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
 import { addMonths, formatWhen, monthOf, periodShort, toIso, weeksOfMonth } from "@/plans/dates.ts";
 import { feedbackFor, planStatus } from "@/plans/feedback.ts";
-import { profileIsFilled, readProfile } from "@/plans/profile.ts";
+import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
 import { loadAgency } from "@/plans/render.ts";
 import type { Plan } from "@/plans/schema.ts";
-import { clientDir, listClients, listPlans, loadPlan } from "@/plans/store.ts";
+import { clientDir, listArchived, listClients, listPlans, loadPlan, planPath, readClientInfo } from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
 
 /**
@@ -57,17 +57,23 @@ function weekSummary(p: Plan): PlanSummary["weeks"] {
 }
 
 export default async function Home() {
-  const [clients, agency] = await Promise.all([listClients(), loadAgency()]);
+  const [clients, agency, archived] = await Promise.all([listClients(), loadAgency(), listArchived()]);
   const rows: ClientRow[] = [];
   for (const key of clients) {
-    const [keys, spend, feedback, profile, sources, uploaded] = await Promise.all([
+    const [keys, spend, feedback, sources, uploaded, info, scoped] = await Promise.all([
       listPlans(key),
       spendByPlan(key),
       feedbackFor(key),
-      readProfile(key),
       readSources(key),
       listLibrary(key),
+      readClientInfo(key),
+      scopeMonths(key),
     ]);
+    const scopes: ClientRow["scopes"] = {};
+    for (const m of scoped) {
+      const sc = await readScope(key, m);
+      if (sc) scopes[m] = { summary: scopeSummary(sc), saved: sc.saved };
+    }
     const plans = await Promise.all(
       keys.map(async (k): Promise<(PlanSummary & { name: string; descriptor: string }) | null> => {
         try {
@@ -88,6 +94,7 @@ export default async function Home() {
             status: await planStatus(key, k),
             rejections: feedback.filter((f) => f.plan === k && f.verdict === "rejected").length,
             spentUsd: spend[k] ?? 0,
+            writtenAt: (await stat(planPath(key, k, "json")).catch(() => null))?.mtime.toISOString() ?? "",
             name: p.client.name,
             descriptor: p.client.descriptor,
           };
@@ -100,14 +107,14 @@ export default async function Home() {
     const latest = good[good.length - 1];
     rows.push({
       key,
-      name: latest?.name ?? key,
-      descriptor: latest?.descriptor ?? "",
+      name: latest?.name ?? info?.name ?? key,
+      descriptor: latest?.descriptor ?? info?.descriptor ?? "",
       plans: good.map(({ name: _n, descriptor: _d, ...summary }) => summary),
       verdicts: feedback.length,
       broken: keys.length - good.length,
       spentUsd: Object.values(spend).reduce((a, b) => a + b, 0),
-      profile: profile === undefined ? "missing" : profileIsFilled(profile) ? "filled" : "empty",
-      sources: sources.folders.length + uploaded.length,
+      sources: sources.folders.length + uploaded.length + sources.studio.length,
+      scopes,
     });
   }
 
@@ -130,17 +137,7 @@ export default async function Home() {
       </header>
 
       <main className="pl-main">
-        {rows.length === 0 ? (
-          <section className="pl-empty">
-            <h1>No clients yet</h1>
-            <p>
-              A client joins with one earlier plan. Import their last plan PDF to start their record:
-            </p>
-            <code>npm run plan -- import their-plan.pdf --client name</code>
-          </section>
-        ) : (
-          <PlansBoard clients={rows} defaultMonth={nextMonth} />
-        )}
+        <PlansBoard clients={rows} archived={archived} defaultMonth={nextMonth} />
       </main>
     </div>
   );

@@ -232,6 +232,92 @@ Assume 12 stills, 3 carousels × 5 slides, 3 reel packs × 3 key-frames = **36 r
 | Phase B — images, 36 renders mixed sunburst/flare | **$5 – 9** |
 | **Total** | **≈ $8 – 15** |
 
+### Adding a client who has never had a plan — 2026-12-15
+
+Until now a client joined only by importing a plan made by hand, because the
+writer continues from the plan before and refused a client without one. The
+plans page now has **Add client**: a name, a line on what they do, and ticks
+for the reels-repo folders and studio documents no client has linked yet
+(ticked as the name is typed, when one looks like it). It makes
+`plans/<key>/client.json` and `sources.json`, then opens their Sources for
+uploads; `npm run plan -- add` does the same from the terminal. Free.
+
+With no earlier plan, the writer is told it is the first plan and writes it
+from the library and notes: "The first plan" in `house/planning.md` asks for a
+system modest enough to run (2–3 posts and at most one reel a week unless the
+notes say more), a rules table from the brand material, the setup inputs
+(logo, colours, access, facts) asked for in the first days, and a first week
+that needs none of them. A client with no files and no note is refused before
+any spend. The plan takes the name the team gave; month 1.
+
+Tested on a copy: Jaladhaara, added with the line "rainwater harvesting".
+The writer read their deck, found a groundwater-survey booking app with an
+Expert app, wrote January for surveyors ("Find Water. Get Found.", 8 images
+and 4 reels, a week each for their readings, calendar, reach and first job),
+and asked the client to confirm what they offer, since the line and the deck
+disagreed. $0.54, 5½ minutes, no date problems.
+
+### A month's scope: how much, Google Business, the website, special work — 2026-12-15
+
+The writer kept each client's usual rhythm because the plans before were all
+it had; a month agreed differently — five posts a week, the Google Business
+Profile switched on, the site reworked for it, a landing page — had nowhere to
+go but a free-text note. Each card now has **Scope** for the month on show:
+image posts, reels and carousels a week (blank keeps the usual), Google
+Business as usual / on / off with GBP posts a week, whether the website is
+worked for it and what exactly, and special work in the team's words. It is
+kept in `plans/<client>/<month>.scope.json`, opens on the latest earlier
+scope, and is free; `npm run plan -- scope` does the same.
+
+The writer gets it as `<this-month-scope>`, a requirement that outranks the
+earlier plans' cadence, and "Meet the month's scope" in `house/planning.md`
+says what a GBP post is, what website work for the profile covers, and that
+special work is its own channel — steps, dated deliverables, what the client
+must send — beside the regular content, so it reaches the PDF like any other
+channel. After it answers, the counts are checked week by week by asset code
+(M/L posts, R reels, C carousels, G GBP), and a GBP or website channel the
+scope asks for and the plan lacks is reported. A card shows the scope under
+the plan, and says when it was changed after the plan was written.
+
+The cover tiles now wrap to a second row past six, and size to their text:
+a month with GBP, a website and special work beside its content has seven.
+If the week list still will not fit, its type steps down, so the cover stays
+one page.
+
+**Then channel by channel.** The first scope hung the website off GBP and
+counted LinkedIn posts with Instagram's. It is now a section per channel:
+Instagram & Facebook (image posts, reels, carousels a week), LinkedIn (as
+usual / on / off, posts a week), Google Business (as usual / on / off, posts a
+week), Website (as usual / on / off, articles a week, what the work is, and
+whether it is tied to the Google profile), and special work. Articles get
+their own code, B, so they can be counted apart from page work (W);
+`house/planning.md` says what a LinkedIn post, a GBP post, an article and a
+page change each are. Scopes saved in the first shape are read into the new
+one.
+
+**And the podcast.** Some clients have a podcast that goes up on YouTube
+(Prometrix's "The Doctor Is In"). The scope has Podcast & YouTube: as usual /
+on / off, episodes in the month — counted by the month, since a podcast is
+not weekly — and YouTube Shorts cut from them a week, with notes for topics
+and guests. Episodes are E, Shorts S. The doctrine plans each episode
+backwards from its YouTube date (topic and guest, questions sent, one
+recording sitting for both, edit, approval, upload), gives the brief TOPIC,
+GUEST, OUTLINE, RECORDING and YOUTUBE (title, description with chapters,
+thumbnail line, tags), and keeps every Short after its episode's recording.
+
+### A client who leaves is archived, not deleted — 2026-12-15
+
+**Remove** on a card moves the client's whole folder — plans, verdicts, links,
+uploads — to `plans/_archived/<key>/`, with the date in `archived.json`. The
+underscore keeps it out of the client list, so they leave the page, "Write
+missing plans" and the other clients' shared rejections. Nothing is deleted:
+**Archived clients** at the foot of the page lists them, and **Restore** moves
+the folder back as it was. Clients come back, and their old plans are what
+keeps the next one from repeating them. Adding a client under an archived
+name is refused with a pointer to Restore. `npm run plan -- remove|restore`
+does the same. A folder OneDrive or a PDF viewer holds open cannot be moved;
+the page says so rather than leaving half a client in each place.
+
 ### The writer reads the client's library, and does not repeat it — 2026-12-15
 
 The image studio on this machine holds nothing about the clients: no decks,
@@ -281,6 +367,14 @@ under each heading the plans cannot answer; `<!-- hints -->` are stripped
 before the writer sees it, so an unfilled template claims nothing. It replaces
 the `notes.md` that was documented but never existed. A client with no profile
 is said to have none, so the writer does not take silence for permission.
+
+**Removed the same day.** The profile was a stand-in for knowledge the agency
+already had and the writer could not reach. Once the library read the reels
+repo and the studio's standing briefs (see above), it was a second place to
+keep the same facts, one that would drift from the first. `profile.ts`, its
+route and its editor are gone; none had been saved. Facts in a client's briefs
+and notes are what the writer treats as confirmed, and a new one goes into the
+client's folder, or an upload in Sources.
 
 The page leaves the studio's grey lightbox — that grey is for judging
 pictures — for paper white and the navy and teal of the PDFs, scoped under

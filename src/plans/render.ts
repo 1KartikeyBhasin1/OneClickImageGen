@@ -319,17 +319,35 @@ class Writer {
       })),
       { n: "—", name: "Total", sub: totalLine(p) },
     ];
-    const tileH = 76;
-    const tw = CW / tiles.length;
-    this.doc.rect(M, y, CW, tileH).fill(TILE);
-    tiles.forEach((t, i) => {
-      const x = M + i * tw;
-      this.doc.rect(x, y, 2, tileH).fill(TEAL);
-      this.text(t.n, x + 13, y + 20, { face: "bold", size: 12, color: NAVY, width: tw - 20 });
-      this.text(t.name, x + 13, y + 43, { face: "semibold", size: 8.6, color: INK, width: tw - 18 });
-      this.text(t.sub, x + 13, y + 56, { size: 7.2, color: GREY, width: tw - 18 });
-    });
-    y += tileH + 26;
+    // Up to six tiles sit in one row; a month with more channels — GBP, a
+    // website, special work beside the regular content — takes two shorter
+    // rows, so no tile is too narrow for its name and the cover still fits
+    // one page. Each row is as tall as its tallest tile, so a name or a line
+    // that wraps does not run into the next.
+    const twoRows = tiles.length > 6;
+    const perRow = twoRows ? Math.ceil(tiles.length / 2) : tiles.length;
+    const tw = CW / perRow;
+    const top0 = twoRows ? 14 : 20;
+    const nameAt = twoRows ? 33 : 43;
+    const nameStyle: Style = { face: "semibold", size: 8.6, color: INK, width: tw - 18 };
+    const subStyle: Style = { size: 7.2, color: GREY, width: tw - 18 };
+    for (let r = 0; r * perRow < tiles.length; r++) {
+      const row = tiles.slice(r * perRow, (r + 1) * perRow);
+      const tileH = Math.max(
+        twoRows ? 58 : 76,
+        ...row.map((t) => nameAt + this.height(t.name, nameStyle) + 2 + this.height(t.sub, subStyle) + 10),
+      );
+      this.doc.rect(M, y, CW, tileH).fill(TILE);
+      row.forEach((t, i) => {
+        const x = M + i * tw;
+        this.doc.rect(x, y, 2, tileH).fill(TEAL);
+        this.text(t.n, x + 13, y + top0, { face: "bold", size: 12, color: NAVY, width: tw - 20 });
+        const nameH = this.text(t.name, x + 13, y + nameAt, nameStyle);
+        this.text(t.sub, x + 13, y + nameAt + nameH + 2, subStyle);
+      });
+      y += tileH + (r * perRow + perRow < tiles.length ? 5 : 0);
+    }
+    y += twoRows ? 20 : 26;
 
     // What goes out, in date order: every asset in a week, the weeks in a
     // month, whose assets follow under each week's heading.
@@ -363,14 +381,24 @@ class Writer {
               { text: ` · ${a.platform}`, style: { size: 8.6, color: PALE } },
             ],
           }));
-    const heights = rows.map((r) =>
-      this.height(r.parts.map((x) => x.text).join(""), { size: 8.6, width: CW - dateCol }),
-    );
     // The cover is one page, always. A long week gives up air between its
-    // rows before anything is allowed to run off the bottom, which pdfkit
-    // would answer by quietly starting a page per line.
+    // rows first; if that is not enough — a month with many channels takes a
+    // second row of tiles — the rows' type steps down a little, rather than
+    // running into the facts below or off the bottom, which pdfkit would
+    // answer by quietly starting a page per line.
     const factsH = 46;
     const room = H - 50 - factsH - 14 - y;
+    const measure = (size: number) =>
+      rows.map((r) => this.height(r.parts.map((x) => x.text).join(""), { size, width: CW - dateCol }));
+    let rowSize = 8.6;
+    let heights = measure(rowSize);
+    while (rowSize > 7.4 && heights.reduce((a, b) => a + b, 0) + rows.length * 10 > room) {
+      rowSize = Math.round((rowSize - 0.3) * 10) / 10;
+      heights = measure(rowSize);
+    }
+    if (rowSize !== 8.6) {
+      for (const r of rows) for (const part of r.parts) part.style = { ...part.style, size: rowSize };
+    }
     const text = heights.reduce((a, b) => a + b, 0);
     const rowPad = Math.max(4, Math.min(9.5, (room - text) / Math.max(1, rows.length) / 2));
     for (const [i, r] of rows.entries()) {

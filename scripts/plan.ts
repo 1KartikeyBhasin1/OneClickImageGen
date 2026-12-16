@@ -27,6 +27,28 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf } from "../src/pla
  *       plans/<client>/feedback.jsonl and read by every plan written after.
  *       --month defaults to next month.
  *
+ *   npm run plan -- add "Jaladhaara" --about "Rainwater harvesting, Pune"
+ *                      [--folder ../prometrix-reels/clients/Jaladhara] [--studio jaladhaara]
+ *       a new client with no plans yet; their first month is written from the
+ *       folders and studio documents linked here (repeat --folder or --studio
+ *       for more than one). Free, no model call. Same as Add client on the page.
+ *
+ *   npm run plan -- scope konkan [--month 2027-02] [--posts 5] [--reels 1] [--carousels 0]
+ *                     [--linkedin on|off|usual] [--linkedin-posts 3]
+ *                     [--gbp on|off|usual] [--gbp-posts 2]
+ *                     [--website on|off|usual] [--articles 1] [--for-gbp yes|no]
+ *                     [--website-notes "a page per area, fix the footer phone"]
+ *                     [--podcast on|off|usual] [--episodes 2] [--shorts 3] [--podcast-notes "…"]
+ *                     [--extra "landing page for the new clinic, live by 20 Feb"] [--clear]
+ *       what has been agreed for the month, channel by channel, and special
+ *       work. A count of "usual" clears it. The plan must meet it. Without
+ *       flags, shows the month's scope. Free. Same as Scope on the page.
+ *
+ *   npm run plan -- remove <client>      npm run plan -- restore <client>
+ *       a client who has left: their folder moves whole to plans/_archived/,
+ *       off the page and out of "next all", and back again. Free; nothing
+ *       is deleted. Same as Remove on the page.
+ *
  *   npm run plan -- import <plan.pdf> --client <key>
  *       read a plan made by hand into the record, so the next month can
  *       continue from it. One Claude call.
@@ -73,6 +95,73 @@ async function main(): Promise<void> {
       for (const c of await listClients()) {
         const plans = await listPlans(c);
         console.log(`${c.padEnd(18)} ${plans.join("  ") || "(no plans)"}`);
+      }
+      const { listArchived } = await import("../src/plans/store.ts");
+      const gone = await listArchived();
+      if (gone.length) console.log(`\narchived: ${gone.map((a) => a.key).join(", ")}`);
+      return;
+    }
+
+    case "scope": {
+      if (!target) throw new Error("Usage: plan scope <client> [--month 2027-02] [--posts 5] … (see the top of scripts/plan.ts)");
+      const month = flag(args, "month") ?? addMonths(monthOf(toIso(new Date())), 1);
+      const { readScope, saveScope, scopeSummary, EMPTY_SCOPE } = await import("../src/plans/scope.ts");
+      const has = (n: string) => args.includes(`--${n}`);
+      const asks = [
+        "posts", "reels", "carousels", "linkedin", "linkedin-posts", "gbp", "gbp-posts",
+        "website", "articles", "for-gbp", "website-notes", "podcast", "episodes", "shorts", "podcast-notes", "extra", "clear",
+      ].some(has);
+      const current = (await readScope(target, month)) ?? EMPTY_SCOPE;
+      if (!asks) {
+        console.log(`  ${target} ${month}: ${scopeSummary(current) || "as usual (no scope)"}`);
+        if (current.website.notes) console.log(`    website: ${current.website.notes}`);
+        if (current.podcast.notes) console.log(`    podcast: ${current.podcast.notes}`);
+        if (current.extra) console.log(`    special work: ${current.extra}`);
+        return;
+      }
+      const num = (n: string, v: number | null) => (has(n) ? (flag(args, n) === "usual" ? null : Number(flag(args, n))) : v);
+      const mode = <T,>(n: string, v: T) => (has(n) ? (flag(args, n) as T) : v);
+      const next = has("clear")
+        ? EMPTY_SCOPE
+        : {
+            posts: num("posts", current.posts),
+            reels: num("reels", current.reels),
+            carousels: num("carousels", current.carousels),
+            linkedin: {
+              mode: mode("linkedin", current.linkedin.mode),
+              postsPerWeek: num("linkedin-posts", current.linkedin.postsPerWeek),
+            },
+            gbp: { mode: mode("gbp", current.gbp.mode), postsPerWeek: num("gbp-posts", current.gbp.postsPerWeek) },
+            website: {
+              mode: mode("website", current.website.mode),
+              articlesPerWeek: num("articles", current.website.articlesPerWeek),
+              forGbp: has("for-gbp") ? flag(args, "for-gbp") !== "no" : current.website.forGbp,
+              notes: has("website-notes") ? (flag(args, "website-notes") ?? "") : current.website.notes,
+            },
+            podcast: {
+              mode: mode("podcast", current.podcast.mode),
+              episodes: num("episodes", current.podcast.episodes),
+              shortsPerWeek: num("shorts", current.podcast.shortsPerWeek),
+              notes: has("podcast-notes") ? (flag(args, "podcast-notes") ?? "") : current.podcast.notes,
+            },
+            extra: has("extra") ? (flag(args, "extra") ?? "") : current.extra,
+          };
+      const saved = await saveScope(target, month, next);
+      console.log(`  ${target} ${month}: ${saved ? scopeSummary(saved) : "as usual (scope cleared)"}`);
+      console.log(`  Used the next time ${month} is written: npm run plan -- next ${target} --month ${month}${(await listPlans(target)).includes(month) ? " --again" : ""}`);
+      return;
+    }
+
+    case "remove":
+    case "restore": {
+      if (!target) throw new Error(`Usage: plan ${command} <client>`);
+      const { archiveClient, restoreClient } = await import("../src/plans/store.ts");
+      if (command === "remove") {
+        await archiveClient(target);
+        console.log(`  ${target} archived: moved to plans/_archived/${target}. Bring them back with: npm run plan -- restore ${target}`);
+      } else {
+        await restoreClient(target);
+        console.log(`  ${target} restored to the plans page.`);
       }
       return;
     }
@@ -156,6 +245,17 @@ async function main(): Promise<void> {
       return;
     }
 
+    case "add": {
+      if (!target) throw new Error('Usage: plan add "Client name" --about "what they do" [--folder <path>] [--studio <name>]');
+      const all = (name: string) => args.flatMap((a, i) => (a === `--${name}` && args[i + 1] ? [args[i + 1]!] : []));
+      const { createClient } = await import("../src/plans/store.ts");
+      const { saveSources } = await import("../src/plans/sources.ts");
+      const key = await createClient(target, flag(args, "about") ?? "");
+      await saveSources(key, { folders: all("folder"), studio: all("studio") });
+      console.log(`  Added ${target} as ${key}. Write their first month: npm run plan -- next ${key}`);
+      return;
+    }
+
     case "import": {
       const client = flag(args, "client");
       if (!target || !client) throw new Error("Usage: plan import <plan.pdf> --client <key>");
@@ -169,7 +269,7 @@ async function main(): Promise<void> {
 
     default:
       console.log(
-        'Commands: list · next <client|all> · approve <client> · reject <client> --reason "..." · ' +
+        'Commands: list · add "Name" --about "..." · scope <client> · remove|restore <client> · next <client|all> · approve <client> · reject <client> --reason "..." · ' +
           "render [client|all] · import <pdf> --client <key>",
       );
       process.exitCode = command ? 1 : 0;

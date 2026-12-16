@@ -9,7 +9,7 @@ import {
 import { isClientKey, listClients } from "@/plans/store.ts";
 
 /**
- * What the plan writer reads about a client, besides the profile and the
+ * What the plan writer reads about a client, besides the
  * earlier plans (see sources.ts).
  *
  *   GET     the linked folders and studio names, the uploaded files, and
