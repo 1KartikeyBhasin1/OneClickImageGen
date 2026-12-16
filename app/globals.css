@@ -2418,7 +2418,7 @@ body:has(.pl) {
   margin: 0;
 }
 
-/* remove (archive) and the archived list */
+/* remove */
 
 .pl-link.pl-link-quiet {
   color: var(--pl-grey);
@@ -2430,73 +2430,9 @@ body:has(.pl) {
   color: var(--pl-coral);
 }
 
-.pl-panel .pl-hint code,
-.pl-archived code {
+.pl-panel .pl-hint code {
   font-family: var(--mono);
   font-size: 12px;
-}
-
-.pl-archived {
-  margin-top: 28px;
-  background: var(--pl-paper);
-  border: 1px solid var(--pl-line);
-  border-radius: 14px;
-  padding: 14px 22px;
-}
-
-.pl-archived summary {
-  cursor: pointer;
-  font-family: var(--pl-head);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--pl-navy);
-}
-
-.pl-archived summary span {
-  font-family: var(--pl-sans);
-  font-size: 12.5px;
-  color: var(--pl-grey);
-  margin-left: 4px;
-}
-
-.pl-archived > .pl-hint {
-  margin: 10px 0 4px;
-}
-
-.pl-archived ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.pl-archived li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--pl-line);
-}
-
-.pl-archived li:first-child {
-  border-top: 0;
-}
-
-.pl-archived-who {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.pl-archived-who strong {
-  color: var(--pl-ink);
-  font-size: 14px;
-}
-
-.pl-archived-who span {
-  color: var(--pl-grey);
-  font-size: 12.5px;
 }
 
 /* month scope */

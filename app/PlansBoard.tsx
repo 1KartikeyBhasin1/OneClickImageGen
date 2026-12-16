@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 /**
  * The month's plans, one card per client: write, open, approve or reject,
  * set a month's scope (pieces a week, Google Business, website, special work),
- * see what the writer reads about each client, add a new client, and archive
- * one who has left (and restore them).
+ * see what the writer reads about each client, add a new client, and remove
+ * one who has left.
  *
  * Writing and rewriting are Claude calls, the only things here that spend
  * money, and the page says so where they are. A rejection asks why, then
@@ -89,18 +89,7 @@ function initials(name: string): string {
     .join("");
 }
 
-/** A client who has left, as plans/_archived/ keeps them. */
-export type ArchivedRow = { key: string; name: string; descriptor: string; plans: number; archived: string };
-
-export default function PlansBoard({
-  clients,
-  archived,
-  defaultMonth,
-}: {
-  clients: ClientRow[];
-  archived: ArchivedRow[];
-  defaultMonth: string;
-}) {
+export default function PlansBoard({ clients, defaultMonth }: { clients: ClientRow[]; defaultMonth: string }) {
   const router = useRouter();
   const [month, setMonth] = useState(defaultMonth);
   const label = useMemo(() => monthLabel(month), [month]);
@@ -196,12 +185,14 @@ export default function PlansBoard({
     router.refresh();
   }
 
-  /** Archive a client who has left, or bring one back. Moves their folder; deletes nothing. */
-  async function move(key: string, action: "archive" | "restore"): Promise<void> {
+  /** Delete a client who has left, for good. */
+  async function removeClient(key: string): Promise<void> {
     setMoving(key);
     setMoveError((e) => ({ ...e, [key]: "" }));
     try {
-      await post("/api/plans/archived", { client: key, action });
+      const res = await fetch(`/api/plans/clients?client=${encodeURIComponent(key)}`, { method: "DELETE" });
+      const d = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(d.error ?? `failed (${res.status})`);
       setPanel((p) => ({ ...p, [key]: null }));
       router.refresh();
     } catch (err) {
@@ -453,11 +444,12 @@ export default function PlansBoard({
 
               {panel[c.key] === "remove" ? (
                 <div className="pl-panel is-reject">
-                  <label>Remove {c.name}?</label>
+                  <label>Remove {c.name} for good?</label>
                   <p className="pl-hint">
-                    For a client who has left. They come off this page and out of “Write missing plans”. Nothing is
-                    deleted: their plans, verdicts and links move to <code>plans/_archived/{c.key}</code>, and you can
-                    restore them from Archived clients at the foot of the page.
+                    For a client who has left. This deletes everything in <code>plans/{c.key}</code>: their{" "}
+                    {c.plans.length} plan{c.plans.length === 1 ? "" : "s"} and PDFs, your verdicts, their scopes,
+                    links and uploads. It cannot be undone here. Their folder in the reels repo and the studio's files
+                    are not touched.
                   </p>
                   {moveError[c.key] ? <p className="pl-bad">{moveError[c.key]}</p> : null}
                   <div className="pl-panel-go">
@@ -468,9 +460,9 @@ export default function PlansBoard({
                       type="button"
                       className="pl-btn pl-btn-danger"
                       disabled={moving !== null}
-                      onClick={() => void move(c.key, "archive")}
+                      onClick={() => void removeClient(c.key)}
                     >
-                      {moving === c.key ? "Removing…" : "Remove and archive"}
+                      {moving === c.key ? "Deleting…" : "Delete client"}
                     </button>
                   </div>
                 </div>
@@ -574,43 +566,6 @@ export default function PlansBoard({
           );
         })}
       </section>
-
-      {archived.length > 0 ? (
-        <details className="pl-archived">
-          <summary>
-            Archived clients <span>{archived.length}</span>
-          </summary>
-          <p className="pl-hint">
-            Clients who have left. Their plans and verdicts are kept in <code>plans/_archived/</code>; restoring puts
-            them back on the page as they were.
-          </p>
-          <ul>
-            {archived.map((a) => (
-              <li key={a.key}>
-                <div className="pl-archived-who">
-                  <strong>{a.name}</strong>
-                  <span>
-                    {a.descriptor ? `${a.descriptor} · ` : ""}
-                    {a.plans} plan{a.plans === 1 ? "" : "s"}
-                    {a.archived
-                      ? ` · archived ${new Date(a.archived).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
-                      : ""}
-                  </span>
-                  {moveError[a.key] ? <span className="pl-bad">{moveError[a.key]}</span> : null}
-                </div>
-                <button
-                  type="button"
-                  className="pl-btn pl-btn-secondary"
-                  disabled={moving !== null}
-                  onClick={() => void move(a.key, "restore")}
-                >
-                  {moving === a.key ? "Restoring…" : "Restore"}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
 
       {scopeOf ? (
         <ScopeEditor

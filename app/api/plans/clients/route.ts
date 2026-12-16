@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { DECKS_DIR } from "@/config.ts";
 import { readSources, saveSources } from "@/plans/sources.ts";
-import { createClient, listClients } from "@/plans/store.ts";
+import { createClient, deleteClient, isClientKey, listClients } from "@/plans/store.ts";
 
 /**
  * Adding a client from the plans page.
@@ -12,6 +12,8 @@ import { createClient, listClients } from "@/plans/store.ts";
  *   POST  { name, descriptor, folders, studio } — make the client's folder,
  *         with their name and line in client.json and their links in
  *         sources.json. Their first plan is written from those files.
+ *   DELETE ?client=<key> — a client who has left: their folder in plans/ is
+ *         deleted for good (see deleteClient).
  *
  * Free: nothing here calls a model.
  */
@@ -62,6 +64,17 @@ export async function POST(request: Request) {
     const key = await createClient(text(body?.name), text(body?.descriptor));
     await saveSources(key, { folders: list(body?.folders), studio: list(body?.studio) });
     return Response.json({ key });
+  } catch (err) {
+    return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 400 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const client = new URL(request.url).searchParams.get("client") ?? "";
+  if (!isClientKey(client)) return Response.json({ error: "Which client?" }, { status: 400 });
+  try {
+    await deleteClient(client);
+    return Response.json({ deleted: client });
   } catch (err) {
     return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 400 });
   }

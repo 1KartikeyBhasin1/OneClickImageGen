@@ -305,18 +305,17 @@ recording sitting for both, edit, approval, upload), gives the brief TOPIC,
 GUEST, OUTLINE, RECORDING and YOUTUBE (title, description with chapters,
 thumbnail line, tags), and keeps every Short after its episode's recording.
 
-### A client who leaves is archived, not deleted — 2026-12-15
+### A client who leaves is removed for good — 2026-12-16
 
-**Remove** on a card moves the client's whole folder — plans, verdicts, links,
-uploads — to `plans/_archived/<key>/`, with the date in `archived.json`. The
-underscore keeps it out of the client list, so they leave the page, "Write
-missing plans" and the other clients' shared rejections. Nothing is deleted:
-**Archived clients** at the foot of the page lists them, and **Restore** moves
-the folder back as it was. Clients come back, and their old plans are what
-keeps the next one from repeating them. Adding a client under an archived
-name is refused with a pointer to Restore. `npm run plan -- remove|restore`
-does the same. A folder OneDrive or a PDF viewer holds open cannot be moved;
-the page says so rather than leaving half a client in each place.
+**Remove** on a card asks once, naming what goes — the client's plans and
+PDFs, verdicts, scopes, links and uploads — then deletes `plans/<key>/`. The
+client leaves the page, "Write missing plans" and the shared rejections. Their
+folder in the reels repo and the studio's files are not touched. The first
+version archived instead (moved the folder to `plans/_archived/` with a
+Restore list); the account lead wanted a client who has left gone entirely,
+so the archive, its list and `restore` went. If the plans folder was
+committed, git still holds the old copy. `npm run plan -- remove <client>
+--yes` does the same; without `--yes` it only says what would go.
 
 ### The writer reads the client's library, and does not repeat it — 2026-12-15
 

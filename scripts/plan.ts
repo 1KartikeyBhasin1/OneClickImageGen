@@ -44,10 +44,10 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf } from "../src/pla
  *       work. A count of "usual" clears it. The plan must meet it. Without
  *       flags, shows the month's scope. Free. Same as Scope on the page.
  *
- *   npm run plan -- remove <client>      npm run plan -- restore <client>
- *       a client who has left: their folder moves whole to plans/_archived/,
- *       off the page and out of "next all", and back again. Free; nothing
- *       is deleted. Same as Remove on the page.
+ *   npm run plan -- remove <client> --yes
+ *       a client who has left: their folder in plans/ is deleted for good —
+ *       plans, PDFs, verdicts, scopes, links, uploads. Without --yes it only
+ *       says what would go. Same as Remove on the page.
  *
  *   npm run plan -- import <plan.pdf> --client <key>
  *       read a plan made by hand into the record, so the next month can
@@ -96,9 +96,6 @@ async function main(): Promise<void> {
         const plans = await listPlans(c);
         console.log(`${c.padEnd(18)} ${plans.join("  ") || "(no plans)"}`);
       }
-      const { listArchived } = await import("../src/plans/store.ts");
-      const gone = await listArchived();
-      if (gone.length) console.log(`\narchived: ${gone.map((a) => a.key).join(", ")}`);
       return;
     }
 
@@ -152,107 +149,19 @@ async function main(): Promise<void> {
       return;
     }
 
-    case "remove":
-    case "restore": {
-      if (!target) throw new Error(`Usage: plan ${command} <client>`);
-      const { archiveClient, restoreClient } = await import("../src/plans/store.ts");
-      if (command === "remove") {
-        await archiveClient(target);
-        console.log(`  ${target} archived: moved to plans/_archived/${target}. Bring them back with: npm run plan -- restore ${target}`);
-      } else {
-        await restoreClient(target);
-        console.log(`  ${target} restored to the plans page.`);
-      }
-      return;
-    }
-
-    case "render": {
-      const asked = flag(args, "plan");
-      if (asked && !isPlanKey(asked)) throw new Error(`--plan is a month (2027-01) or a week's Monday (2026-12-14).`);
-      for (const c of await clientsFor(target?.startsWith("--") ? undefined : target)) {
-        const plans = await listPlans(c);
-        const key = asked ?? plans[plans.length - 1];
-        if (!key || !plans.includes(key)) {
-          console.warn(`  ${c}: no plan for ${asked ?? "any period"}`);
-          continue;
-        }
-        console.log(`  ${c}: ${await render(c, key)}`);
-      }
-      return;
-    }
-
-    case "next": {
-      if (!target) throw new Error("Say which client, or all.");
-      const { generatePlan } = await import("../src/plans/generate.ts");
-      const month = flag(args, "month") ?? addMonths(monthOf(toIso(new Date())), 1);
-      if (!isMonthKey(month)) throw new Error(`--month is YYYY-MM, e.g. 2027-01.`);
-      const note = flag(args, "note");
-      const again = args.includes("--again");
-      const clients = await clientsFor(target);
-      if (note && clients.length > 1) {
-        throw new Error("A --note is for one client. Put standing notes in plans/<client>/notes.md.");
-      }
-      console.log(`Planning ${monthName(month)} for ${clients.length} client(s)…`);
-      let spent = 0;
-      const failed: string[] = [];
-      await eachLimited(clients, 3, async (c) => {
-        if ((await listPlans(c)).includes(month) && !again) {
-          console.log(`  ${c}: already has a plan for ${month} — pass --again to replace it.`);
-          return;
-        }
-        try {
-          const g = await generatePlan({ client: c, month, note });
-          spent += g.usage.costUsd;
-          const pdf = await render(c, month);
-          console.log(`  ${c}: "${g.plan.creative.headline}" · ${g.plan.assets.length} assets · $${g.usage.costUsd.toFixed(3)}\n    ${pdf}`);
-          for (const p of g.problems) console.warn(`    ! ${p}`);
-        } catch (err) {
-          failed.push(c);
-          console.error(`  ${c}: failed — ${err instanceof Error ? err.message : String(err)}`);
-        }
-      });
-      console.log(`Done. $${spent.toFixed(3)} spent.${failed.length ? ` Failed: ${failed.join(", ")}.` : ""}`);
-      if (failed.length) process.exitCode = 1;
-      return;
-    }
-
-    case "approve":
-    case "reject": {
-      if (!target || target.startsWith("--")) throw new Error(`Usage: plan ${command} <client> [--month 2027-01]`);
-      const client = (await clientsFor(target))[0]!;
-      const month = flag(args, "month") ?? addMonths(monthOf(toIso(new Date())), 1);
-      if (!isMonthKey(month) || !(await listPlans(client)).includes(month)) {
-        throw new Error(`${client} has no plan for ${month}.`);
-      }
-      const reason = flag(args, "reason") ?? "";
-      if (command === "reject" && !reason.trim()) {
-        throw new Error(`Say why: plan reject ${client} --reason "..."  (the rewrite works from it)`);
-      }
-      const { recordVerdict } = await import("../src/plans/feedback.ts");
-      const plan = await loadPlan(client, month);
-      const verdict = command === "approve" ? "approved" : "rejected";
-      await recordVerdict({ client, key: month, plan, verdict, reason });
-      if (verdict === "approved") {
-        console.log(`  ${client} ${month}: approved.`);
+    case "remove": {
+      if (!target) throw new Error("Usage: plan remove <client> --yes");
+      const plans = await listPlans(target);
+      if (!args.includes("--yes")) {
+        console.log(
+          `  This deletes plans/${target} for good: ${plans.length} plan(s) with their PDFs, verdicts, scopes, ` +
+            `links and uploads. Run again with --yes to do it.`,
+        );
         return;
       }
-      console.log(`  ${client} ${month}: rejected. Rewriting…`);
-      const { generatePlan } = await import("../src/plans/generate.ts");
-      const g = await generatePlan({ client, month, rejected: { plan, reason } });
-      const pdf = await render(client, month);
-      console.log(`  "${g.plan.creative.headline}" · ${g.plan.assets.length} assets · $${g.usage.costUsd.toFixed(3)}\n    ${pdf}`);
-      for (const p of g.problems) console.warn(`    ! ${p}`);
-      return;
-    }
-
-    case "add": {
-      if (!target) throw new Error('Usage: plan add "Client name" --about "what they do" [--folder <path>] [--studio <name>]');
-      const all = (name: string) => args.flatMap((a, i) => (a === `--${name}` && args[i + 1] ? [args[i + 1]!] : []));
-      const { createClient } = await import("../src/plans/store.ts");
-      const { saveSources } = await import("../src/plans/sources.ts");
-      const key = await createClient(target, flag(args, "about") ?? "");
-      await saveSources(key, { folders: all("folder"), studio: all("studio") });
-      console.log(`  Added ${target} as ${key}. Write their first month: npm run plan -- next ${key}`);
+      const { deleteClient } = await import("../src/plans/store.ts");
+      await deleteClient(target);
+      console.log(`  ${target} removed: plans/${target} deleted.`);
       return;
     }
 
@@ -269,7 +178,7 @@ async function main(): Promise<void> {
 
     default:
       console.log(
-        'Commands: list · add "Name" --about "..." · scope <client> · remove|restore <client> · next <client|all> · approve <client> · reject <client> --reason "..." · ' +
+        'Commands: list · add "Name" --about "..." · scope <client> · remove <client> --yes · next <client|all> · approve <client> · reject <client> --reason "..." · ' +
           "render [client|all] · import <pdf> --client <key>",
       );
       process.exitCode = command ? 1 : 0;

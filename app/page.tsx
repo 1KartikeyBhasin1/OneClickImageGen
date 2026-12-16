@@ -7,7 +7,7 @@ import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
 import { loadAgency } from "@/plans/render.ts";
 import type { Plan } from "@/plans/schema.ts";
-import { clientDir, listArchived, listClients, listPlans, loadPlan, planPath, readClientInfo } from "@/plans/store.ts";
+import { clientDir, listClients, listPlans, loadPlan, planPath, readClientInfo } from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
 
 /**
@@ -57,7 +57,7 @@ function weekSummary(p: Plan): PlanSummary["weeks"] {
 }
 
 export default async function Home() {
-  const [clients, agency, archived] = await Promise.all([listClients(), loadAgency(), listArchived()]);
+  const [clients, agency] = await Promise.all([listClients(), loadAgency()]);
   const rows: ClientRow[] = [];
   for (const key of clients) {
     const [keys, spend, feedback, sources, uploaded, info, scoped] = await Promise.all([
@@ -137,7 +137,7 @@ export default async function Home() {
       </header>
 
       <main className="pl-main">
-        <PlansBoard clients={rows} archived={archived} defaultMonth={nextMonth} />
+        <PlansBoard clients={rows} defaultMonth={nextMonth} />
       </main>
     </div>
   );
