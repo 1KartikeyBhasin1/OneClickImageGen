@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
-import { addMonths, formatWhen, monthOf, periodShort, toIso, weeksOfMonth } from "@/plans/dates.ts";
+import { addMonths, formatWhen, monthName, monthOf, toIso, weeksOfMonth } from "@/plans/dates.ts";
 import { feedbackFor, planStatus } from "@/plans/feedback.ts";
 import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
@@ -81,7 +81,8 @@ export default async function Home() {
           return {
             key: k,
             kind: p.period.kind,
-            label: periodShort(p.period),
+            // Plans are monthly now: an older weekly plan is listed under its month too.
+            label: monthName(monthOf(p.period.start)),
             number: p.period.number,
             headline: p.creative.headline,
             subline: p.creative.subline,

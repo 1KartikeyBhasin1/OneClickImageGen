@@ -1280,27 +1280,32 @@ pre {
  */
 
 body:has(.pl) {
-  background: #f3f5f8;
+  background: #ecebe7;
   color-scheme: light;
 }
 
 .pl {
-  --pl-navy: #1d2b4d;
-  --pl-navy-2: #2a3b63;
-  --pl-teal: #1f7a6e;
+  /* Dealt by tasteskill for an agency: stone ground, dark ink, one blueprint-blue accent.
+     --pl-navy keeps its name for the many rules that use it; it is the ink now. */
+  --pl-navy: #26251e;
+  --pl-navy-2: #3b3a32;
+  --pl-accent: #2456d6;
+  --pl-accent-2: #1c46b3;
+  --pl-accent-soft: #e6ecfb;
+  --pl-teal: #1a6b60; /* 5.5:1 on --pl-teal-soft */
   --pl-teal-soft: #e3f1ee;
-  --pl-ink: #1e2433;
-  --pl-grey: #5d6880;
-  --pl-faint: #8f9ab0;
-  --pl-line: #e1e6ee;
-  --pl-tile: #eef2f6;
+  --pl-ink: #26251e;
+  --pl-grey: #57554d;
+  --pl-faint: #5f5d55; /* 6.4:1 on white, 5.4:1 on the stone ground */
+  --pl-line: #dedcd6;
+  --pl-tile: #f1f0ec;
   --pl-paper: #ffffff;
-  --pl-amber: #a86a12;
+  --pl-amber: #8a560c; /* 5.3:1 on --pl-amber-soft */
   --pl-amber-soft: #fbf1df;
   --pl-coral: #c2492f;
   --pl-coral-soft: #fbe9e4;
-  --pl-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --pl-head: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --pl-sans: var(--font-onest), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --pl-head: var(--font-onest), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 
   min-height: 100vh;
   color: var(--pl-ink);
@@ -1525,7 +1530,7 @@ body:has(.pl) {
 .pl-btn-secondary {
   background: var(--pl-paper);
   color: var(--pl-navy);
-  border-color: #c9d2df;
+  border-color: #cfccc4;
 }
 
 .pl-btn-secondary:hover:not(:disabled) {
@@ -1735,10 +1740,9 @@ body:has(.pl) {
 .pl-card-who p {
   margin: 2px 0 0;
   font-size: 12.5px;
+  line-height: 1.4;
   color: var(--pl-grey);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .pl-pill {
@@ -1763,8 +1767,8 @@ body:has(.pl) {
 }
 
 .pl-pill.is-working {
-  background: #e6ebf5;
-  color: var(--pl-navy);
+  background: var(--pl-accent-soft);
+  color: var(--pl-accent-2);
 }
 
 .pl-card-body {
@@ -1884,7 +1888,7 @@ body:has(.pl) {
 .pl-card-empty {
   margin: 16px 22px 0;
   padding: 26px 20px;
-  border: 1.5px dashed #d4dbe6;
+  border: 1.5px dashed #d3d0c8;
   border-radius: 10px;
   text-align: center;
   color: var(--pl-grey);
@@ -2011,6 +2015,7 @@ body:has(.pl) {
 
 .pl-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 18px 22px 16px;
@@ -2025,19 +2030,23 @@ body:has(.pl) {
   flex-wrap: wrap;
   padding: 10px 22px;
   border-top: 1px solid var(--pl-line);
-  background: #fafbfc;
+  background: #f8f7f4;
   font-size: 12px;
 }
 
 .pl-foot-links {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 2px 12px;
 }
 
 .pl-link {
   background: none;
   border: 0;
-  padding: 0;
+  padding: 4px 2px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
   height: auto;
   font-size: 12.5px;
   font-weight: 600;
@@ -2075,6 +2084,12 @@ body:has(.pl) {
   flex-wrap: wrap;
 }
 
+.pl-foot-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
 .pl-foot-meta a:hover {
   color: var(--pl-navy);
   text-decoration: underline;
@@ -2106,6 +2121,10 @@ body:has(.pl) {
   border-radius: 16px;
   box-shadow: 0 24px 60px rgba(20, 28, 46, 0.3);
   overflow: hidden;
+}
+
+.pl-modal:focus {
+  outline: none;
 }
 
 .pl-modal-head {
@@ -2577,4 +2596,414 @@ body:has(.pl) {
   font-family: var(--pl-sans);
   font-size: 14px;
   resize: vertical;
+}
+
+.pl-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pl-grey);
+}
+
+.pl .pl-channel input.pl-src-input:not([type="number"]) {
+  font-family: var(--pl-sans);
+  font-size: 14px;
+}
+
+
+/* narrow screens: header, month title, dialogs */
+
+@media (max-width: 560px) {
+  .pl-brand-sep,
+  .pl-brand-title {
+    display: none;
+  }
+
+  .pl-nav a {
+    white-space: nowrap;
+  }
+
+  .pl-month-nav {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pl-month {
+    font-size: 24px;
+    white-space: nowrap;
+    flex: 1 1 auto;
+  }
+
+  .pl-month-pick {
+    margin-left: 0;
+    flex-basis: 100%;
+    min-height: 36px;
+  }
+
+  .pl-arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pl-modal-back {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .pl-modal {
+    width: 100%;
+    max-height: none;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .pl-modal-head,
+  .pl-modal-lede {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .pl-modal-foot {
+    flex-wrap: wrap;
+    padding: 12px 18px 16px;
+    border-top: 1px solid var(--pl-line);
+  }
+
+  .pl-modal-foot > .pl-hint,
+  .pl-modal-foot > .pl-bad {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .pl-modal-foot > .pl-spacer {
+    display: none;
+  }
+
+  .pl-modal-foot > .pl-btn {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pl-actions {
+    padding: 16px 18px 14px;
+  }
+
+  .pl-actions > .pl-spacer {
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .pl-actions > .pl-btn-reject,
+  .pl-actions > .pl-btn-approve {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .pl-link,
+  .pl-foot-meta a {
+    min-height: 36px;
+  }
+}
+
+
+/* ── plans: the look (tasteskill deal: stone-blueprint, Onest, soft radius) ──
+   An internal tool, so only the parts of the skill a tool wants: one palette and
+   face, one button pair, hover and press on everything that can be pressed, one
+   entrance when the page loads. Nothing moves on scroll. */
+
+.pl-month,
+.pl-stat-n,
+.pl-card-who h2,
+.pl-headline,
+.pl-modal-head h2,
+.pl-grid-head h2 {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.pl-month {
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+
+.pl-stat-n {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.pl-eyebrow {
+  color: var(--pl-accent-2);
+}
+
+.pl-headline {
+  font-size: 20px;
+  font-weight: 450;
+  line-height: 1.3;
+}
+
+.pl-headline span {
+  font-style: normal;
+  color: var(--pl-grey);
+  letter-spacing: 0;
+}
+
+.pl-avatar {
+  background: var(--pl-ink);
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+/* buttons: one pair. Primary in the accent (Approve is the primary action of a card). */
+
+.pl-btn {
+  border-radius: 10px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.12s;
+}
+
+.pl-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.pl-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.05s;
+}
+
+.pl-btn-primary,
+.pl-btn-approve {
+  background: var(--pl-accent);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(28, 70, 179, 0.25);
+}
+
+.pl-btn-primary:hover:not(:disabled),
+.pl-btn-approve:hover:not(:disabled) {
+  background: var(--pl-accent-2);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(28, 70, 179, 0.25);
+}
+
+.pl-btn-secondary:hover:not(:disabled) {
+  border-color: var(--pl-ink);
+  color: var(--pl-ink);
+}
+
+/* cards: no status stripe (the pill says it), a lift on hover */
+
+.pl-card {
+  border-radius: 16px;
+  border-color: var(--pl-line);
+  box-shadow: 0 1px 2px rgba(38, 37, 30, 0.04);
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+.pl-card::before {
+  display: none;
+}
+
+.pl-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(38, 37, 30, 0.08);
+  border-color: #d2cfc7;
+}
+
+.pl-card.is-approved {
+  border-color: #b9d6cf;
+}
+
+.pl-stats {
+  border-radius: 16px;
+}
+
+.pl-weeks {
+  border-radius: 12px;
+}
+
+.pl-week-n {
+  color: var(--pl-accent-2);
+}
+
+/* links: an underline that draws */
+
+.pl-link,
+.pl-foot-meta a,
+.pl-nav a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 4px);
+  background-size: 0 1px;
+  transition: background-size 0.2s ease, color 0.15s;
+}
+
+.pl-link:hover:not(:disabled),
+.pl-link.is-on,
+.pl-foot-meta a:hover {
+  color: var(--pl-accent-2);
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+.pl-link.pl-link-quiet:hover:not(:disabled),
+.pl-link.pl-link-quiet.is-on {
+  color: var(--pl-coral);
+}
+
+/* channel chips with the channel's own icon */
+
+.pl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pl-ink);
+  background: var(--pl-tile);
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  padding: 3px 9px 3px 6px;
+  font-weight: 500;
+}
+
+.pl-chip-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.pl-chip-icons {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* one entrance, on load only */
+
+@media (prefers-reduced-motion: no-preference) {
+  .pl-hero,
+  .pl-stats,
+  .pl-grid-head,
+  .pl-grid {
+    animation: pl-enter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .pl-stats {
+    animation-delay: 0.06s;
+  }
+
+  .pl-grid-head,
+  .pl-grid {
+    animation-delay: 0.12s;
+  }
+}
+
+@keyframes pl-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-btn,
+  .pl-card,
+  .pl-link {
+    transition: none;
+  }
+
+  .pl-btn:hover:not(:disabled),
+  .pl-card:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pl-month {
+    font-size: 30px;
+  }
+}
+
+/* card footer meta: every item on one centre line, whether it is a link (28px
+   tall for tapping) or plain text */
+.pl-foot-meta {
+  align-items: center;
+}
+
+.pl-foot-meta > span,
+.pl-earlier,
+.pl-earlier > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.pl-earlier {
+  gap: 4px;
+}
+
+/* ── plans: every display size ──
+   The card grid steps by width instead of stopping at 1240px: one column on
+   phones and portrait tablets, two on laptops, three on a 1080p monitor, four
+   on a 1440p or 4K one. Cards stay between ~440 and ~700px wide at every step. */
+
+.pl-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1000px) {
+  .pl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1600px) {
+  .pl-top-inner,
+  .pl-main {
+    max-width: 2280px;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .pl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 2200px) {
+  .pl-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* portrait tablets: one wide card reads better with its actions spread out */
+@media (min-width: 561px) and (max-width: 999px) {
+  .pl-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* short landscape screens (a phone on its side): dialogs use the full height */
+@media (max-height: 520px) {
+  .pl-modal-back {
+    padding: 8px;
+  }
+
+  .pl-modal {
+    max-height: calc(100vh - 16px);
+  }
+
+  .pl-hero {
+    padding-top: 20px;
+  }
+}
+
+/* below a laptop width the month action wraps under the title: line it up on the left */
+@media (max-width: 999px) {
+  .pl-hero-action {
+    text-align: left;
+    flex-basis: 100%;
+  }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import type { RefObject } from "react";
 
 /**
  * The month's plans, one card per client: write, open, approve or reject,
@@ -87,6 +88,69 @@ function initials(name: string): string {
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
+}
+
+/**
+ * Keyboard behaviour every dialog here shares: focus moves into the dialog when
+ * it opens (unless a field already took it), Tab stays inside it, and focus
+ * goes back to the control that opened it when it closes.
+ */
+function useDialogFocus(): RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusables = () =>
+      [...dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )].filter((el) => el.offsetParent !== null);
+    if (!dialog.contains(document.activeElement)) dialog.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
+  return ref;
+}
+
+/** The channel's own icon(s), from its name as the plan writes it. Decorative: the name is beside it. */
+function ChannelIcons({ name }: { name: string }) {
+  const n = name.toLowerCase();
+  const files =
+    /meta|facebook|instagram/.test(n) ? ["instagram", "facebook"]
+    : /reel/.test(n) ? ["instagram"]
+    : /linkedin/.test(n) ? ["linkedin"]
+    : /google|gbp|maps/.test(n) ? ["google-icon"]
+    : /youtube|short/.test(n) ? ["youtube"]
+    : /podcast/.test(n) ? ["ui-mic"]
+    : /web|site|seo|blog|article/.test(n) ? ["ui-globe"]
+    : /video|film/.test(n) ? ["ui-film"]
+    : ["ui-sparkles"];
+  return (
+    <span className="pl-chip-icons" aria-hidden="true">
+      {files.map((f) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={f} className="pl-chip-icon" src={`/plan-icons/${f}.svg`} alt="" width={16} height={16} />
+      ))}
+    </span>
+  );
 }
 
 export default function PlansBoard({ clients, defaultMonth }: { clients: ClientRow[]; defaultMonth: string }) {
@@ -362,6 +426,7 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                   <div className="pl-chips">
                     {plan.channels.map((ch) => (
                       <span key={ch.name} className="pl-chip">
+                        <ChannelIcons name={ch.name} />
                         {ch.name} <em>{ch.summary}</em>
                       </span>
                     ))}
@@ -488,7 +553,7 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                 {plan ? (
                   <>
                     <a className="pl-btn pl-btn-secondary" href={`/api/plans/${c.key}/${month}`} target="_blank" rel="noreferrer">
-                      Open PDF
+                      Open {label.split(" ")[0]} PDF
                     </a>
                     <a className="pl-btn pl-btn-ghost" href={`/api/plans/${c.key}/${month}?download=1`}>
                       Download
@@ -551,13 +616,21 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                   </button>
                 </div>
                 <div className="pl-foot-meta">
-                  {history.slice(0, 3).map((p) => (
-                    <a key={p.key} href={`/api/plans/${c.key}/${p.key}`} target="_blank" rel="noreferrer" title={p.headline}>
-                      {p.kind === "week" ? `Wk ${p.label.replace(/ \d{4}$/, "")}` : p.label}
-                      {p.status ? (p.status.verdict === "approved" ? " ✓" : "") : ""}
-                    </a>
-                  ))}
-                  <span>{usd(c.spentUsd)}</span>
+                  {history.length > 0 ? (
+                    <span className="pl-earlier">
+                      Earlier:{" "}
+                      {history.slice(0, 3).map((p, i) => (
+                        <span key={p.key}>
+                          {i > 0 ? ", " : ""}
+                          <a href={`/api/plans/${c.key}/${p.key}`} target="_blank" rel="noreferrer" title={`Open the ${p.label} plan: ${p.headline}`}>
+                            {p.label}
+                            {p.status ? (p.status.verdict === "approved" ? " ✓" : "") : ""}
+                          </a>
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                  <span>{usd(c.spentUsd)} spent</span>
                   {c.verdicts > 0 ? <span>{c.verdicts} verdict{c.verdicts === 1 ? "" : "s"}</span> : null}
                   {c.broken > 0 ? <span className="pl-bad">{c.broken} unreadable</span> : null}
                 </div>
@@ -606,6 +679,17 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
 
 type Mode = "usual" | "on" | "off";
 
+/** The local SEO work a month can take on, as src/plans/scope.ts names it. */
+const SEO_TASKS: [string, string][] = [
+  ["pages", "Service and area pages"],
+  ["onpage", "On-page SEO: titles, meta, headings"],
+  ["nap", "Match the Google Business Profile: name, address, phone, map, reviews"],
+  ["schema", "Schema markup"],
+  ["speed", "Speed and mobile"],
+  ["citations", "Local listings: Justdial, Practo, Sulekha…"],
+  ["tracking", "Search Console and tracking"],
+];
+
 type ScopeForm = {
   posts: string;
   reels: string;
@@ -615,8 +699,10 @@ type ScopeForm = {
   gbpMode: Mode;
   gbpPosts: string;
   webMode: Mode;
+  seo: string[];
+  targets: string;
+  pages: string;
   articles: string;
-  forGbp: boolean;
   webNotes: string;
   podMode: Mode;
   episodes: string;
@@ -631,7 +717,14 @@ type ScopeData = {
   carousels: number | null;
   linkedin: { mode: Mode; postsPerWeek: number | null };
   gbp: { mode: Mode; postsPerWeek: number | null };
-  website: { mode: Mode; articlesPerWeek: number | null; forGbp: boolean; notes: string };
+  website: {
+    mode: Mode;
+    tasks?: string[];
+    targets?: string;
+    pagesPerWeek?: number | null;
+    articlesPerWeek: number | null;
+    notes: string;
+  };
   podcast?: { mode: Mode; episodes: number | null; shortsPerWeek: number | null; notes: string };
   extra: string;
   saved: string;
@@ -646,8 +739,10 @@ const BLANK_SCOPE: ScopeForm = {
   gbpMode: "usual",
   gbpPosts: "",
   webMode: "usual",
+  seo: [],
+  targets: "",
+  pages: "",
   articles: "",
-  forGbp: false,
   webNotes: "",
   podMode: "usual",
   episodes: "",
@@ -667,8 +762,10 @@ function toForm(s: ScopeData): ScopeForm {
     gbpMode: s.gbp?.mode ?? "usual",
     gbpPosts: n(s.gbp?.postsPerWeek),
     webMode: s.website?.mode ?? "usual",
+    seo: s.website?.tasks ?? [],
+    targets: s.website?.targets ?? "",
+    pages: n(s.website?.pagesPerWeek),
     articles: n(s.website?.articlesPerWeek),
-    forGbp: s.website?.forGbp ?? false,
     webNotes: s.website?.notes ?? "",
     podMode: s.podcast?.mode ?? "usual",
     episodes: n(s.podcast?.episodes),
@@ -718,6 +815,8 @@ function ScopeEditor({
     };
   }, [client.key, month]);
 
+  const dialogRef = useDialogFocus();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose(false);
     window.addEventListener("keydown", onKey);
@@ -741,7 +840,14 @@ function ScopeEditor({
             carousels: f.carousels,
             linkedin: { mode: f.liMode, postsPerWeek: f.liPosts },
             gbp: { mode: f.gbpMode, postsPerWeek: f.gbpPosts },
-            website: { mode: f.webMode, articlesPerWeek: f.articles, forGbp: f.forGbp, notes: f.webNotes },
+            website: {
+              mode: f.webMode,
+              tasks: f.seo,
+              targets: f.targets,
+              pagesPerWeek: f.pages,
+              articlesPerWeek: f.articles,
+              notes: f.webNotes,
+            },
             podcast: { mode: f.podMode, episodes: f.episodes, shortsPerWeek: f.shorts, notes: f.podNotes },
             extra: f.extra,
           },
@@ -757,7 +863,7 @@ function ScopeEditor({
 
   const fromLabel = from ? monthLabel(from) : "";
 
-  type CountKey = "posts" | "reels" | "carousels" | "liPosts" | "gbpPosts" | "articles" | "episodes" | "shorts";
+  type CountKey = "posts" | "reels" | "carousels" | "liPosts" | "gbpPosts" | "pages" | "articles" | "episodes" | "shorts";
   const countField = (key: CountKey, name: string, placeholder = "usual", per = "a week") => (
     <label className="pl-count">
       <span>{name}</span>
@@ -800,7 +906,7 @@ function ScopeEditor({
 
   return (
     <div className="pl-modal-back" role="presentation" onClick={() => onClose(false)}>
-      <div className="pl-modal" role="dialog" aria-modal="true" aria-label={`${client.name} scope`} onClick={(e) => e.stopPropagation()}>
+      <div className="pl-modal" role="dialog" aria-modal="true" aria-label={`${client.name} scope`} ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <header className="pl-modal-head">
           <div>
             <div className="pl-eyebrow">Scope for {label}</div>
@@ -855,24 +961,43 @@ function ScopeEditor({
 
             <div className="pl-channel">
               <div className="pl-channel-head">
-                <strong>Website</strong>
+                <strong>Website &amp; local SEO</strong>
                 {modeField("webMode", "Website")}
               </div>
               {form.webMode === "on" ? (
                 <>
-                  <div className="pl-counts">{countField("articles", "Articles / blogs", "any")}</div>
+                  <div className="pl-sub">Local SEO work this month</div>
+                  <div className="pl-checks">
+                    {SEO_TASKS.map(([id, name]) => (
+                      <label key={id} className={form.seo.includes(id) ? "is-on" : ""}>
+                        <input
+                          type="checkbox"
+                          checked={form.seo.includes(id)}
+                          onChange={() =>
+                            set({ seo: form.seo.includes(id) ? form.seo.filter((t) => t !== id) : [...form.seo, id] })
+                          }
+                        />
+                        {name}
+                      </label>
+                    ))}
+                  </div>
+                  <input
+                    className="pl-src-input"
+                    placeholder="Areas and services to rank for. e.g. Gurugram Sector 38, Dwarka, South Delhi; prostate surgery, kidney stones"
+                    value={form.targets}
+                    onChange={(e) => set({ targets: e.target.value })}
+                  />
+                  <div className="pl-counts">
+                    {countField("pages", "Pages worked", "any")}
+                    {countField("articles", "Articles / blogs", "any")}
+                  </div>
                   <textarea
                     className="pl-src-input"
                     rows={2}
-                    placeholder="What the website work is. e.g. Rebuild the Services page, add a page for each clinic, fix mobile speed, set up the booking form."
+                    placeholder="Optional: anything else. e.g. The footer still has the old Dwarka phone; the booking form breaks on mobile."
                     value={form.webNotes}
                     onChange={(e) => set({ webNotes: e.target.value })}
                   />
-                  <label className="pl-check">
-                    <input type="checkbox" checked={form.forGbp} onChange={(e) => set({ forGbp: e.target.checked })} />
-                    Tie it to the Google Business Profile: same name, address and phone, a page per service and area, map
-                    and reviews link
-                  </label>
                 </>
               ) : null}
             </div>
@@ -974,6 +1099,8 @@ function AddClient({ onClose }: { onClose: (key: string | null) => void }) {
       .catch(() => setOptions({ folders: [], studio: [] }));
   }, []);
 
+  const dialogRef = useDialogFocus();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose(null);
     window.addEventListener("keydown", onKey);
@@ -1022,7 +1149,7 @@ function AddClient({ onClose }: { onClose: (key: string | null) => void }) {
 
   return (
     <div className="pl-modal-back" role="presentation" onClick={() => onClose(null)}>
-      <div className="pl-modal" role="dialog" aria-modal="true" aria-label="Add a client" onClick={(e) => e.stopPropagation()}>
+      <div className="pl-modal" role="dialog" aria-modal="true" aria-label="Add a client" ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <header className="pl-modal-head">
           <div>
             <div className="pl-eyebrow">New client</div>
@@ -1170,6 +1297,8 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client.key]);
 
+  const dialogRef = useDialogFocus();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose(changed);
     window.addEventListener("keydown", onKey);
@@ -1230,7 +1359,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
 
   return (
     <div className="pl-modal-back" role="presentation" onClick={() => onClose(changed)}>
-      <div className="pl-modal is-wide" role="dialog" aria-modal="true" aria-label={`${client.name} sources`} onClick={(e) => e.stopPropagation()}>
+      <div className="pl-modal is-wide" role="dialog" aria-modal="true" aria-label={`${client.name} sources`} ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <header className="pl-modal-head">
           <div>
             <div className="pl-eyebrow">What the writer reads</div>

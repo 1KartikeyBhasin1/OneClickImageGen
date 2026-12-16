@@ -36,8 +36,9 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf } from "../src/pla
  *   npm run plan -- scope konkan [--month 2027-02] [--posts 5] [--reels 1] [--carousels 0]
  *                     [--linkedin on|off|usual] [--linkedin-posts 3]
  *                     [--gbp on|off|usual] [--gbp-posts 2]
- *                     [--website on|off|usual] [--articles 1] [--for-gbp yes|no]
- *                     [--website-notes "a page per area, fix the footer phone"]
+ *                     [--website on|off|usual] [--seo pages,onpage,nap,schema,speed,citations,tracking]
+ *                     [--targets "Gurugram Sector 38, Dwarka; prostate, kidney stones"]
+ *                     [--pages 2] [--articles 1] [--website-notes "fix the footer phone"]
  *                     [--podcast on|off|usual] [--episodes 2] [--shorts 3] [--podcast-notes "…"]
  *                     [--extra "landing page for the new clinic, live by 20 Feb"] [--clear]
  *       what has been agreed for the month, channel by channel, and special
@@ -106,11 +107,13 @@ async function main(): Promise<void> {
       const has = (n: string) => args.includes(`--${n}`);
       const asks = [
         "posts", "reels", "carousels", "linkedin", "linkedin-posts", "gbp", "gbp-posts",
-        "website", "articles", "for-gbp", "website-notes", "podcast", "episodes", "shorts", "podcast-notes", "extra", "clear",
+        "website", "seo", "targets", "pages", "articles", "website-notes", "podcast", "episodes", "shorts", "podcast-notes", "extra", "clear",
       ].some(has);
       const current = (await readScope(target, month)) ?? EMPTY_SCOPE;
       if (!asks) {
         console.log(`  ${target} ${month}: ${scopeSummary(current) || "as usual (no scope)"}`);
+        if (current.website.tasks.length) console.log(`    local SEO: ${current.website.tasks.join(", ")}`);
+        if (current.website.targets) console.log(`    rank for: ${current.website.targets}`);
         if (current.website.notes) console.log(`    website: ${current.website.notes}`);
         if (current.podcast.notes) console.log(`    podcast: ${current.podcast.notes}`);
         if (current.extra) console.log(`    special work: ${current.extra}`);
@@ -131,8 +134,10 @@ async function main(): Promise<void> {
             gbp: { mode: mode("gbp", current.gbp.mode), postsPerWeek: num("gbp-posts", current.gbp.postsPerWeek) },
             website: {
               mode: mode("website", current.website.mode),
+              tasks: has("seo") ? (flag(args, "seo") ?? "").split(",").map((t) => t.trim()) : current.website.tasks,
+              targets: has("targets") ? (flag(args, "targets") ?? "") : current.website.targets,
+              pagesPerWeek: num("pages", current.website.pagesPerWeek),
               articlesPerWeek: num("articles", current.website.articlesPerWeek),
-              forGbp: has("for-gbp") ? flag(args, "for-gbp") !== "no" : current.website.forGbp,
               notes: has("website-notes") ? (flag(args, "website-notes") ?? "") : current.website.notes,
             },
             podcast: {
@@ -162,6 +167,98 @@ async function main(): Promise<void> {
       const { deleteClient } = await import("../src/plans/store.ts");
       await deleteClient(target);
       console.log(`  ${target} removed: plans/${target} deleted.`);
+      return;
+    }
+
+    case "render": {
+      const asked = flag(args, "plan");
+      if (asked && !isPlanKey(asked)) throw new Error(`--plan is a month (2027-01) or a week's Monday (2026-12-14).`);
+      for (const c of await clientsFor(target?.startsWith("--") ? undefined : target)) {
+        const plans = await listPlans(c);
+        const key = asked ?? plans[plans.length - 1];
+        if (!key || !plans.includes(key)) {
+          console.warn(`  ${c}: no plan for ${asked ?? "any period"}`);
+          continue;
+        }
+        console.log(`  ${c}: ${await render(c, key)}`);
+      }
+      return;
+    }
+
+    case "next": {
+      if (!target) throw new Error("Say which client, or all.");
+      const { generatePlan } = await import("../src/plans/generate.ts");
+      const month = flag(args, "month") ?? addMonths(monthOf(toIso(new Date())), 1);
+      if (!isMonthKey(month)) throw new Error(`--month is YYYY-MM, e.g. 2027-01.`);
+      const note = flag(args, "note");
+      const again = args.includes("--again");
+      const clients = await clientsFor(target);
+      if (note && clients.length > 1) {
+        throw new Error("A --note is for one client. Put standing notes in plans/<client>/notes.md.");
+      }
+      console.log(`Planning ${monthName(month)} for ${clients.length} client(s)…`);
+      let spent = 0;
+      const failed: string[] = [];
+      await eachLimited(clients, 3, async (c) => {
+        if ((await listPlans(c)).includes(month) && !again) {
+          console.log(`  ${c}: already has a plan for ${month} — pass --again to replace it.`);
+          return;
+        }
+        try {
+          const g = await generatePlan({ client: c, month, note });
+          spent += g.usage.costUsd;
+          const pdf = await render(c, month);
+          console.log(`  ${c}: "${g.plan.creative.headline}" · ${g.plan.assets.length} assets · $${g.usage.costUsd.toFixed(3)}\n    ${pdf}`);
+          for (const p of g.problems) console.warn(`    ! ${p}`);
+        } catch (err) {
+          failed.push(c);
+          const lost = (err as { usage?: { costUsd: number } }).usage?.costUsd ?? 0;
+          spent += lost;
+          console.error(`  ${c}: failed — ${err instanceof Error ? err.message : String(err)}${lost ? ` ($${lost.toFixed(3)} spent)` : ""}`);
+        }
+      });
+      console.log(`Done. $${spent.toFixed(3)} spent.${failed.length ? ` Failed: ${failed.join(", ")}.` : ""}`);
+      if (failed.length) process.exitCode = 1;
+      return;
+    }
+
+    case "approve":
+    case "reject": {
+      if (!target || target.startsWith("--")) throw new Error(`Usage: plan ${command} <client> [--month 2027-01]`);
+      const client = (await clientsFor(target))[0]!;
+      const month = flag(args, "month") ?? addMonths(monthOf(toIso(new Date())), 1);
+      if (!isMonthKey(month) || !(await listPlans(client)).includes(month)) {
+        throw new Error(`${client} has no plan for ${month}.`);
+      }
+      const reason = flag(args, "reason") ?? "";
+      if (command === "reject" && !reason.trim()) {
+        throw new Error(`Say why: plan reject ${client} --reason "..."  (the rewrite works from it)`);
+      }
+      const { recordVerdict } = await import("../src/plans/feedback.ts");
+      const plan = await loadPlan(client, month);
+      const verdict = command === "approve" ? "approved" : "rejected";
+      await recordVerdict({ client, key: month, plan, verdict, reason });
+      if (verdict === "approved") {
+        console.log(`  ${client} ${month}: approved.`);
+        return;
+      }
+      console.log(`  ${client} ${month}: rejected. Rewriting…`);
+      const { generatePlan } = await import("../src/plans/generate.ts");
+      const g = await generatePlan({ client, month, rejected: { plan, reason } });
+      const pdf = await render(client, month);
+      console.log(`  "${g.plan.creative.headline}" · ${g.plan.assets.length} assets · $${g.usage.costUsd.toFixed(3)}\n    ${pdf}`);
+      for (const p of g.problems) console.warn(`    ! ${p}`);
+      return;
+    }
+
+    case "add": {
+      if (!target) throw new Error('Usage: plan add "Client name" --about "what they do" [--folder <path>] [--studio <name>]');
+      const all = (name: string) => args.flatMap((a, i) => (a === `--${name}` && args[i + 1] ? [args[i + 1]!] : []));
+      const { createClient } = await import("../src/plans/store.ts");
+      const { saveSources } = await import("../src/plans/sources.ts");
+      const key = await createClient(target, flag(args, "about") ?? "");
+      await saveSources(key, { folders: all("folder"), studio: all("studio") });
+      console.log(`  Added ${target} as ${key}. Write their first month: npm run plan -- next ${key}`);
       return;
     }
 

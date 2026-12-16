@@ -11,8 +11,9 @@ import { clientDir } from "./store.ts";
  *   Instagram & Facebook  image posts, reels, carousels a week
  *   LinkedIn              as usual / on / off, posts a week
  *   Google Business       as usual / on / off, posts a week
- *   Website               as usual / on / off, articles a week, what the work
- *                         is, and whether it is tied to the Google profile
+ *   Website (local SEO)   as usual / on / off; which local SEO work, the areas
+ *                         and services to rank for, pages worked a week,
+ *                         articles a week
  *   Podcast & YouTube     as usual / on / off, episodes in the month, Shorts
  *                         cut from them a week
  *   Special work          anything else, in the team's words
@@ -21,8 +22,8 @@ import { clientDir } from "./store.ts";
  * means the writer keeps what the earlier plans do. A scope is a requirement,
  * not a suggestion: the writer must meet it, and the counts are checked in
  * code after it answers (see scopeProblems), by asset code — M image posts,
- * R reels, C carousels, L LinkedIn, G Google Business, B articles, W other
- * website work, E podcast episodes, S YouTube Shorts.
+ * R reels, C carousels, L LinkedIn, G Google Business, W website pages and
+ * local SEO work, B articles, E podcast episodes, S YouTube Shorts.
  *
  * A month with no scope of its own is planned from the earlier plans alone,
  * which carry the last month's rhythm forward. The editor opens on the latest
@@ -30,6 +31,52 @@ import { clientDir } from "./store.ts";
  */
 
 export type Mode = "usual" | "on" | "off";
+
+/**
+ * The local SEO work a month can take on, as the team ticks it and as the
+ * writer is told it. Website work here is local SEO first: blogs are one
+ * part of it, counted apart.
+ */
+export const SEO_TASKS = {
+  pages: {
+    label: "Service and area pages",
+    brief:
+      "a page for each main service and each area the client serves — made where missing, rewritten where thin — each built around one local search phrase",
+  },
+  onpage: {
+    label: "On-page SEO",
+    brief:
+      "the title, meta description, headings, body copy and image alt text of the key pages, worked around the local search phrases",
+  },
+  nap: {
+    label: "Match the Google Business Profile",
+    brief:
+      "the same name, address and phone as the Google Business Profile on every page, the map and the reviews link on the site, and the profile linked to the right page",
+  },
+  schema: {
+    label: "Schema markup",
+    brief:
+      "LocalBusiness (or the right specific type) and FAQ structured data on the key pages, passing Google's Rich Results Test",
+  },
+  speed: {
+    label: "Speed and mobile",
+    brief: "load speed and the mobile layout of the key pages, measured in PageSpeed Insights before and after",
+  },
+  citations: {
+    label: "Local listings",
+    brief:
+      "the business listed with the same name, address and phone on the local directories that matter for it (Justdial, Practo, Sulekha and the like), old or wrong listings corrected",
+  },
+  tracking: {
+    label: "Search Console and tracking",
+    brief:
+      "Google Search Console set up and the sitemap submitted, the key pages indexed, and calls, WhatsApp taps and form fills from the site tracked",
+  },
+} as const;
+
+export type SeoTask = keyof typeof SEO_TASKS;
+
+const isSeoTask = (t: unknown): t is SeoTask => typeof t === "string" && t in SEO_TASKS;
 
 export type Scope = {
   /** Instagram & Facebook image posts a week (M codes); null = as usual. */
@@ -50,11 +97,15 @@ export type Scope = {
   };
   website: {
     mode: Mode;
-    /** Articles a week (B codes) when on; null = the writer's choice, 0 = none. */
+    /** The local SEO work this month, from SEO_TASKS. */
+    tasks: SeoTask[];
+    /** The areas and services the site should rank for: "Gurugram Sector 38, Dwarka; prostate, kidney stones". */
+    targets: string;
+    /** Pages built or optimised a week (W codes); null = the writer's choice. */
+    pagesPerWeek: number | null;
+    /** Articles a week (B codes); null = only where the work calls for one, 0 = none. */
     articlesPerWeek: number | null;
-    /** Tie the site to the Google profile: local pages, name/address/phone, map, reviews. */
-    forGbp: boolean;
-    /** What the website work is, in the team's words. */
+    /** Anything else about the website work, in the team's words. */
     notes: string;
   };
   podcast: {
@@ -77,7 +128,7 @@ export const EMPTY_SCOPE: Scope = {
   carousels: null,
   linkedin: { mode: "usual", postsPerWeek: null },
   gbp: { mode: "usual", postsPerWeek: null },
-  website: { mode: "usual", articlesPerWeek: null, forGbp: false, notes: "" },
+  website: { mode: "usual", tasks: [], targets: "", pagesPerWeek: null, articlesPerWeek: null, notes: "" },
   podcast: { mode: "usual", episodes: null, shortsPerWeek: null, notes: "" },
   extra: "",
   saved: "",
@@ -108,7 +159,15 @@ export function cleanScope(raw: unknown): Scope {
     carousels?: unknown;
     linkedin?: { mode?: unknown; postsPerWeek?: unknown };
     gbp?: { mode?: unknown; postsPerWeek?: unknown; website?: unknown; websiteNotes?: unknown };
-    website?: { mode?: unknown; articlesPerWeek?: unknown; forGbp?: unknown; notes?: unknown };
+    website?: {
+      mode?: unknown;
+      tasks?: unknown;
+      targets?: unknown;
+      pagesPerWeek?: unknown;
+      articlesPerWeek?: unknown;
+      forGbp?: unknown;
+      notes?: unknown;
+    };
     podcast?: { mode?: unknown; episodes?: unknown; shortsPerWeek?: unknown; notes?: unknown };
     extra?: unknown;
     saved?: unknown;
@@ -125,13 +184,20 @@ export function cleanScope(raw: unknown): Scope {
     carousels: count(r.carousels),
     linkedin: { mode: li, postsPerWeek: li === "on" ? count(r.linkedin?.postsPerWeek) : null },
     gbp: { mode: gb, postsPerWeek: gb === "on" ? count(r.gbp?.postsPerWeek) : null },
-    website: {
-      mode: wm,
-      articlesPerWeek: wm === "on" && !legacyWebsite ? count(r.website?.articlesPerWeek) : null,
-      forGbp: wm === "on" && (legacyWebsite || r.website?.forGbp === true),
-      notes:
-        wm === "on" ? String((legacyWebsite ? r.gbp?.websiteNotes : r.website?.notes) ?? "").trim() : "",
-    },
+    website: (() => {
+      if (wm !== "on") return { ...EMPTY_SCOPE.website, mode: wm };
+      // Earlier shapes: website work hung off GBP, then a "tie it to GBP" box.
+      const tasks = Array.isArray(r.website?.tasks) ? r.website.tasks.filter(isSeoTask) : [];
+      if ((legacyWebsite || r.website?.forGbp === true) && !tasks.includes("nap")) tasks.push("nap");
+      return {
+        mode: wm,
+        tasks: [...new Set(tasks)],
+        targets: String(r.website?.targets ?? "").trim(),
+        pagesPerWeek: count(r.website?.pagesPerWeek),
+        articlesPerWeek: legacyWebsite ? null : count(r.website?.articlesPerWeek),
+        notes: String((legacyWebsite ? r.gbp?.websiteNotes : r.website?.notes) ?? "").trim(),
+      };
+    })(),
     podcast: {
       mode: pm,
       episodes: pm === "on" ? count(r.podcast?.episodes) : null,
@@ -198,7 +264,7 @@ export async function earlierScope(client: string, month: string): Promise<{ mon
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** The short line the card shows: "5 posts/wk · LinkedIn 3/wk · GBP 2/wk · website, 1 article/wk + GBP · special work". */
+/** The short line the card shows: "5 posts/wk · LinkedIn 3/wk · GBP 2/wk · local SEO 2 pages/wk + 1 article/wk · special work". */
 export function scopeSummary(s: Scope): string {
   const parts: string[] = [];
   if (s.posts !== null) parts.push(`${plural(s.posts, "post")}/wk`);
@@ -211,8 +277,11 @@ export function scopeSummary(s: Scope): string {
   const gbp = onOff("GBP", s.gbp.mode, s.gbp.postsPerWeek);
   if (gbp) parts.push(gbp);
   if (s.website.mode === "on") {
-    const articles = s.website.articlesPerWeek ? `, ${plural(s.website.articlesPerWeek, "article")}/wk` : "";
-    parts.push(`website${articles}${s.website.forGbp ? " + GBP pages" : ""}`);
+    const bits = [
+      s.website.pagesPerWeek ? `${plural(s.website.pagesPerWeek, "page")}/wk` : "",
+      s.website.articlesPerWeek ? `${plural(s.website.articlesPerWeek, "article")}/wk` : "",
+    ].filter(Boolean);
+    parts.push(`local SEO${bits.length ? ` ${bits.join(" + ")}` : ""}`);
   } else if (s.website.mode === "off") {
     parts.push("no website");
   }
@@ -266,21 +335,29 @@ export function scopeForPrompt(s: Scope, month: string): string {
 
   const w = s.website;
   if (w.mode === "off") {
-    lines.push(`- Website: off. No website channel, articles or page work this month.`);
+    lines.push(`- Website: off. No website or local SEO work and no articles this month.`);
   } else if (w.mode === "usual") {
     lines.push(`- Website: as usual. Keep whatever the earlier plans do with it.`);
   } else {
+    const tasks = w.tasks.length
+      ? `The local SEO work agreed: ${w.tasks.map((t) => `${SEO_TASKS[t].label.toLowerCase()} — ${SEO_TASKS[t].brief}`).join("; ")}.`
+      : `No list of tasks was ticked: plan the local SEO work the library shows the site most needs, and say why.`;
     lines.push(
-      `- Website: on. Plan a "Website" channel with dated steps in its checklist.` +
+      `- Website: on, and the work is local SEO — making the site rank in local search and agree with the ` +
+        `Google Business Profile — not only publishing articles. Plan a "Website" channel with dated steps in ` +
+        `its checklist. ${tasks}` +
+        (w.targets ? ` The areas and services to rank for: ${w.targets}.` : ` Take the areas and services to rank for from the library; where it does not say, ask the client for them first.`) +
+        ` Each page built or changed, and each piece of local SEO work, is a W… asset whose brief says what ` +
+        `changes and where, with a LOCAL SEO field giving the search phrase, the area and the page, and DONE ` +
+        `WHEN saying how it is checked live.` +
+        (w.pagesPerWeek !== null && w.pagesPerWeek > 0
+          ? ` Exactly ${w.pagesPerWeek} W… asset${w.pagesPerWeek === 1 ? "" : "s"} in every week.`
+          : "") +
         (w.articlesPerWeek !== null && w.articlesPerWeek > 0
-          ? ` Exactly ${w.articlesPerWeek} article${w.articlesPerWeek === 1 ? "" : "s"} published in every week (asset codes B…), each with a SEO field.`
+          ? ` And exactly ${w.articlesPerWeek} article${w.articlesPerWeek === 1 ? "" : "s"} published in every week (asset codes B…), each answering a question local buyers search for, with a SEO field and a link to the service page it supports.`
           : w.articlesPerWeek === 0
             ? ` No articles this month.`
-            : ` Articles (asset codes B…) only if the work below or the library calls for them.`) +
-        ` Each page built or changed is a W… asset: what changes, where, and how it is checked live.` +
-        (w.forGbp
-          ? ` Tie the site to the Google Business Profile: the same name, address and phone on both, a page for each main service and area the profile names, the map and reviews link on the site, the profile linked to the right page; give those W… assets a LOCAL SEO field.`
-          : "") +
+            : ` Articles (B…) only where the local SEO work needs one.`) +
         (w.notes ? ` What the team wants done: ${w.notes}` : ""),
     );
   }
@@ -359,6 +436,9 @@ export function scopeProblems(p: Plan, s: Scope, weeks: PlanWeek[]): string[] {
   }
   if (s.gbp.mode === "on" && s.gbp.postsPerWeek !== null) {
     checks.push({ kind: "gbp", n: s.gbp.postsPerWeek, what: "GBP posts" });
+  }
+  if (s.website.mode === "on" && s.website.pagesPerWeek !== null) {
+    checks.push({ kind: "website", n: s.website.pagesPerWeek, what: "website pages / local SEO items" });
   }
   if (s.website.mode === "on" && s.website.articlesPerWeek !== null) {
     checks.push({ kind: "articles", n: s.website.articlesPerWeek, what: "articles" });

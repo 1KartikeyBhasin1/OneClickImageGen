@@ -295,6 +295,18 @@ their own code, B, so they can be counted apart from page work (W);
 page change each are. Scopes saved in the first shape are read into the new
 one.
 
+**Website means local SEO.** The agency's website work is mostly making
+the site rank locally, not publishing blogs, so the Website section became
+"Website & local SEO": tick the work (service and area pages, on-page SEO,
+matching the Google profile's name/address/phone/map/reviews, schema, speed
+and mobile, local listings, Search Console and tracking — the list is
+`SEO_TASKS` in `src/plans/scope.ts`), name the areas and services to rank
+for, and set pages worked a week (W, counted) and articles a week (B,
+counted). Each W brief carries a LOCAL SEO field — phrase, area, page — and a
+DONE WHEN checked live; the doctrine orders the work foundations first
+(tracking and name/address/phone, then pages, then the articles that link to
+them). The old "tie it to GBP" box reads as the name/address/phone task.
+
 **And the podcast.** Some clients have a podcast that goes up on YouTube
 (Prometrix's "The Doctor Is In"). The scope has Podcast & YouTube: as usual /
 on / off, episodes in the month — counted by the month, since a podcast is

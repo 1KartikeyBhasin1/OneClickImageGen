@@ -1,7 +1,7 @@
 import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { MODELS } from "../config.ts";
-import { pdfBlock, structured, type Usage } from "../providers/anthropic.ts";
+import { ClaudeStageError, pdfBlock, structured, type Usage } from "../providers/anthropic.ts";
 import {
   addDays,
   day,
@@ -54,7 +54,9 @@ const HISTORY = 4;
  * A month is four or five weeks of briefs, so the answer is long. Sonnet
  * writes up to 64k; the thinking at high effort comes out of the same budget.
  */
-const MAX_TOKENS = 64_000;
+// Sonnet 5.5's ceiling. A month with a big scope (five channels, 40+ briefs)
+// passed 64k with thinking included and came back cut off.
+const MAX_TOKENS = 128_000;
 
 /** How far before the month a client input or a prep step may be dated. */
 const LEAD_DAYS = 10;
@@ -239,14 +241,24 @@ export async function generatePlan(opts: {
         `to answer it. Do not mention the rejection in the plan.`
       : "");
 
-  const { data, usage } = await structured({
-    schema: Plan,
-    model: opts.model ?? MODELS.worker,
-    effort: "high",
-    maxTokens: MAX_TOKENS,
-    system: [{ text: doctrine, cache: true }],
-    content,
-  });
+  const what = opts.rejected ? "rewrite" : "generate";
+  let data: Plan, usage: Usage;
+  try {
+    ({ data, usage } = await structured({
+      schema: Plan,
+      model: opts.model ?? MODELS.worker,
+      effort: "high",
+      maxTokens: MAX_TOKENS,
+      system: [{ text: doctrine, cache: true }],
+      content,
+    }));
+  } catch (err) {
+    // A failed call is still billed: put it in the ledger so the spend is true.
+    if (err instanceof ClaudeStageError && err.usage) {
+      await logSpend(opts.client, month, `${what} (failed)`, opts.model ?? MODELS.worker, err.usage);
+    }
+    throw err;
+  }
 
   // The month and its weeks are facts the caller gave, not the model's to pick.
   const plan: Plan = {
@@ -267,7 +279,7 @@ export async function generatePlan(opts: {
   }
 
   const file = await savePlan(opts.client, plan);
-  await logSpend(opts.client, month, opts.rejected ? "rewrite" : "generate", opts.model ?? MODELS.worker, usage);
+  await logSpend(opts.client, month, what, opts.model ?? MODELS.worker, usage);
   return { plan, file, usage, problems };
 }
 
