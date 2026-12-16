@@ -28,7 +28,7 @@
     {
       "start": "2027-01-25",
       "end": "2027-01-31",
-      "theme": "Make yes easy: five steps, three questions, who taught you"
+      "theme": "Your first job on the app: what to have ready, what comes after you accept, how a job closes"
     }
   ],
   "campaign": {
@@ -149,7 +149,7 @@
           }
         },
         {
-          "task": "Design Image 7 and Image 8 (registration steps confirmed by the client first)",
+          "task": "Design Image 7 and Image 8 (registration steps and job steps confirmed by the client first)",
           "when": {
             "dates": [
               "2027-01-18",
@@ -348,7 +348,7 @@
   "creative": {
     "headline": "Are you a Groundwater Expert?",
     "subline": "Then Jaladhaara Expert is the app for you.",
-    "body": "Groundwater survey professionals are skilled, experienced and usually invisible. Their work travels by word of mouth, and word of mouth stops at the people who already know them. They know their field better than any ad does, so the month never explains it back to them. Each creative takes one problem they will recognise, shows what changes, and asks once. Week 1 asks the question and names the quiet weeks. Week 2 is about being read before being called: the name, the kit, the calendar that stays theirs. Week 3 goes past the home district and shows what a customer reads on a profile. Week 4 makes saying yes easy: the five registration steps, three honest questions, and who to tell. The landowner appears only as the person who needs a survey, never as the reader. Real fieldwork from one shoot carries the photographs and reels.",
+    "body": "Groundwater survey professionals are skilled, experienced and usually invisible. Their work travels by word of mouth, and word of mouth stops at the people who already know them. They know their field better than any ad does, so the month never explains it back to them. Each creative takes one problem they will recognise, shows what changes, and asks once. Week 1 asks the question and names the quiet weeks. Week 2 is about being read before being called: the name, the kit, the calendar that stays theirs. Week 3 goes past the home district and shows what a customer reads on a profile. Week 4 is the first job on the app: what to have ready to register, what comes after a request is accepted, and how a finished job is closed. The landowner appears only as the person who needs a survey, never as the reader. Real fieldwork from one shoot carries the photographs and reels.",
     "rules": [
       {
         "label": "LAYOUT",
@@ -786,7 +786,7 @@
     {
       "code": "M8",
       "label": "Image 8",
-      "title": "Three questions before you register",
+      "title": "Accepted. Now what? The job card, the report, the job closed",
       "when": {
         "dates": [
           "2027-01-28"
@@ -799,15 +799,15 @@
       "fields": [
         {
           "label": "VISUAL",
-          "text": "4:5. A narrow real photograph strip from the shoot across the top: instrument case and cable on a tailgate in daylight. Below, three serif questions each with a small-sans answer beneath, separated by thin ochre rules. Large ochre button at the foot."
+          "text": "4:5. A narrow real photograph strip from the shoot across the top: instrument case and cable on a vehicle tailgate in daylight, no phone screen visible. Below, the serif line, then three small-sans rows each with a short ochre numeral and thin ochre rules between them. Large ochre button at the foot."
         },
         {
           "label": "ON-IMAGE",
-          "text": "Three questions before you register. / Do I need my own instruments? Jaladhaara wants professionals who own their instruments and have field experience. / Does Jaladhaara employ me? No. You stay independent and choose when to accept bookings. / Can I choose where I work? Yes. You set your service districts and your rates. / Jaladhaara Expert / Button: Join as a Jaladhaara Expert"
+          "text": "Accepted. Now what? / 1 Open the job card: the plot and the slot / 2 Do the survey your way, then upload your report / 3 Close the job. Get paid. / Jaladhaara Expert / Button: Join as a Jaladhaara Expert"
         },
         {
           "label": "CAPTION",
-          "text": "The three questions surveyors ask first, answered plainly. If you own your instruments and have field experience, Jaladhaara Expert is for you. Register on the Jaladhaara Expert app."
+          "text": "A request comes in, you accept it, and the job card holds the plot and the slot. When the survey is done you upload your report and close the job on the app. The survey itself stays yours. Register on the Jaladhaara Expert app."
         },
         {
           "label": "CTA",
@@ -815,15 +815,15 @@
         },
         {
           "label": "GUARDRAIL",
-          "text": "Answers are the client brief's own. The client confirms all three before design. No answer adds a figure, fee or commission."
+          "text": "The three steps are the surveyor journey in the client's deck: open the job card, upload the report, close the job, get paid. The client confirms them before design. No amounts, payment timing, commission or turnaround. No screen drawn, no report heading or finding shown, and nothing implies what a survey will find."
         }
       ],
-      "doneWhen": "Approved at the 2027-01-22 sitting with the client's confirmation of the three answers on file. Live on 2027-01-28 at 19:00. Post logged."
+      "doneWhen": "Approved at the 2027-01-22 sitting with the client's confirmation of the three job steps on file. Live on 2027-01-28 at 19:00. The photograph is from the shoot and shows no readable screen. Post logged."
     },
     {
       "code": "R4",
       "label": "Reel 4",
-      "title": "Who taught you to read the ground?",
+      "title": "Cable in. Case shut. Report up.",
       "when": {
         "dates": [
           "2027-01-31"
@@ -832,27 +832,27 @@
         "time": "18:00"
       },
       "platform": "IG + FB",
-      "metric": "Shares + comments",
+      "metric": "Views to the end + shares",
       "fields": [
         {
           "label": "IDEA",
-          "text": "Every surveyor learned from someone. The reel asks the question and asks viewers to tag that person. It brings in colleagues, and the one action stays the same."
+          "text": "The end of a survey day, from the surveyor's side. The cable comes in, the case closes, the report goes up and the job is closed from the tailgate. The work is done on site and the paperwork does not follow them home."
         },
         {
           "label": "FORMAT",
-          "text": "9:16, about 20 s, real footage of two professionals from the shoot. Captions burned in, no voice-over, field sound."
+          "text": "9:16, about 20 s, real footage from the field shoot. Captions burned in, no voice-over, field sound, music only on the end card."
         },
         {
           "label": "SHOTS",
-          "text": "1. Two surveyors at an open plot, one handing the other a cable reel. 2. A close on hands seating an electrode together. 3. The second surveyor alone, taking a reading with the meter, display not readable. 4. A wide of both walking the cable line in sun. 5. A hand holding a phone at the plot, screen turned away. Hold."
+          "text": "1. A surveyor reels the electrode cable in across the plot in low sun. 2. Hands pull an electrode and wipe it. 3. The instrument case is latched shut on the tailgate. 4. The surveyor sits on the tailgate with a phone, screen turned away or under glare, thumb moving. 5. A wide of the vehicle pulling away from the plot. Final hold on a phone laid on the closed case, screen dark."
         },
         {
           "label": "ON-SCREEN",
-          "text": "Who taught you to read the ground? / Tag them. / Then make sure the next customer can find you too. / Jaladhaara Expert / Button: Join as a Jaladhaara Expert"
+          "text": "Cable in. / Case shut. / Report up. / Job closed. / Jaladhaara Expert / Button: Join as a Jaladhaara Expert"
         },
         {
           "label": "CAPTION",
-          "text": "Somebody taught you to read the ground. Tag them below. And if you own your instruments and have the field experience, put your practice on Jaladhaara Expert, where people looking for a survey can find it. Find the app on Google Play."
+          "text": "The survey is yours. On Jaladhaara Expert, the job card, the report upload and closing the job happen on the same app, so a survey day can end at the plot. Find the app on Google Play and register."
         },
         {
           "label": "CTA",
@@ -860,10 +860,14 @@
         },
         {
           "label": "GUARDRAIL",
-          "text": "The two people are real professionals from the shoot. The reel makes no claim about who taught whom. No reading or result legible. Replies to the tag are answered by the account, with no promise of any kind."
+          "text": "No instrument reading, report page or finding legible, and no water shown. No readable phone interface. The only app steps named are upload the report and close the job, as the client's deck gives them. No payment amount or timing. Real professional with signed consent, no stock."
+        },
+        {
+          "label": "END",
+          "text": "The end card holds the app name and button on paper, with ochre only."
         }
       ],
-      "doneWhen": "Approved at the 2027-01-29 sitting. Live on 2027-01-31 at 18:00. Both consents on file. Post logged and the first day's tags and comments noted for the February plan."
+      "doneWhen": "Approved at the 2027-01-29 sitting. Live on 2027-01-31 at 18:00 with captions burned in and no voice-over. Consent on file for the person filmed. No phone screen readable in any frame, checked by the approver. Post logged and the first day's comments noted for the February plan."
     }
   ],
   "neededFromClient": [
@@ -898,7 +902,7 @@
       }
     },
     {
-      "item": "Confirmation that the five registration steps and documents in Image 7 match the live Expert app, and that the three answers in Image 8 are right",
+      "item": "Confirmation that the five registration steps and documents in Image 7 match the live Expert app, and that the three job steps in Image 8 (job card, report upload, close the job and get paid) match it too",
       "when": {
         "dates": [
           "2027-01-14"
