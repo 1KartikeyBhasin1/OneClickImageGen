@@ -5,9 +5,8 @@ import { addMonths, formatWhen, monthName, monthOf, toIso, weeksOfMonth } from "
 import { feedbackFor, planStatus } from "@/plans/feedback.ts";
 import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
-import { loadAgency } from "@/plans/render.ts";
 import type { Plan } from "@/plans/schema.ts";
-import { clientDir, listClients, listPlans, loadPlan, planPath, readClientInfo } from "@/plans/store.ts";
+import { clientDir, listClients, listPlans, loadPlan, planPath, readClientInfo, readSkipped } from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
 
 /**
@@ -57,7 +56,7 @@ function weekSummary(p: Plan): PlanSummary["weeks"] {
 }
 
 export default async function Home() {
-  const [clients, agency] = await Promise.all([listClients(), loadAgency()]);
+  const [clients, skipped] = await Promise.all([listClients(), readSkipped()]);
   const rows: ClientRow[] = [];
   for (const key of clients) {
     const [keys, spend, feedback, sources, uploaded, info, scoped] = await Promise.all([
@@ -126,8 +125,17 @@ export default async function Home() {
       <header className="pl-top">
         <div className="pl-top-inner">
           <div className="pl-brand">
-            <span className="pl-mark">{agency.wordmark}</span>
-            <span className="pl-mark-suffix">{agency.wordmarkSuffix}</span>
+            <span className="pl-logo" role="img" aria-label="Prometrix">
+              <span className="pl-logo-pro">Pro</span>
+              <span className="pl-logo-teal">met</span>
+              <span className="pl-logo-bars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="pl-logo-teal">rix</span>
+            </span>
             <span className="pl-brand-sep" aria-hidden="true" />
             <span className="pl-brand-title">Monthly plans</span>
           </div>
@@ -138,7 +146,7 @@ export default async function Home() {
       </header>
 
       <main className="pl-main">
-        <PlansBoard clients={rows} defaultMonth={nextMonth} />
+        <PlansBoard clients={rows} defaultMonth={nextMonth} skipped={skipped} />
       </main>
     </div>
   );

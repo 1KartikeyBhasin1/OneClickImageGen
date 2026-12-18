@@ -65,6 +65,153 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
+/**
+ * The window "Write N plans" opens: every client without a plan this month, ticked if this
+ * month's batch writes them. Nothing changes until Write (or Save) is pressed; Cancel leaves
+ * the month as it was. An unticked client is skipped for this month only, saved for the team.
+ */
+function WritePicker({
+  label,
+  clients,
+  skipped,
+  onCancel,
+  onSave,
+  onWrite,
+}: {
+  label: string;
+  clients: ClientRow[];
+  skipped: Set<string>;
+  onCancel: () => void;
+  /** Keep the ticks for this month without writing anything. */
+  onSave: (skip: string[]) => void;
+  /** Keep the ticks, then write every ticked client. */
+  onWrite: (skip: string[]) => void;
+}) {
+  const dialogRef = useDialogFocus();
+  const keys = clients.map((c) => c.key);
+  const [skip, setSkip] = useState<Set<string>>(() => new Set(keys.filter((k) => skipped.has(k))));
+  const ticked = keys.length - skip.size;
+  // Skips for clients who already have this month's plan are kept as they are.
+  const full = () => [...[...skipped].filter((k) => !keys.includes(k)), ...skip].sort();
+  const changed = keys.some((k) => skip.has(k) !== skipped.has(k));
+
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [onCancel]);
+
+  const flip = (key: string, on: boolean) =>
+    setSkip((s) => {
+      const next = new Set(s);
+      if (on) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  const low = (ticked * 0.15).toFixed(2);
+  const high = (ticked * 0.35).toFixed(2);
+
+  return (
+    <div className="pl-modal-back" role="presentation" onClick={onCancel}>
+      <div
+        className="pl-modal pl-write"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pl-write-title"
+        ref={dialogRef}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="pl-modal-head">
+          <div>
+            <div className="pl-eyebrow">Write plans</div>
+            <h2 id="pl-write-title">Write {label}</h2>
+          </div>
+          <button type="button" className="pl-arrow" aria-label="Close" onClick={onCancel}>
+            ×
+          </button>
+        </header>
+        <p className="pl-modal-lede">
+          Tick the clients to write this month. Untick anyone taking {label.split(" ")[0]} off: they are skipped for{" "}
+          {label} only and are back next month. Saved for the whole team.
+        </p>
+
+        <div className="pl-write-bar">
+          <strong>
+            {ticked} of {clients.length} selected
+          </strong>
+          <span>
+            <button type="button" className="pl-link" disabled={skip.size === 0} onClick={() => setSkip(new Set())}>
+              Select all
+            </button>
+            <button
+              type="button"
+              className="pl-link"
+              disabled={skip.size === keys.length}
+              onClick={() => setSkip(new Set(keys))}
+            >
+              Clear
+            </button>
+          </span>
+        </div>
+
+        <ul className="pl-write-list">
+          {clients.map((c) => {
+            const on = !skip.has(c.key);
+            return (
+              <li key={c.key} className={on ? "" : "is-off"}>
+                <label>
+                  <input type="checkbox" checked={on} onChange={(e) => flip(c.key, e.target.checked)} />
+                  <span className="pl-avatar" aria-hidden="true">
+                    {initials(c.name)}
+                  </span>
+                  <span className="pl-write-who">
+                    <b>{c.name}</b>
+                    <small>{on ? c.descriptor : `Skipped for ${label}`}</small>
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+
+        <footer className="pl-modal-foot">
+          <span className="pl-hint">
+            {ticked === 0
+              ? "Tick at least one client to write."
+              : `One Claude call each: about ${ticked * 2}–${ticked * 3} minutes and $${low}–${high} in all.`}
+          </span>
+          <span className="pl-spacer" />
+          <button type="button" className="pl-btn pl-btn-ghost" onClick={onCancel}>
+            Cancel
+          </button>
+          {changed ? (
+            <button type="button" className="pl-btn pl-btn-secondary" onClick={() => onSave(full())}>
+              Save without writing
+            </button>
+          ) : null}
+          <button type="button" className="pl-btn pl-btn-primary" disabled={ticked === 0} onClick={() => onWrite(full())}>
+            Write {ticked} plan{ticked === 1 ? "" : "s"}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/** Lower case, accents dropped, punctuation and dashes turned into single spaces. */
+function fold(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
 function monthLabel(key: string): string {
   const [y, m] = key.split("-").map(Number) as [number, number];
   return `${MONTHS[m - 1]} ${y}`;
@@ -153,7 +300,16 @@ function ChannelIcons({ name }: { name: string }) {
   );
 }
 
-export default function PlansBoard({ clients, defaultMonth }: { clients: ClientRow[]; defaultMonth: string }) {
+export default function PlansBoard({
+  clients,
+  defaultMonth,
+  skipped: savedSkipped,
+}: {
+  clients: ClientRow[];
+  defaultMonth: string;
+  /** Clients left out of a month's batch, by month: { "2027-01": ["kreo-health"] }. */
+  skipped: Record<string, string[]>;
+}) {
   const router = useRouter();
   const [month, setMonth] = useState(defaultMonth);
   const label = useMemo(() => monthLabel(month), [month]);
@@ -166,6 +322,11 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
   const [batch, setBatch] = useState(false);
   const [sourcesOf, setSourcesOf] = useState<ClientRow | null>(null);
   const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
+  const [skipped, setSkipped] = useState(savedSkipped);
+  const [picking, setPicking] = useState(false);
+  const [skipError, setSkipError] = useState("");
+  useEffect(() => setSkipped(savedSkipped), [savedSkipped]);
   const [scopeOf, setScopeOf] = useState<ClientRow | null>(null);
   // A client just added: their Sources open once the refreshed list has them.
   const [openAfter, setOpenAfter] = useState<string | null>(null);
@@ -182,10 +343,26 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
   const planOf = (c: ClientRow) => c.plans.find((p) => p.key === month);
   const written = clients.filter((c) => planOf(c));
   const missing = clients.filter((c) => !planOf(c));
+  // Clients paused for this month: left out of the top button, back by themselves next month.
+  const skipSet = new Set(skipped[month] ?? []);
+  const skippedNow = missing.filter((c) => skipSet.has(c.key));
+  const toWrite = missing.filter((c) => !skipSet.has(c.key));
+  const due = clients.length - skippedNow.length;
   const approved = written.filter((c) => planOf(c)?.status?.verdict === "approved");
   const awaiting = written.length - approved.length;
   const monthSpend = clients.reduce((sum, c) => sum + (planOf(c)?.spentUsd ?? 0), 0);
   const busy = batch || Object.values(work).some((w) => w.kind === "writing");
+  // Search: every word typed must appear in the client's name, what they do, their folder
+  // name, or this month's headline or campaign. "rightstep" also finds "Right Step".
+  const words = fold(query).split(" ").filter(Boolean);
+  const shown = words.length
+    ? clients.filter((c) => {
+        const plan = planOf(c);
+        const hay = fold([c.name, c.descriptor, c.key, plan?.headline, plan?.campaign].join(" "));
+        const tight = hay.replace(/ /g, "");
+        return words.every((w) => hay.includes(w) || tight.includes(w));
+      })
+    : clients;
 
   function setFor(c: ClientRow, w: Work): void {
     setWork((s) => ({ ...s, [c.key]: w }));
@@ -242,11 +419,28 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
     router.refresh();
   }
 
-  async function writeAll(): Promise<void> {
+  /** Save the month's skips from the Write window, then write every client not skipped. */
+  async function writeChosen(skip: string[]): Promise<void> {
+    setPicking(false);
+    const chosen = missing.filter((c) => !skip.includes(c.key));
     setBatch(true);
-    for (const c of missing) await write(c);
+    await saveSkipped(skip);
+    for (const c of chosen) await write(c);
     setBatch(false);
     router.refresh();
+  }
+
+  /** Save which clients this month's batch leaves out. Shown at once, put back if the save fails. */
+  async function saveSkipped(next: string[]): Promise<void> {
+    const before = skipped[month] ?? [];
+    setSkipped((s) => ({ ...s, [month]: next }));
+    setSkipError("");
+    try {
+      await post("/api/plans/skipped", { month, clients: next });
+    } catch (err) {
+      setSkipped((s) => ({ ...s, [month]: before }));
+      setSkipError(`Could not save: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   /** Delete a client who has left, for good. */
@@ -274,11 +468,11 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
         <div className="pl-hero-month">
           <div className="pl-eyebrow">Plans for</div>
           <div className="pl-month-nav">
-            <button type="button" className="pl-arrow" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
+            <button type="button" className="pl-arrow" aria-label="Previous month" onClick={() => setMonth((m) => shiftMonth(m, -1))}>
               ‹
             </button>
             <h1 className="pl-month">{label}</h1>
-            <button type="button" className="pl-arrow" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}>
+            <button type="button" className="pl-arrow" aria-label="Next month" onClick={() => setMonth((m) => shiftMonth(m, 1))}>
               ›
             </button>
             <input
@@ -298,36 +492,83 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
               </button>
               <p className="pl-hint">Give their name and link their files; the first plan is written from those.</p>
             </>
-          ) : missing.length === 0 && !batch ? (
+          ) : toWrite.length === 0 && !batch ? (
             // Nothing left to write: a status, not a button that cannot be pressed.
             <>
               <div className="pl-done">
                 <span className="pl-done-tick" aria-hidden="true">✓</span>
-                All {clients.length} plans written for {label}
+                {skippedNow.length
+                  ? `All ${written.length} due plans written for ${label}`
+                  : `All ${clients.length} plans written for ${label}`}
               </div>
-              <p className="pl-hint">Review each plan below: approve it, or reject it with a reason to have it rewritten.</p>
+              <p className="pl-hint">
+                {skippedNow.length
+                  ? `Skipped this month: ${skippedNow.map((c) => c.name).join(", ")}. `
+                  : ""}
+                Review each plan below: approve it, or reject it with a reason to have it rewritten.
+              </p>
+              {skippedNow.length ? (
+                <button
+                  type="button"
+                  className="pl-link pl-pick-link"
+                  aria-haspopup="dialog"
+                  onClick={() => setPicking(true)}
+                >
+                  Choose clients for {label.split(" ")[0]}
+                </button>
+              ) : null}
             </>
           ) : (
             <>
-              <button type="button" className="pl-btn pl-btn-primary" disabled={busy} onClick={() => void writeAll()}>
-                {batch ? "Writing…" : `Write ${missing.length} missing plan${missing.length === 1 ? "" : "s"}`}
+              <button
+                type="button"
+                className="pl-btn pl-btn-primary pl-write-open"
+                disabled={busy}
+                aria-haspopup="dialog"
+                onClick={() => setPicking(true)}
+              >
+                {batch ? "Writing…" : `Write ${toWrite.length} plan${toWrite.length === 1 ? "" : "s"}…`}
               </button>
               <p className="pl-hint">
-                Writes {label} for every client without one. One Claude call each, about 2–3 minutes and
-                $0.15–0.35.
+                Writes {label} for{" "}
+                {skippedNow.length
+                  ? `${toWrite.length} of the ${missing.length} clients without one; ${skippedNow.length} skipped this month.`
+                  : "every client without one."}{" "}
+                One Claude call each, about 2–3 minutes and $0.15–0.35.
               </p>
             </>
           )}
+          {skipError ? (
+            <p className="pl-bad" role="alert">
+              {skipError}
+            </p>
+          ) : null}
         </div>
       </section>
+
+      {picking && missing.length > 0 ? (
+        <WritePicker
+          label={label}
+          clients={missing}
+          skipped={skipSet}
+          onCancel={() => setPicking(false)}
+          onSave={(skip) => {
+            setPicking(false);
+            void saveSkipped(skip);
+          }}
+          onWrite={(skip) => void writeChosen(skip)}
+        />
+      ) : null}
 
       <section className="pl-stats" aria-label="This month">
         <div className="pl-stat">
           <span className="pl-stat-n">
             {written.length}
-            <small>/{clients.length}</small>
+            <small>/{due}</small>
           </span>
-          <span className="pl-stat-k">Written</span>
+          <span className="pl-stat-k">
+            Written{skippedNow.length ? ` · ${skippedNow.length} skipped` : ""}
+          </span>
         </div>
         <div className="pl-stat">
           <span className="pl-stat-n">{awaiting}</span>
@@ -342,28 +583,72 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
           <span className="pl-stat-k">Spent this month</span>
         </div>
         <div className="pl-progress" aria-hidden="true">
-          <span style={{ width: `${clients.length ? (approved.length / clients.length) * 100 : 0}%` }} className="pl-progress-ok" />
-          <span style={{ width: `${clients.length ? (awaiting / clients.length) * 100 : 0}%` }} className="pl-progress-wait" />
+          <span style={{ width: `${due ? Math.min(100, (approved.length / due) * 100) : 0}%` }} className="pl-progress-ok" />
+          <span style={{ width: `${due ? Math.min(100, (awaiting / due) * 100) : 0}%` }} className="pl-progress-wait" />
         </div>
       </section>
 
       <div className="pl-grid-head">
         <h2>
-          Clients <span>{clients.length}</span>
+          Clients{" "}
+          <span>{shown.length === clients.length ? clients.length : `${shown.length} of ${clients.length}`}</span>
         </h2>
-        <button type="button" className="pl-btn pl-btn-secondary" onClick={() => setAdding(true)}>
-          + Add client
-        </button>
+        <div className="pl-grid-tools">
+          <div className="pl-search">
+            <svg className="pl-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" />
+              <path d="M12.6 12.6 17 17" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query) {
+                  e.preventDefault();
+                  setQuery("");
+                }
+              }}
+              placeholder="Search clients"
+              aria-label="Search clients by name, business or this month's headline"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <button type="button" className="pl-btn pl-btn-secondary" onClick={() => setAdding(true)}>
+            + Add client
+          </button>
+        </div>
       </div>
 
+      {shown.length === 0 && clients.length > 0 ? (
+        <div className="pl-search-empty" role="status">
+          <p>
+            No client matches <strong>“{query.trim()}”</strong>.
+          </p>
+          <button type="button" className="pl-btn pl-btn-secondary" onClick={() => setQuery("")}>
+            Clear search
+          </button>
+        </div>
+      ) : null}
+
       <section className="pl-grid">
-        {clients.map((c) => {
+        {shown.map((c) => {
           const plan = planOf(c);
           const w = work[c.key] ?? { kind: "idle" };
           const isMonthPlan = plan?.kind === "month";
           const approvedNow = plan?.status?.verdict === "approved";
           const history = c.plans.filter((p) => p.key !== month).reverse();
-          const state = w.kind === "writing" ? "working" : !plan ? "none" : approvedNow ? "approved" : "review";
+          const state =
+            w.kind === "writing"
+              ? "working"
+              : !plan
+                ? skipSet.has(c.key)
+                  ? "skipped"
+                  : "none"
+                : approvedNow
+                  ? "approved"
+                  : "review";
 
           return (
             <article key={c.key} className={`pl-card is-${state}`}>
@@ -380,6 +665,8 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                     ? "Working"
                     : state === "none"
                       ? "Not written"
+                      : state === "skipped"
+                        ? "Skipped this month"
                       : state === "approved"
                         ? "Approved"
                         : plan!.rejections > 0
@@ -619,13 +906,15 @@ export default function PlansBoard({ clients, defaultMonth }: { clients: ClientR
                   {history.length > 0 ? (
                     <span className="pl-earlier">
                       Earlier:{" "}
-                      {history.slice(0, 3).map((p, i) => (
+                      {/* The comma sits after each link: each is its own flex item, and a
+                          leading ", " would lose its space and print "2027 ,December". */}
+                      {history.slice(0, 3).map((p, i, shown3) => (
                         <span key={p.key}>
-                          {i > 0 ? ", " : ""}
                           <a href={`/api/plans/${c.key}/${p.key}`} target="_blank" rel="noreferrer" title={`Open the ${p.label} plan: ${p.headline}`}>
                             {p.label}
                             {p.status ? (p.status.verdict === "approved" ? " ✓" : "") : ""}
                           </a>
+                          {i < shown3.length - 1 ? "," : ""}
                         </span>
                       ))}
                     </span>

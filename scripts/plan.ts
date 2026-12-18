@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { addMonths, isMonthKey, monthName, monthOf, periodKey, toIso } from "../src/plans/dates.ts";
 import { renderPlan } from "../src/plans/render.ts";
-import { isPlanKey, listClients, listPlans, loadPlan, savePdf } from "../src/plans/store.ts";
+import { isPlanKey, listClients, listPlans, loadPlan, savePdf, setSkipped, skippedFor } from "../src/plans/store.ts";
 
 /**
  * Monthly plans, from the terminal.
@@ -44,6 +44,12 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf } from "../src/pla
  *       what has been agreed for the month, channel by channel, and special
  *       work. A count of "usual" clears it. The plan must meet it. Without
  *       flags, shows the month's scope. Free. Same as Scope on the page.
+ *
+ *   npm run plan -- skip kreo-health [--month 2027-01]
+ *   npm run plan -- unskip kreo-health [--month 2027-01]
+ *       leave a client out of that month's "next all" (and the page's top
+ *       button) while they pause, or put them back. One month only; kept for
+ *       the team in plans/skipped.json. Naming the client still writes it. Free.
  *
  *   npm run plan -- remove <client> --yes
  *       a client who has left: their folder in plans/ is deleted for good —
@@ -154,6 +160,24 @@ async function main(): Promise<void> {
       return;
     }
 
+    case "skip":
+    case "unskip": {
+      // Leave a client out of one month's "next all" (and the page's top button), or put them back.
+      if (!target || target.startsWith("--")) throw new Error(`Usage: plan ${command} <client> [--month 2027-01]`);
+      const client = (await clientsFor(target))[0]!;
+      const month = flag(args, "month") ?? addMonths(monthOf(toIso(new Date())), 1);
+      if (!isMonthKey(month)) throw new Error(`--month is YYYY-MM, e.g. 2027-01.`);
+      const now = await skippedFor(month);
+      const list = await setSkipped(
+        month,
+        command === "skip" ? [...now, client] : now.filter((c) => c !== client),
+      );
+      console.log(
+        `${monthName(month)}: ${list.length ? `skipping ${list.join(", ")}` : "no client skipped"}.`,
+      );
+      return;
+    }
+
     case "remove": {
       if (!target) throw new Error("Usage: plan remove <client> --yes");
       const plans = await listPlans(target);
@@ -192,7 +216,15 @@ async function main(): Promise<void> {
       if (!isMonthKey(month)) throw new Error(`--month is YYYY-MM, e.g. 2027-01.`);
       const note = flag(args, "note");
       const again = args.includes("--again");
-      const clients = await clientsFor(target);
+      let clients = await clientsFor(target);
+      if (target === "all") {
+        // Clients paused for this month are left out of "all"; naming one still writes it.
+        const skipped = await skippedFor(month);
+        if (skipped.length) {
+          console.log(`Skipping for ${monthName(month)}: ${skipped.join(", ")} (plan unskip <client> to include).`);
+          clients = clients.filter((c) => !skipped.includes(c));
+        }
+      }
       if (note && clients.length > 1) {
         throw new Error("A --note is for one client. Put standing notes in plans/<client>/notes.md.");
       }

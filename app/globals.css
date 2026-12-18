@@ -1280,30 +1280,30 @@ pre {
  */
 
 body:has(.pl) {
-  background: #ecebe7;
+  background: #f0f8fb;
   color-scheme: light;
 }
 
 .pl {
   /* Dealt by tasteskill for an agency: stone ground, dark ink, one blueprint-blue accent.
      --pl-navy keeps its name for the many rules that use it; it is the ink now. */
-  --pl-navy: #26251e;
-  --pl-navy-2: #3b3a32;
-  --pl-accent: #2456d6;
-  --pl-accent-2: #1c46b3;
-  --pl-accent-soft: #e6ecfb;
-  --pl-teal: #1a6b60; /* 5.5:1 on --pl-teal-soft */
-  --pl-teal-soft: #e3f1ee;
-  --pl-ink: #26251e;
-  --pl-grey: #57554d;
-  --pl-faint: #5f5d55; /* 6.4:1 on white, 5.4:1 on the stone ground */
-  --pl-line: #dedcd6;
-  --pl-tile: #f1f0ec;
+  --pl-navy: #1b3a5c; /* Prometrix navy */
+  --pl-navy-2: #2a5580;
+  --pl-accent: #13708a; /* Prometrix teal, darkened to 5.7:1 under white text */
+  --pl-accent-2: #0f5f75;
+  --pl-accent-soft: #e8f7fb;
+  --pl-teal: #13708a; /* 5.2:1 on --pl-teal-soft */
+  --pl-teal-soft: #e8f7fb;
+  --pl-ink: #1b3a5c;
+  --pl-grey: #3d6d99;
+  --pl-faint: #41708f; /* 5.3:1 on white, 5.0:1 on the pale-blue ground */
+  --pl-line: #d0e8f2;
+  --pl-tile: #f0f8fb;
   --pl-paper: #ffffff;
-  --pl-amber: #8a560c; /* 5.3:1 on --pl-amber-soft */
-  --pl-amber-soft: #fbf1df;
-  --pl-coral: #c2492f;
-  --pl-coral-soft: #fbe9e4;
+  --pl-amber: #b45309; /* 4.5:1 on --pl-amber-soft */
+  --pl-amber-soft: #fef3c7;
+  --pl-coral: #b91c1c;
+  --pl-coral-soft: #fef2f2;
   --pl-sans: var(--font-onest), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --pl-head: var(--font-onest), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 
@@ -1518,7 +1518,7 @@ body:has(.pl) {
   height: 42px;
   padding: 0 22px;
   font-size: 14.5px;
-  box-shadow: 0 1px 2px rgba(29, 43, 77, 0.2);
+  box-shadow: 0 1px 2px rgba(27, 58, 92, 0.2);
 }
 
 .pl-btn-primary:hover:not(:disabled) {
@@ -1530,7 +1530,7 @@ body:has(.pl) {
 .pl-btn-secondary {
   background: var(--pl-paper);
   color: var(--pl-navy);
-  border-color: #cfccc4;
+  border-color: #b9d9e7;
 }
 
 .pl-btn-secondary:hover:not(:disabled) {
@@ -1557,7 +1557,7 @@ body:has(.pl) {
 }
 
 .pl-btn-approve:hover:not(:disabled) {
-  background: #19675d;
+  background: #0f5f75;
   color: #fff;
   border-color: transparent;
 }
@@ -1576,7 +1576,7 @@ body:has(.pl) {
 }
 
 .pl-btn-danger:hover:not(:disabled) {
-  background: #a83c25;
+  background: #991b1b;
   color: #fff;
   border-color: transparent;
 }
@@ -1652,7 +1652,7 @@ body:has(.pl) {
 }
 
 .pl-progress-wait {
-  background: #e8b45a;
+  background: #f59e0b;
 }
 
 /* cards */
@@ -1669,7 +1669,7 @@ body:has(.pl) {
   border-radius: 14px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 2px rgba(30, 36, 51, 0.04);
+  box-shadow: 0 1px 2px rgba(27, 58, 92, 0.04);
   transition: box-shadow 0.15s, border-color 0.15s;
   position: relative;
   overflow: hidden;
@@ -1690,7 +1690,7 @@ body:has(.pl) {
 }
 
 .pl-card.is-review::before {
-  background: #e8b45a;
+  background: #f59e0b;
 }
 
 .pl-card.is-working::before {
@@ -1698,7 +1698,7 @@ body:has(.pl) {
 }
 
 .pl-card:hover {
-  box-shadow: 0 6px 20px rgba(30, 36, 51, 0.07);
+  box-shadow: 0 6px 20px rgba(27, 58, 92, 0.07);
 }
 
 .pl-card-head {
@@ -1888,7 +1888,7 @@ body:has(.pl) {
 .pl-card-empty {
   margin: 16px 22px 0;
   padding: 26px 20px;
-  border: 1.5px dashed #d3d0c8;
+  border: 1.5px dashed #b9d9e7;
   border-radius: 10px;
   text-align: center;
   color: var(--pl-grey);
@@ -1906,7 +1906,7 @@ body:has(.pl) {
   margin: 16px 22px 0;
   padding: 20px;
   border-radius: 10px;
-  background: #f1f4fa;
+  background: #f0f8fb;
   display: flex;
   gap: 14px;
   align-items: center;
@@ -1924,7 +1924,7 @@ body:has(.pl) {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2.5px solid #cdd6e6;
+  border: 2.5px solid #b9d9e7;
   border-top-color: var(--pl-navy);
   animation: pl-spin 0.9s linear infinite;
   flex-shrink: 0;
@@ -1940,7 +1940,7 @@ body:has(.pl) {
   margin: 14px 22px 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #f1f4fa;
+  background: #f0f8fb;
   font-size: 13px;
   color: var(--pl-ink);
 }
@@ -1981,7 +1981,7 @@ body:has(.pl) {
   line-height: 1.5;
   color: var(--pl-ink);
   background: var(--pl-paper);
-  border: 1px solid #cfd7e3;
+  border: 1px solid #c3dfeb;
   border-radius: 8px;
   padding: 10px 12px;
   resize: vertical;
@@ -1994,12 +1994,12 @@ body:has(.pl) {
 .pl-panel textarea:focus {
   outline: none;
   border-color: var(--pl-navy);
-  box-shadow: 0 0 0 3px rgba(29, 43, 77, 0.1);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
 }
 
 .pl-panel.is-reject textarea:focus {
   border-color: var(--pl-coral);
-  box-shadow: 0 0 0 3px rgba(194, 73, 47, 0.12);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
 }
 
 .pl-panel-go {
@@ -2030,7 +2030,7 @@ body:has(.pl) {
   flex-wrap: wrap;
   padding: 10px 22px;
   border-top: 1px solid var(--pl-line);
-  background: #f8f7f4;
+  background: #f7fcfe;
   font-size: 12px;
 }
 
@@ -2104,7 +2104,7 @@ body:has(.pl) {
 .pl-modal-back {
   position: fixed;
   inset: 0;
-  background: rgba(20, 28, 46, 0.45);
+  background: rgba(27, 58, 92, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2119,7 +2119,7 @@ body:has(.pl) {
   flex-direction: column;
   background: var(--pl-paper);
   border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(20, 28, 46, 0.3);
+  box-shadow: 0 24px 60px rgba(27, 58, 92, 0.3);
   overflow: hidden;
 }
 
@@ -2255,7 +2255,7 @@ body:has(.pl) {
   font-size: 12.5px;
   color: var(--pl-ink);
   background: var(--pl-paper);
-  border: 1px solid #cfd7e3;
+  border: 1px solid #c3dfeb;
   border-radius: 8px;
   padding: 8px 10px;
   min-height: 0;
@@ -2419,7 +2419,7 @@ body:has(.pl) {
   font-size: 13px;
   color: var(--pl-ink);
   background: var(--pl-paper);
-  border: 1px solid #cfd7e3;
+  border: 1px solid #c3dfeb;
   border-radius: 999px;
   padding: 5px 12px 5px 9px;
   cursor: pointer;
@@ -2427,7 +2427,7 @@ body:has(.pl) {
 
 .pl-checks label.is-on {
   border-color: var(--pl-teal);
-  background: rgba(31, 122, 110, 0.08);
+  background: rgba(19, 112, 138, 0.08);
   color: var(--pl-navy);
   font-weight: 600;
 }
@@ -2460,7 +2460,7 @@ body:has(.pl) {
   margin: 12px 22px 0;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(31, 122, 110, 0.07);
+  background: rgba(19, 112, 138, 0.07);
   font-size: 12.5px;
   color: var(--pl-ink);
   display: flex;
@@ -2481,7 +2481,7 @@ body:has(.pl) {
 }
 
 .pl-scope-strip.is-stale {
-  background: rgba(214, 150, 46, 0.1);
+  background: rgba(245, 158, 11, 0.1);
 }
 
 .pl-counts {
@@ -2517,7 +2517,7 @@ body:has(.pl) {
 .pl-seg {
   display: inline-flex;
   align-self: flex-start;
-  border: 1px solid #cfd7e3;
+  border: 1px solid #c3dfeb;
   border-radius: 999px;
   padding: 3px;
   gap: 2px;
@@ -2774,18 +2774,19 @@ body:has(.pl) {
   transition-duration: 0.05s;
 }
 
+/* Prometrix's diagonal teal button, taken two steps darker so white text stays at 4.9:1 or more */
 .pl-btn-primary,
 .pl-btn-approve {
-  background: var(--pl-accent);
+  background: linear-gradient(135deg, #157a94, #0f5f75);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(28, 70, 179, 0.25);
+  box-shadow: 0 2px 8px rgba(91, 192, 222, 0.3);
 }
 
 .pl-btn-primary:hover:not(:disabled),
 .pl-btn-approve:hover:not(:disabled) {
-  background: var(--pl-accent-2);
+  background: linear-gradient(135deg, #13708a, #0c5266);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(28, 70, 179, 0.25);
+  box-shadow: 0 4px 14px rgba(91, 192, 222, 0.4);
 }
 
 .pl-btn-secondary:hover:not(:disabled) {
@@ -2798,7 +2799,7 @@ body:has(.pl) {
 .pl-card {
   border-radius: 16px;
   border-color: var(--pl-line);
-  box-shadow: 0 1px 2px rgba(38, 37, 30, 0.04);
+  box-shadow: 0 1px 2px rgba(27, 58, 92, 0.04);
   transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
 }
 
@@ -2808,12 +2809,12 @@ body:has(.pl) {
 
 .pl-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(38, 37, 30, 0.08);
-  border-color: #d2cfc7;
+  box-shadow: 0 10px 28px rgba(27, 58, 92, 0.08);
+  border-color: #b9d9e7;
 }
 
 .pl-card.is-approved {
-  border-color: #b9d6cf;
+  border-color: #a9d8e8;
 }
 
 .pl-stats {
@@ -3006,4 +3007,293 @@ body:has(.pl) {
     text-align: left;
     flex-basis: 100%;
   }
+}
+
+/* ── plans: the Prometrix logo, as prometrix.ai draws it ──
+   "Pro" in navy, "met" and "rix" in teal, four rounded bars rising slate → teal between
+   the t and the r. Built from text and spans rather than an SVG of fixed x positions, so
+   the letters keep their spacing in whatever face actually loads. */
+.pl-logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-jakarta), var(--pl-head);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: #1a3b5d;
+  white-space: nowrap;
+}
+
+.pl-logo-teal {
+  color: #30a5be;
+}
+
+.pl-logo-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 0.66em;
+  margin: 0 1px 0 3px;
+}
+
+.pl-logo-bars i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+}
+
+.pl-logo-bars i:nth-child(1) {
+  height: 33%;
+  background: #b9ccd9;
+}
+
+.pl-logo-bars i:nth-child(2) {
+  height: 55%;
+  background: #7ebccf;
+}
+
+.pl-logo-bars i:nth-child(3) {
+  height: 78%;
+  background: #4eb4c9;
+}
+
+.pl-logo-bars i:nth-child(4) {
+  height: 100%;
+  background: #30a5be;
+}
+
+/* ── plans: client search ── */
+.pl-grid-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pl-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pl-search-icon {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--pl-grey);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.pl-search input {
+  width: 260px;
+  min-height: 40px;
+  padding: 8px 12px 8px 36px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--pl-ink);
+  background: var(--pl-paper);
+  border: 1px solid #b9d9e7;
+  border-radius: 10px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.pl-search input::placeholder {
+  color: var(--pl-faint);
+  opacity: 1;
+}
+
+.pl-search input:hover {
+  border-color: var(--pl-grey);
+}
+
+.pl-search input:focus {
+  outline: none;
+  border-color: var(--pl-accent);
+  box-shadow: 0 0 0 3px rgba(19, 112, 138, 0.18);
+}
+
+.pl-search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 20px;
+  margin-bottom: 18px;
+  text-align: center;
+  color: var(--pl-grey);
+  background: var(--pl-paper);
+  border: 1px dashed #b9d9e7;
+  border-radius: 14px;
+}
+
+.pl-search-empty p {
+  margin: 0;
+}
+
+.pl-search-empty strong {
+  color: var(--pl-ink);
+}
+
+/* Phones and narrow tablets: search takes the row's full width, Add client stays beside it. */
+@media (max-width: 700px) {
+  .pl-grid-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pl-grid-tools {
+    flex-basis: 100%;
+  }
+
+  .pl-search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pl-search input {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px; /* 16px stops iOS zooming into the field */
+  }
+
+  .pl-grid-tools > .pl-btn {
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+}
+
+/* ── plans: the Write window ──
+   "Write N plans…" opens a window listing every client without a plan this month, ticked if
+   the batch writes them. */
+.pl-pick-link {
+  margin-top: 6px;
+}
+
+.pl-write {
+  max-width: 560px;
+}
+
+.pl-write-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 26px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pl-line);
+  font-size: 13.5px;
+  color: var(--pl-ink);
+}
+
+.pl-write-bar span {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.pl-write-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 18px 12px;
+  max-height: min(420px, 52vh);
+  overflow-y: auto;
+}
+
+.pl-write-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.pl-write-list label:hover {
+  background: var(--pl-tile);
+}
+
+.pl-write-list input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--pl-accent);
+}
+
+.pl-write-list .pl-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.pl-write-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pl-write-who b {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--pl-ink);
+}
+
+.pl-write-who small {
+  font-size: 12.5px;
+  color: var(--pl-faint);
+}
+
+/* An unticked client: greyed, so the skip is seen at a glance. */
+.pl-write-list li.is-off .pl-avatar {
+  background: var(--pl-tile);
+  color: var(--pl-grey);
+  border: 1px dashed #b9d9e7;
+}
+
+.pl-write-list li.is-off b {
+  color: var(--pl-grey);
+}
+
+@media (max-width: 560px) {
+  .pl-write-open {
+    width: 100%;
+  }
+
+  .pl-write-bar {
+    margin: 0 16px;
+  }
+
+  .pl-write-list {
+    padding: 6px 8px 10px;
+    max-height: none;
+  }
+
+  .pl-write-list label {
+    padding: 12px 8px;
+  }
+}
+
+.pl-pill.is-skipped {
+  background: var(--pl-tile);
+  color: var(--pl-grey);
+  border: 1px dashed #b9d9e7;
+}
+
+.pl-card.is-skipped {
+  border-style: dashed;
+}
+
+/* The hero enters with an animation, which gives it a layer of its own: lift that layer
+   over the stats and cards after it, so the client list it opens is not drawn behind them.
+   Below the sticky top bar (z-index 10), which should still cover it on scroll. */
+.pl-hero {
+  position: relative;
+  z-index: 5;
 }

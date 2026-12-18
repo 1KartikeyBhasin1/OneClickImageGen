@@ -171,3 +171,47 @@ export async function deleteClient(client: string): Promise<void> {
     );
   }
 }
+
+/**
+ * Clients left out of a month's batch: a client who pauses for a month and comes back
+ * the next. Kept for the whole team in plans/skipped.json, as { "2027-01": ["kreo-health"] }.
+ * A skip holds for that month only, and only for writing every missing plan at once (the
+ * page's top button, `plan next all`): the client's own Write button still works.
+ */
+const SKIPPED_FILE = () => path.join(PLANS_DIR, "skipped.json");
+
+export async function readSkipped(): Promise<Record<string, string[]>> {
+  const raw = await readFile(SKIPPED_FILE(), "utf8").catch(() => "");
+  if (!raw.trim()) return {};
+  const data = JSON.parse(raw) as unknown;
+  const out: Record<string, string[]> = {};
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    for (const [month, keys] of Object.entries(data as Record<string, unknown>)) {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !Array.isArray(keys)) continue;
+      const list = keys.filter((k): k is string => typeof k === "string" && isClientKey(k));
+      if (list.length) out[month] = [...new Set(list)].sort();
+    }
+  }
+  return out;
+}
+
+export async function skippedFor(month: string): Promise<string[]> {
+  return (await readSkipped())[month] ?? [];
+}
+
+/** Replace a month's skipped clients. An empty list removes the month from the file. */
+export async function setSkipped(month: string, clients: string[]): Promise<string[]> {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`"${month}" is not a month (YYYY-MM).`);
+  const known = new Set(await listClients());
+  for (const c of clients) {
+    if (!isClientKey(c) || !known.has(c)) throw new Error(`"${c}" is not a client.`);
+  }
+  const all = await readSkipped();
+  const list = [...new Set(clients)].sort();
+  if (list.length) all[month] = list;
+  else delete all[month];
+  const sorted = Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b)));
+  await mkdir(PLANS_DIR, { recursive: true });
+  await writeFile(SKIPPED_FILE(), JSON.stringify(sorted, null, 2) + "\n");
+  return list;
+}
