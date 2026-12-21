@@ -124,3 +124,43 @@ export const Plan = z.object({
     .describe("what the client owes this month, and by when"),
 });
 export type Plan = z.output<typeof Plan>;
+
+/**
+ * The plan in two halves, because they are written in two calls.
+ *
+ * `PlanIdea` is the month itself: the campaign, the objective, the week themes
+ * and the creative direction with its rules. It is short, it is the part a
+ * human judges, and nothing downstream is worth writing until it is right.
+ *
+ * `PlanBriefs` is everything that carries the idea out — the checklists, the
+ * brief per asset, what the client owes. It is nine tenths of the output and
+ * all of it is written against an idea that is already settled, so it is paid
+ * for only once that idea has been.
+ *
+ * Together they are exactly `Plan`: no field belongs to both, and none to
+ * neither. The type assertions below fail the build if that stops being true.
+ */
+export const PlanIdea = Plan.pick({
+  client: true,
+  period: true,
+  weeks: true,
+  campaign: true,
+  objective: true,
+  creative: true,
+});
+export type PlanIdea = z.output<typeof PlanIdea>;
+
+export const PlanBriefs = Plan.pick({
+  channels: true,
+  assets: true,
+  neededFromClient: true,
+});
+export type PlanBriefs = z.output<typeof PlanBriefs>;
+
+// The halves still add up to the whole: a field added to Plan and to neither
+// half, or to both, stops the build here rather than going missing in a client
+// deliverable.
+type _IdeaAndBriefsArePlan = PlanIdea & PlanBriefs extends Plan ? true : never;
+type _PlanIsIdeaAndBriefs = Plan extends PlanIdea & PlanBriefs ? true : never;
+const _halves: [_IdeaAndBriefsArePlan, _PlanIsIdeaAndBriefs] = [true, true];
+void _halves;

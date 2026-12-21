@@ -1,7 +1,8 @@
 import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
+import type { z } from "zod";
 import { MODELS } from "../config.ts";
-import { ClaudeStageError, pdfBlock, structured, type Usage } from "../providers/anthropic.ts";
+import { ClaudeStageError, pdfBlock, structured, textBlock, type Usage } from "../providers/anthropic.ts";
 import {
   addDays,
   day,
@@ -17,8 +18,9 @@ import {
 } from "./dates.ts";
 import { feedbackContext, planStatus } from "./feedback.ts";
 import { readScope, scopeForPrompt, scopeProblems } from "./scope.ts";
-import { libraryForPrompt } from "./sources.ts";
-import { Plan, type When } from "./schema.ts";
+import { libraryForPrompt, pastPlanIdeas } from "./sources.ts";
+import { choose, IdeaSketches, SKETCHES, winnerForPrompt, type Chosen } from "./critic.ts";
+import { Plan, PlanBriefs, PlanIdea, type When } from "./schema.ts";
 import { clientDir, listPlans, loadPlan, readClientInfo, savePlan } from "./store.ts";
 
 /**
@@ -46,6 +48,29 @@ import { clientDir, listPlans, loadPlan, readClientInfo, savePlan } from "./stor
  *
  * How plans are written is in house/planning.md, not here: taste changes, and
  * it should not take a programmer to change it.
+ *
+ * A plan is written in two calls, not one. The first settles the month's idea
+ * — the campaign, the objective, the week themes, the creative direction — and
+ * nothing else; the second writes the forty-odd briefs that carry it out. The
+ * briefs are nine tenths of what a plan costs and all of them are written
+ * against the idea, so an idea that is wrong used to take a month of briefs
+ * down with it: the account lead's "the creative idea has already been worked
+ * upon" threw away work that was never the problem.
+ *
+ * Between the two stands the reviewer in critic.ts, which is the reason for
+ * the split rather than a bonus from it. It reads the idea, scores it on the
+ * five things plans have actually been sent back for, and sends it back for up
+ * to three drafts; the strongest draft goes on to the briefs, and if none of
+ * them cleared the bar it goes on anyway with the objections attached to the
+ * plan's problems, for the human who opens it next.
+ *
+ * Both calls open with the same brief — the history, the library, the feedback,
+ * the month's notes. A redraft of the idea reads it from cache; the briefs call
+ * cannot, because a structured call's schema sits above everything cacheable
+ * and the two halves ask for different schemas (see the note on `brief`). So a
+ * plan nobody sends back costs about a sixth more than one undivided call, and
+ * the whole arrangement earns that back the first time the reviewer stops a bad
+ * idea before forty briefs are written against it.
  */
 
 const HISTORY = 4;
@@ -57,6 +82,15 @@ const HISTORY = 4;
 // Sonnet 5.5's ceiling. A month with a big scope (five channels, 40+ briefs)
 // passed 64k with thinking included and came back cut off.
 const MAX_TOKENS = 128_000;
+
+/**
+ * The idea call writes a page, not a month, so its budget is the thinking
+ * rather than the answer: high effort draws on the same allowance.
+ */
+const IDEA_TOKENS = 32_000;
+
+/** Six short ideas, a few hundred tokens each. */
+const SKETCH_TOKENS = 16_000;
 
 /** How far before the month a client input or a prep step may be dated. */
 const LEAD_DAYS = 10;
@@ -173,11 +207,14 @@ export async function generatePlan(opts: {
       ? lastMonth.period.number + monthsBetween(monthOf(lastMonth.period.start), month)
       : null;
 
-  const [doctrine, document, feedback, scope] = await Promise.all([
+  const [doctrine, document, feedback, scope, alreadyMade] = await Promise.all([
     planningDoctrine(),
     libraryForPrompt(opts.client, month),
     feedbackContext(opts.client),
     readScope(opts.client, month),
+    // The writer gets this inside `document`; the reviewer needs it as a list,
+    // to match a headline against line by line rather than by reading prose.
+    pastPlanIdeas(opts.client, month),
   ]);
   if (isFirst && !document && !opts.note?.trim() && !scope?.extra) {
     throw new Error(
@@ -210,7 +247,24 @@ export async function generatePlan(opts: {
           ? ` It was month ${lastMonth!.period.number}, so this is month ${expectedNumber} unless the campaign has ended.`
           : ` The earlier plans do not number their months; leave the number null.`);
 
-  const content =
+  // Everything the three calls below send, byte for byte: around 35k tokens.
+  //
+  // None of them caches it, and that is measured rather than assumed. A
+  // structured output's schema is rendered above the system prompt, so a call
+  // asking for a different schema matches nothing an earlier one wrote —
+  // probed on sonnet-5-5: the same schema twice read 4,035 cached tokens,
+  // changing only the schema read 0 and wrote 4,057, and changing back read
+  // the first entry again, so entries are kept per schema. Confirmed in
+  // production: on a real run the briefs call read 0 off a prefix the idea call
+  // had written seconds earlier.
+  //
+  // A breakpoint lived here while the reviewer sent single ideas back for
+  // redrafting, because a redraft repeated this prefix under the same schema
+  // and read it for a tenth of the price. Ranking replaced redrafting, the
+  // three calls below ask for three different schemas, and so there is nothing
+  // left that could read an entry — only the 1.25x premium on writing one.
+  // It comes back the day any stage repeats itself.
+  const brief =
     (isFirst
       ? `<new-client>\nName: ${info!.name}\n` +
         (info!.descriptor ? `What they do, as the account team put it: ${info!.descriptor}\n` : "") +
@@ -242,45 +296,179 @@ export async function generatePlan(opts: {
       : "");
 
   const what = opts.rejected ? "rewrite" : "generate";
-  let data: Plan, usage: Usage;
-  try {
-    ({ data, usage } = await structured({
-      schema: Plan,
-      model: opts.model ?? MODELS.worker,
-      effort: "high",
-      maxTokens: MAX_TOKENS,
-      system: [{ text: doctrine, cache: true }],
-      content,
-    }));
-  } catch (err) {
-    // A failed call is still billed: put it in the ledger so the spend is true.
-    if (err instanceof ClaudeStageError && err.usage) {
-      await logSpend(opts.client, month, `${what} (failed)`, opts.model ?? MODELS.worker, err.usage);
-    }
-    throw err;
-  }
+  const model = opts.model ?? MODELS.worker;
+  const spent: Usage[] = [];
 
-  // The month and its weeks are facts the caller gave, not the model's to pick.
-  const plan: Plan = {
-    ...data,
+  /**
+   * One call against the shared brief, with what it cost recorded either way.
+   *
+   * The brief goes first and the stage's instruction after it, so the two
+   * calls differ only in a short tail and in which half of the plan they ask
+   * for. The ledger gets a line per stage, not per plan: which half of a plan
+   * the money went on is the thing worth knowing now.
+   */
+  const stage = async <S extends z.ZodType>(
+    label: string,
+    schema: S,
+    maxTokens: number,
+    instruction: string,
+    /**
+     * Whether to leave a cache entry behind. Nothing sets it today — see the
+     * note on `brief` — but the argument stays, because the moment any stage
+     * repeats with its own schema it is the one line that has to change.
+     */
+    cache = false,
+  ): Promise<z.output<S>> => {
+    try {
+      const { data, usage } = await structured({
+        schema,
+        model,
+        effort: "high",
+        maxTokens,
+        system: [{ text: doctrine, cache: true }],
+        content: [textBlock(brief, { cache }), textBlock(instruction)],
+      });
+      spent.push(usage);
+      await logSpend(opts.client, month, `${what} ${label}`, model, usage);
+      return data;
+    } catch (err) {
+      // A failed call is still billed: put it in the ledger so the spend is true.
+      if (err instanceof ClaudeStageError && err.usage) {
+        spent.push(err.usage);
+        await logSpend(opts.client, month, `${what} ${label} (failed)`, model, err.usage);
+      }
+      throw err;
+    }
+  };
+
+  const sketches = await stage("ideas", IdeaSketches, SKETCH_TOKENS, sketchTask(weeks.length));
+
+  // The reviewer is not given opts.model on purpose. Its whole worth is being
+  // a second opinion, and a model marking its own homework agrees with it.
+  const { chosen, usage: ranked } = await choose({
+    ideas: sketches.ideas,
+    month,
+    alreadyMade,
+    scope,
+    feedback,
+  });
+  spent.push(ranked);
+  await logSpend(opts.client, month, `${what} ranking`, MODELS.thinking, ranked);
+  await logReview(opts.client, month, chosen);
+
+  const idea = await stage("idea", PlanIdea, IDEA_TOKENS, `${IDEA_TASK}\n\n${winnerForPrompt(chosen)}`);
+
+  // The month and its weeks are facts the caller gave, not the model's to
+  // pick, and the briefs are dated against them — so they are settled here,
+  // before anything is written against them, rather than corrected underneath
+  // finished briefs.
+  const settled: PlanIdea = {
+    ...idea,
     // A first plan has no earlier plan to take the client's name from: it is
     // the name the account team gave when they added the client.
-    client: isFirst ? { ...data.client, name: info!.name } : data.client,
-    period: { ...data.period, kind: "month", start: first, end: last },
+    client: isFirst ? { ...idea.client, name: info!.name } : idea.client,
+    period: { ...idea.period, kind: "month", start: first, end: last },
     weeks:
-      data.weeks.length === weeks.length
-        ? data.weeks.map((w, i) => ({ ...w, start: weeks[i]!.start, end: weeks[i]!.end }))
-        : data.weeks,
+      idea.weeks.length === weeks.length
+        ? idea.weeks.map((w, i) => ({ ...w, start: weeks[i]!.start, end: weeks[i]!.end }))
+        : idea.weeks,
   };
+
+  // No breakpoint here, and this is the measurement rather than the theory:
+  // on the first real run this call read 0 cached tokens off a prefix the idea
+  // calls had just written, because its schema differs, and wrote a ~37k entry
+  // of its own that nothing will ever read. The write premium on that came to
+  // about two cents a plan, for nothing.
+  const briefs = await stage("briefs", PlanBriefs, MAX_TOKENS, briefsTask(settled));
+  const plan: Plan = { ...settled, ...briefs };
   const problems = checkPlan(plan, month, scope?.podcast.mode === "on" ? PODCAST_LEAD_DAYS : LEAD_DAYS);
   if (scope) problems.push(...scopeProblems(plan, scope, weeks.map((w) => ({ ...w, theme: "" }))));
   if (expectedNumber && plan.period.number !== expectedNumber) {
     problems.push(`numbered month ${plan.period.number ?? "none"}, expected ${expectedNumber}.`);
   }
+  // A repeat that got through because every candidate repeated is the one
+  // thing here the account lead has actually sent a plan back for, so it goes
+  // on the page beside the plan rather than only into reviews.jsonl.
+  const survivingRepeats = chosen.mustFix.filter((f) => f.fix.startsWith("Write a different one"));
+  if (survivingRepeats.length) {
+    problems.push(
+      `every idea written for this month repeated something, so the least bad one was used:`,
+      ...survivingRepeats.map((f) => f.problem),
+    );
+  }
 
   const file = await savePlan(opts.client, plan);
-  await logSpend(opts.client, month, what, opts.model ?? MODELS.worker, usage);
-  return { plan, file, usage, problems };
+  return { plan, file, usage: sumUsage(spent), problems };
+}
+
+/** What a plan cost across its calls, for the caller that reports one number. */
+function sumUsage(all: Usage[]): Usage {
+  return all.reduce(
+    (a, u) => ({
+      inputTokens: a.inputTokens + u.inputTokens,
+      outputTokens: a.outputTokens + u.outputTokens,
+      cacheWriteTokens: a.cacheWriteTokens + u.cacheWriteTokens,
+      cacheReadTokens: a.cacheReadTokens + u.cacheReadTokens,
+      costUsd: a.costUsd + u.costUsd,
+    }),
+    { inputTokens: 0, outputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0, costUsd: 0 },
+  );
+}
+
+/**
+ * What the first call is asked for: the month, and nothing that carries it out.
+ *
+ * The temptation is to let it sketch the assets too, "for coherence". That is
+ * how the split stops paying for itself — the briefs get written twice, once
+ * cheaply here and once properly later, and the second set drifts from the
+ * first.
+ */
+/**
+ * What the first call is asked for: the field of candidates, not the month.
+ *
+ * Six at once rather than one, because the reviewer that reads them next can
+ * put ideas in order but cannot say how good one is on its own — measured on
+ * every plan on disk, where its marks out of 25 ranked the account lead's
+ * rejections *above* the work he kept. A field gives it the only question it
+ * can answer. Asking for the risk in each idea's own words is part of that:
+ * it is the line that most often separates two ideas that otherwise read alike.
+ */
+function sketchTask(weekCount: number): string {
+  return (
+    `Write ${SKETCHES} different ideas for this month. Not one idea in ${SKETCHES} wordings — ` +
+    `${SKETCHES} ideas that could not be mistaken for each other: different angles on the client, ` +
+    `different reasons someone would stop, different routes to the thing the month is measured on. ` +
+    `Let some of them be riskier than you would normally send.\n\n` +
+    `Each one is a sketch, not a plan: the campaign line, the headline a stranger sees first, the ` +
+    `objective, one sentence on how it actually moves that number, a theme for each of the ` +
+    `${weekCount} weeks in order, and the most likely reason it fails, said plainly. Label them A ` +
+    `onwards. No asset briefs, no rules tables, no checklists — one of these will be chosen and ` +
+    `written out in full afterwards.\n\n` +
+    `Do not rank them, do not mark a favourite and do not hedge the weak ones. They are read by ` +
+    `someone who will put them in order, and an idea you have pre-apologised for cannot be judged.`
+  );
+}
+
+const IDEA_TASK =
+  `Write the month's idea only: the client line, the period, the week themes, the campaign, ` +
+  `the objective, and the creative direction with its rules. Stop there — the channel ` +
+  `checklists, the asset briefs and what the client owes are written next, from what you ` +
+  `settle here, so settle it. The headline, the insight under it and the themes of the weeks ` +
+  `are the month; everything after them only carries it out. Do not list or sketch the assets.`;
+
+/** What the second call is asked for, with the idea it is carrying out in front of it. */
+function briefsTask(idea: PlanIdea): string {
+  return (
+    `The month's idea is settled. It is below, and it is fixed: the campaign line, the week ` +
+    `themes, the creative headline and every rule in the rules table stand exactly as written, ` +
+    `word for word.\n\n` +
+    `<idea>\n${JSON.stringify(idea, null, 1)}\n</idea>\n\n` +
+    `Write the rest of the plan from it: the channels with their checklists in date order, one ` +
+    `brief per asset in the order they go out across the whole month, and what is needed from ` +
+    `the client and by when. Every asset serves the theme of the week its date falls in, and the ` +
+    `rules apply to every brief. Do not restate the idea, and do not revise it — if something in ` +
+    `it cannot be carried out, carry out what you can and say so in the brief that hits it.`
+  );
 }
 
 function monthsBetween(a: string, b: string): number {
@@ -330,6 +518,38 @@ export async function importPlan(opts: {
   const file = await savePlan(opts.client, plan);
   await logSpend(opts.client, periodKey(plan.period), "import", model, usage);
   return { plan, file, usage };
+}
+
+/**
+ * One line per month, holding every idea that was considered and why it lost.
+ *
+ * The five ideas that were not chosen are the most interesting thing the
+ * pipeline produces and the only part of it nothing else keeps. Written down,
+ * they say whether the reviewer is making a real choice or picking the first
+ * thing it read, and they are what a human goes to when they disagree with the
+ * month: the other five were right there, in order, with reasons.
+ */
+async function logReview(client: string, key: string, c: Chosen) {
+  const line = {
+    at: new Date().toISOString(),
+    plan: key,
+    winner: c.winner.id,
+    verdictLine: c.ranking.verdictLine,
+    order: c.ranking.ranked.map((r, i) => {
+      const idea = c.order.find((o) => o.id === r.id);
+      return {
+        place: i + 1,
+        id: r.id,
+        headline: idea?.headline ?? "",
+        weeks: idea?.weeks ?? [],
+        risk: idea?.risk ?? "",
+        because: r.because,
+      };
+    }),
+    struck: c.struck.map((x) => ({ id: x.idea.id, headline: x.idea.headline, problems: x.problems })),
+    mustFix: c.mustFix,
+  };
+  await appendFile(path.join(clientDir(client), "reviews.jsonl"), JSON.stringify(line) + "\n");
 }
 
 /** One line per model call, beside the plans it paid for. */

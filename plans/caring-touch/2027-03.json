@@ -1,0 +1,1376 @@
+{
+  "client": {
+    "name": "The Caring Touch",
+    "descriptor": "Dental & Eye Care · New Rajinder Nagar, New Delhi"
+  },
+  "period": {
+    "kind": "month",
+    "start": "2027-03-01",
+    "end": "2027-03-31",
+    "number": null
+  },
+  "weeks": [
+    {
+      "start": "2027-03-01",
+      "end": "2027-03-07",
+      "theme": "Which authorities: one plain card for each authority the doctors confirm in writing, no characters, every card pointing to the aviation page that is already live"
+    },
+    {
+      "start": "2027-03-08",
+      "end": "2027-03-14",
+      "theme": "Before you travel: the questions candidates have actually put to the front desk, each answered only from the doctors' written scope"
+    },
+    {
+      "start": "2027-03-15",
+      "end": "2027-03-21",
+      "theme": "Send it to your batch: a forwardable card for flying schools, instructors and student groups, pointing to the same page"
+    },
+    {
+      "start": "2027-03-22",
+      "end": "2027-03-31",
+      "theme": "Where to find it: the Google Business post that says where the aviation page is and what to do next, with the month's last cards closing on the same route"
+    }
+  ],
+  "campaign": {
+    "line": "Ask Your Age.",
+    "focus": "February explained what happens in the room. March speaks to the one audience the practice has never spoken to: the pilot or student pilot who needs an aviation medical and wants to know which authorities are covered. The aviation page and its enquiry route go live before the first card, so every card that gets forwarded lands somewhere."
+  },
+  "objective": "Enquiries for the aviation medical, with saves and shares as the early signal",
+  "creative": {
+    "headline": "Ask which authority.",
+    "subline": "The one question a pilot asks before any other, answered on a card they can forward.",
+    "body": "The practice examines for aviation certification, and almost nobody outside the building knows it. Candidates travel for this service and very few practices offer it, so a pilot or student pilot does not need warmth or a long argument. They need to know whether their authority is covered. Everything this month rests on the doctors confirming the aviation scope in writing, so the authorities named are only the ones they confirm, and a card for any authority they do not confirm is dropped. The doctors' written scope is due by 2027-02-19. If it has not arrived by then, the month does not run on this idea, and we tell the practice on 2027-02-22 and re-plan with them. The aviation page, with its own enquiry route, is built from that scope and live by 2027-03-01, so no card goes out pointing nowhere. Week 1 puts one plain card out for each confirmed authority, each linking to that page. Week 2 answers the questions candidates have really asked, taken from the front desk's own aviation enquiries (calls, WhatsApp, email) and answered only from the doctors' scope. Any question the scope does not cover is dropped. Week 3 turns the cards into one forwardable card for flying schools, instructors and student groups, because a pilot hears about a medical from the person in the next seat. Week 4 is the Google Business post that says where the page is and what to do next, so the Maps search ends on the same enquiry route. Smiley and Blinky stay out of every aviation frame. This audience is not anxious or local, and a cartoon molar beside a certification would undercut the service. The Ask Your Age line stays as the standing sign-off, while the creative line does the work.",
+    "rules": [
+      {
+        "label": "LAYOUT",
+        "text": "Record card: off-white stock, faint grid, big numeral top-left bleeding off the edge. This month there is no decade card and no step number: the big mark is the authority's initials (DGCA, FAA, CASA, NZ CAA), set in ink, and a frame about no single authority carries “?”. One authority per card, one column of plain ruled lines under it. No EYES or TEETH columns on aviation assets. Every asset shows its one useful fact in the frame itself, not only in the caption, and carries the aviation page as its action."
+      },
+      {
+        "label": "COLOUR",
+        "text": "Paper #F4F1EA · Ink #1A1A18. Dental #E2563F and Eye #17857E are not used on aviation assets, because the work belongs to neither column. The numeral is always ink."
+      },
+      {
+        "label": "LANGUAGE",
+        "text": "English, British spelling, plain and unhurried, short sentences. Say what the reader needs to know first, then what the practice does. Authority names and scope appear only as the doctors confirm them in writing, and the Week 2 questions only as the front desk has actually received them, answered only from the doctors' written scope."
+      },
+      {
+        "label": "FIGURES",
+        "text": "Blinky and Smiley stay out of every aviation asset this month. If a non-aviation asset is ever added, they follow the existing rule: they react and never instruct, same size, never on top of the list, and never shown in treatment."
+      },
+      {
+        "label": "NEVER",
+        "text": "No photography, no patient imagery, no symptom mapped to a condition. Every caption says it is a prompt to be examined. No wait times, visit lengths, prices, success rates, pass or fitness promises, reimbursement promises or superlatives. No reviews or rating in any frame. No authority named, no certification scope and no regulatory claim the doctors have not confirmed in writing, and no card for an authority they have not confirmed. No question that did not come from a real front-desk enquiry. No aircraft photography or realistic illustration. No Holi or Women's Day tie-in. The Padma Shri and AIIMS credentials stay out of these assets."
+      },
+      {
+        "label": "CLOSE",
+        "text": "Closing line plus the practitioner disclosure block on every asset (NMC guidelines, 6 Oct 2026). The closing line stays “Ask your age.” The action reads “Ask which authority.”, names The Caring Touch, New Rajinder Nagar, and points to the aviation page and its enquiry route. If the practice has supplied a booking number or WhatsApp before the Week 1 briefs, every close carries it. If not, every close points to the page and the Google Business Profile listing by name, and no number, link or handle is invented."
+      }
+    ]
+  },
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "5 carousels + 4 images",
+      "checklist": [
+        {
+          "task": "Carousel 1 and Image 1 designed from the doctors' written authority list",
+          "when": {
+            "dates": [
+              "2027-02-22",
+              "2027-02-25"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 1 and Image 1 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 2 and Image 2 designed from the front desk's questions",
+          "when": {
+            "dates": [
+              "2027-03-01",
+              "2027-03-03"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 1 published, story question box “Which authority is your medical for?”",
+          "when": {
+            "dates": [
+              "2027-03-02"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 2 and Image 2 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 published",
+          "when": {
+            "dates": [
+              "2027-03-05"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 3 and Image 3 designed",
+          "when": {
+            "dates": [
+              "2027-03-08",
+              "2027-03-10"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 2 published",
+          "when": {
+            "dates": [
+              "2027-03-09"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 3 and Image 3 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2027-03-12"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 4 and Image 4 designed",
+          "when": {
+            "dates": [
+              "2027-03-15",
+              "2027-03-17"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 3 published",
+          "when": {
+            "dates": [
+              "2027-03-16"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 4 and Image 4 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 3 published",
+          "when": {
+            "dates": [
+              "2027-03-19"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 5 designed from the questions left over from week 2",
+          "when": {
+            "dates": [
+              "2027-03-22",
+              "2027-03-24"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 4 published",
+          "when": {
+            "dates": [
+              "2027-03-23"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 5 caption approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 4 published",
+          "when": {
+            "dates": [
+              "2027-03-26"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 5 published",
+          "when": {
+            "dates": [
+              "2027-03-30"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "4 reels, type-led, no shoot",
+      "checklist": [
+        {
+          "task": "R1 cut from the approved Carousel 1 artwork",
+          "when": {
+            "dates": [
+              "2027-03-01",
+              "2027-03-03"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R1 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R1 published",
+          "when": {
+            "dates": [
+              "2027-03-07"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R2 cut from the approved Carousel 2 artwork",
+          "when": {
+            "dates": [
+              "2027-03-08",
+              "2027-03-10"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R2 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R2 published",
+          "when": {
+            "dates": [
+              "2027-03-14"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R3 cut from the approved Carousel 3 and Image 3 artwork",
+          "when": {
+            "dates": [
+              "2027-03-15",
+              "2027-03-17"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R3 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R3 published",
+          "when": {
+            "dates": [
+              "2027-03-21"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R4 cut from the approved Carousel 4 and Image 4 artwork",
+          "when": {
+            "dates": [
+              "2027-03-22",
+              "2027-03-24"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R4 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R4 published",
+          "when": {
+            "dates": [
+              "2027-03-28"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Website",
+      "tileName": "Website",
+      "summary": "Aviation page live + month check",
+      "checklist": [
+        {
+          "task": "Aviation page built from the doctors' written scope; enquiry form wired; name, address and phone matched to the Google Business Profile",
+          "when": {
+            "dates": [
+              "2027-02-22",
+              "2027-02-25"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Doctors read and sign off the page copy; practice gives its OK to go live (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Aviation page live; form tested from a phone and received in the practice's inbox; indexing requested in Search Console",
+          "when": {
+            "dates": [
+              "2027-03-01"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Home page and profile links point to the aviation page; sitemap resubmitted",
+          "when": {
+            "dates": [
+              "2027-03-02",
+              "2027-03-03"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Aviation page, form and Search Console checked; one-page month report shared",
+          "when": {
+            "dates": [
+              "2027-03-29",
+              "2027-03-30"
+            ],
+            "range": true,
+            "time": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Google Business Profile",
+      "tileName": "Google Business",
+      "summary": "5 posts, one a week",
+      "checklist": [
+        {
+          "task": "G1 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G1 published with Learn more button to the aviation page",
+          "when": {
+            "dates": [
+              "2027-03-03"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G2 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G2 published with Learn more button",
+          "when": {
+            "dates": [
+              "2027-03-10"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G3 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G3 published with Learn more button",
+          "when": {
+            "dates": [
+              "2027-03-17"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "Route tested on the live listing: Google search, listing, aviation post, Learn more, aviation page",
+          "when": {
+            "dates": [
+              "2027-03-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G4 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G4 published with Learn more button",
+          "when": {
+            "dates": [
+              "2027-03-24"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G5 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-03-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G5 published with Learn more button",
+          "when": {
+            "dates": [
+              "2027-03-31"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "code": "W1",
+      "label": "Aviation page",
+      "title": "Aviation medical page and enquiry route live",
+      "when": {
+        "dates": [
+          "2027-02-22",
+          "2027-03-01"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "Website",
+      "metric": "Enquiries from the form",
+      "fields": [
+        {
+          "label": "SCOPE",
+          "text": "One page for aviation medical examinations at The Caring Touch, New Rajinder Nagar, built from the doctors' written scope. One section per authority the doctors confirm, its lines exactly as they wrote them. An enquiry form with four fields: name, phone or email, which authority, your question. Submissions go to the inbox the practice names. The booking number or WhatsApp sits beside it only if the practice supplies one."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Phrase: aviation medical New Rajinder Nagar. Page: the new aviation page, with its title, meta description and H1 built on that phrase. Name, address and phone copied from the Google Business Profile; map and listing link on the page."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No authority, scope line or claim the doctors have not confirmed in writing. No fitness or pass promise, wait time, price or credential line (no Padma Shri, no AIIMS). No characters, no aircraft imagery. Disclosure block on the page. If the written scope is not in by 19 Feb the page does not go live, the month does not run on this idea, and we tell the practice on 22 Feb and re-plan with them."
+        }
+      ],
+      "doneWhen": "Live on 1 Mar with the doctors' sign-off on file; form tested from a phone and received in the named inbox; same name, address and phone as the profile; indexing requested in Search Console."
+    },
+    {
+      "code": "M1",
+      "label": "Carousel 1",
+      "title": "Which authority is your medical for?",
+      "when": {
+        "dates": [
+          "2027-03-02"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + enquiries",
+      "fields": [
+        {
+          "label": "FORMAT",
+          "text": "4:5 carousel, 1080×1350, record-card template, one slide per confirmed authority plus an opening and a closing slide (six with four authorities). No EYES or TEETH columns, no characters."
+        },
+        {
+          "label": "SLIDES",
+          "text": "1 A large “?” in ink and the line “Which authority is your medical for?” 2–5 One authority per slide: its initials as the big ink mark, one column of plain ruled lines under it with the doctors' written scope for that authority, nothing added, in the doctors' order. 6 “Ask which authority.” The Caring Touch, New Rajinder Nagar. The aviation page. “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "CAPTION",
+          "text": "The first thing to settle for an aviation medical is which authority it is for. Here is each one the doctors at The Caring Touch, New Rajinder Nagar, confirm, one card each. The aviation page, linked in our profile, has the detail and the enquiry route. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "STORY",
+          "text": "Question box: “Which authority is your medical for?” Replies logged and passed to the front desk."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Only authorities and lines the doctors confirmed in writing; a card for any authority they have not confirmed is dropped. No wait time, price, pass or fitness promise. No Holi or Women's Day tie-in."
+        }
+      ],
+      "doneWhen": "Live at 11:30 on 2 Mar, the aviation page already live; caption and every authority line approved on 26 Feb against the doctors' written scope; disclosure block on the last slide; saves, shares and enquiries logged at 24 h and 72 h."
+    },
+    {
+      "code": "W2",
+      "label": "Aviation links",
+      "title": "Aviation page linked from the home page and profiles",
+      "when": {
+        "dates": [
+          "2027-03-02",
+          "2027-03-03"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "Website",
+      "metric": "Page reached from home and profiles",
+      "fields": [
+        {
+          "label": "SCOPE",
+          "text": "A link to the aviation page on the home page and in the site menu. The Instagram and Facebook profile links set to the aviation page. Sitemap resubmitted so the page is in it."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Phrase: aviation medical New Rajinder Nagar. Pages: home page to the aviation page, link text built on the phrase."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Link text only; no new claims on the home page."
+        }
+      ],
+      "doneWhen": "Checked live on 3 Mar: the home-page link and both profile links open the aviation page on mobile, and Search Console shows the page in the sitemap."
+    },
+    {
+      "code": "G1",
+      "label": "GBP post",
+      "title": "Aviation medicals at The Caring Touch",
+      "when": {
+        "dates": [
+          "2027-03-03"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Clicks to the aviation page",
+      "fields": [
+        {
+          "label": "IMAGE",
+          "text": "Carousel 1 slide 1 recropped to 1200×900, “?” and the question in frame."
+        },
+        {
+          "label": "COPY",
+          "text": "Two or three plain sentences: aviation medical examinations at The Caring Touch, New Rajinder Nagar, for the authorities the doctors confirm (named as on the cards); ask which authority is yours; the aviation page has the detail. Learn more button to the aviation page."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Service: aviation medical examination. Place: New Rajinder Nagar, New Delhi, in the first line."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Authority names only as the doctors confirmed. No timing, price, pass promise or credential line."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 26 Feb, Learn more button tested."
+    },
+    {
+      "code": "M2",
+      "label": "Image 1",
+      "title": "The authorities, in one column",
+      "when": {
+        "dates": [
+          "2027-03-05"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + enquiries",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Single record card, 1080×1350. A large ink “?” top-left bleeding off the edge. Under it one column of plain ruled lines, one confirmed authority per line, in the doctors' order. A last line: “Aviation medicals · The Caring Touch, New Rajinder Nagar.” No characters."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "“Which authority is your medical for?” then the names, one per line."
+        },
+        {
+          "label": "CAPTION",
+          "text": "If you fly, or are training to, this is the list to check first. The aviation page has each authority's detail and a way to send your question. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Names exactly as the doctors confirmed. No authority added by us. Disclosure block and aviation page present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 26 Feb; saves and enquiries logged."
+    },
+    {
+      "code": "R1",
+      "label": "Reel",
+      "title": "Which authority?",
+      "when": {
+        "dates": [
+          "2027-03-07"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "15–18 s type-led motion cut from the Carousel 1 artwork, no shoot. The “?” holds, then each confirmed authority's initials replace it in turn, its ruled lines arriving under them one by one."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "“Which authority?” then each name and its lines exactly as on the cards."
+        },
+        {
+          "label": "END",
+          "text": "“Ask which authority.” + The Caring Touch, New Rajinder Nagar + the aviation page + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No characters, no aircraft imagery. Readable on mute. Nothing beyond the carousel's lines."
+        }
+      ],
+      "doneWhen": "Approved on 5 Mar, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M3",
+      "label": "Carousel 2",
+      "title": "Before you travel: what candidates ask",
+      "when": {
+        "dates": [
+          "2027-03-09"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + shares",
+      "fields": [
+        {
+          "label": "FORMAT",
+          "text": "4:5 carousel, 1080×1350, record-card template, up to five slides. No characters, no EYES or TEETH columns."
+        },
+        {
+          "label": "SLIDES",
+          "text": "1 “?” and “Before you travel.” with the line “Questions candidates have put to our front desk.” 2–4 One question per slide, as the front desk received it, as the top line; the answer under plain rules, taken only from the doctors' written scope. The big mark is the authority's initials if the question is about one authority, otherwise “?”. 5 “Ask which authority.” + practice name, New Rajinder Nagar + aviation page + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "CAPTION",
+          "text": "These are questions we are actually asked before an aviation medical, answered as the doctors describe it. Save it for before you travel. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Questions only from the front desk's own log; answers only from the doctors' written scope. A question the scope does not cover is dropped. Image 2 takes the most-asked question and this carousel the next ones. If fewer than three usable questions exist in total, week 2 is re-planned with the practice on 1 Mar. No timing, price or pass promise."
+        }
+      ],
+      "doneWhen": "Live at 11:30 on 9 Mar, caption and every answer approved on 5 Mar and matched to the doctors' scope; saves and shares logged at 24 h and 72 h."
+    },
+    {
+      "code": "G2",
+      "label": "GBP post",
+      "title": "A question before you travel",
+      "when": {
+        "dates": [
+          "2027-03-10"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Clicks to the aviation page",
+      "fields": [
+        {
+          "label": "IMAGE",
+          "text": "Carousel 2 slide 2 recropped to 1200×900, question in frame."
+        },
+        {
+          "label": "COPY",
+          "text": "The question as the front desk received it and the shortest true version of its answer, two or three plain sentences. The aviation page has more. Learn more button."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Service: aviation medical examination. Place: New Rajinder Nagar, in the first line."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Only what the doctors' written scope says. No timing, price or pass promise."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 5 Mar, Learn more button tested."
+    },
+    {
+      "code": "M4",
+      "label": "Image 2",
+      "title": "The question candidates ask most",
+      "when": {
+        "dates": [
+          "2027-03-12"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + enquiries",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Single record card. The question the front desk marks as the one asked most, as received, is the top line. Under plain rules, the answer in two or three short lines. Big ink mark: the authority's initials, or “?” if the question is about none in particular. No characters."
+        },
+        {
+          "label": "CAPTION",
+          "text": "The question we hear most from candidates, answered plainly from the doctors' scope. The aviation page has the rest. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Question as received, answer only from the written scope. Not a question already used in Carousel 2. Disclosure block and aviation page present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 5 Mar; saves and enquiries logged."
+    },
+    {
+      "code": "R2",
+      "label": "Reel",
+      "title": "The question, answered",
+      "when": {
+        "dates": [
+          "2027-03-14"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "15–18 s type-led motion cut from Carousel 2, no shoot. A blank record card: each question types across the top line, then its answer arrives line by line under plain rules, then the next question."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "The questions and answers in the words of Carousel 2, nothing new."
+        },
+        {
+          "label": "END",
+          "text": "“Ask which authority.” + The Caring Touch, New Rajinder Nagar + the aviation page + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No characters, no aircraft imagery. Readable on mute."
+        }
+      ],
+      "doneWhen": "Approved on 12 Mar, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M5",
+      "label": "Carousel 3",
+      "title": "Send it to your batch",
+      "when": {
+        "dates": [
+          "2027-03-16"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares + saves",
+      "fields": [
+        {
+          "label": "FORMAT",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template, “?” as the big mark. No characters."
+        },
+        {
+          "label": "SLIDES",
+          "text": "1 “A pilot hears about a medical from the person in the next seat.” 2 Flying schools: “Put the card where your students look.” 3 Instructors: “Send it to the student who asks which authority.” 4 Student groups: “Drop it in the group chat.” 5 “Forward the card.” + the aviation page + “Ask which authority.” + The Caring Touch, New Rajinder Nagar + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "CAPTION",
+          "text": "If you teach, train or fly with others, this one is for passing on. The card is in the next post. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No group rate, batch scheduling, priority or timing promise. No school named."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with caption approved on 12 Mar; shares and saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G3",
+      "label": "GBP post",
+      "title": "For flying schools and student groups",
+      "when": {
+        "dates": [
+          "2027-03-17"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Clicks to the aviation page",
+      "fields": [
+        {
+          "label": "IMAGE",
+          "text": "Carousel 3 slide 1 recropped to 1200×900, line in frame."
+        },
+        {
+          "label": "COPY",
+          "text": "Two or three plain sentences: students, instructors and flying schools can pass on the card of confirmed authorities; the aviation page lists them and takes enquiries. Learn more button."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Service: aviation medical examination for student pilots. Place: New Rajinder Nagar, New Delhi, in the first line."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No group offer, price or timing. Authorities only as confirmed."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 12 Mar, Learn more button tested."
+    },
+    {
+      "code": "M6",
+      "label": "Image 3",
+      "title": "The card to forward",
+      "when": {
+        "dates": [
+          "2027-03-19"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Single record card, 1080×1350, built to stay readable when forwarded and seen small. A large ink “?”, the confirmed authorities as one ruled column, the aviation page as the last line. Also supplied as a plain image file the practice can send on. No characters."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "“Which authority is your medical for?” then the names. Last line: “Forward to your batch.”"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Save it. Send it to someone with a medical coming up. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Names as the doctors confirmed. Disclosure block and aviation page present on the card itself."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 12 Mar; the forward-ready file delivered to the practice; shares logged."
+    },
+    {
+      "code": "R3",
+      "label": "Reel",
+      "title": "Pass it on, authority by authority",
+      "when": {
+        "dates": [
+          "2027-03-21"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "15–18 s type-led motion cut from Carousel 3 and Image 3. The forwardable card slides across the frame from one blank record card to the next, three times, the aviation page line staying fixed at the bottom."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "“Send it to your batch.”"
+        },
+        {
+          "label": "END",
+          "text": "“Ask which authority.” + The Caring Touch, New Rajinder Nagar + the aviation page + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No characters, no aircraft or people imagery. Readable on mute."
+        }
+      ],
+      "doneWhen": "Approved on 19 Mar, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M7",
+      "label": "Carousel 4",
+      "title": "Where to find it",
+      "when": {
+        "dates": [
+          "2027-03-23"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + enquiries",
+      "fields": [
+        {
+          "label": "FORMAT",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template, “?” as the big mark. No characters."
+        },
+        {
+          "label": "SLIDES",
+          "text": "1 “Where to find it.” 2 “Search: aviation medical New Rajinder Nagar.” 3 “Open The Caring Touch on Google. Find the aviation post. Tap Learn more.” 4 “Or open thecaringtouch.in and tap the aviation page.” 5 “Send your name, your authority and your question.” + “Ask which authority.” + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Two ways to the aviation page: through our Google listing or our website. Send your question there. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Every step shown is tested on the live listing on 18 Mar before approval. No phone number, link or handle beyond what the practice supplies. No reply-time promise."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with caption approved on 19 Mar after the route test; saves and enquiries logged at 24 h and 72 h."
+    },
+    {
+      "code": "G4",
+      "label": "GBP post",
+      "title": "Where the aviation page is",
+      "when": {
+        "dates": [
+          "2027-03-24"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Clicks to the aviation page",
+      "fields": [
+        {
+          "label": "IMAGE",
+          "text": "Carousel 4 slide 1 recropped to 1200×900."
+        },
+        {
+          "label": "COPY",
+          "text": "Two or three plain sentences: the aviation page for The Caring Touch, New Rajinder Nagar, is one tap away on Learn more. Choose your authority and send your question there."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Service: aviation medical examination. Place: New Rajinder Nagar, New Delhi, in the first line."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No timing, price or pass promise. No number or link invented."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 19 Mar, Learn more button opens the aviation page."
+    },
+    {
+      "code": "M8",
+      "label": "Image 4",
+      "title": "What to send",
+      "when": {
+        "dates": [
+          "2027-03-26"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Enquiries",
+      "fields": [
+        {
+          "label": "VISUAL",
+          "text": "Single record card. A large ink “?” top-left. Three plain ruled lines: “Your name. Your authority. Your question.” The aviation page as the last line. No characters."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "“Enquire in three lines.”"
+        },
+        {
+          "label": "CAPTION",
+          "text": "That is all the form on the aviation page asks. A prompt to be examined, not a diagnosis. Ask which authority. The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "The three lines match the live form exactly. No reply-time promise. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 19 Mar; the card matches the live form; enquiries logged."
+    },
+    {
+      "code": "R4",
+      "label": "Reel",
+      "title": "Three steps to the page",
+      "when": {
+        "dates": [
+          "2027-03-28"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "15–18 s type-led motion cut from Carousel 4 and Image 4. Three ruled lines arrive one by one: search, open the listing, send your name, authority and question."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "The lines from Carousel 4 and Image 4, nothing new."
+        },
+        {
+          "label": "END",
+          "text": "“Ask which authority.” + The Caring Touch, New Rajinder Nagar + the aviation page + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No characters, no screen recordings of the listing or any patient data. Readable on mute."
+        }
+      ],
+      "doneWhen": "Approved on 26 Mar, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "A1",
+      "label": "Check",
+      "title": "Aviation page and enquiry check",
+      "when": {
+        "dates": [
+          "2027-03-29",
+          "2027-03-30"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "Report",
+      "metric": "Enquiries logged, page indexed",
+      "fields": [
+        {
+          "label": "SCOPE",
+          "text": "Aviation page on mobile and desktop, form tested again, Search Console indexing, Google Business clicks on the aviation posts, saves and shares on the month's Meta posts, and the enquiries the front desk counted."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Report only what Search Console, Google Business, Meta and the front desk show. No targets or figures promised. Data to 29 Mar."
+        }
+      ],
+      "doneWhen": "One-page report shared with the practice on 30 Mar, every issue found marked fixed or owned."
+    },
+    {
+      "code": "M9",
+      "label": "Carousel 5",
+      "title": "More questions, answered",
+      "when": {
+        "dates": [
+          "2027-03-30"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + enquiries",
+      "fields": [
+        {
+          "label": "FORMAT",
+          "text": "4:5 carousel, 1080×1350, 4 slides, record-card template. No characters."
+        },
+        {
+          "label": "SLIDES",
+          "text": "1 “?” and “More questions from candidates.” 2–3 Two further questions from the front desk's log, not used in week 2, each as the top line with its answer from the doctors' written scope under plain rules. 4 “Ask which authority.” + practice name, New Rajinder Nagar + aviation page + “Ask your age.” + disclosure block."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Two more questions we are asked, answered from the doctors' scope. Your own can go through the aviation page. A prompt to be examined, not a diagnosis. Ask which authority."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Only real, unused questions the scope covers. If fewer than two remain, this carousel and G5 are not made, and we tell the practice on 22 Mar. No timing, price or pass promise."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with caption and answers approved on 26 Mar; saves and enquiries logged at 24 h and 72 h."
+    },
+    {
+      "code": "G5",
+      "label": "GBP post",
+      "title": "One more question, answered",
+      "when": {
+        "dates": [
+          "2027-03-31"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Clicks to the aviation page",
+      "fields": [
+        {
+          "label": "IMAGE",
+          "text": "Carousel 5 slide 2 recropped to 1200×900, question in frame."
+        },
+        {
+          "label": "COPY",
+          "text": "The question as received and the shortest true version of the answer, two or three plain sentences. Send yours through the aviation page. Learn more button."
+        },
+        {
+          "label": "LOCAL SEO",
+          "text": "Service: aviation medical examination. Place: New Rajinder Nagar, New Delhi, in the first line."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Only the doctors' written scope. No timing, price or pass promise."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 26 Mar, Learn more button tested."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Doctors' written aviation scope: which authorities they confirm, each named as they want it, the lines of scope for each, and any authority to leave out. Without it the month does not run on this idea.",
+      "when": {
+        "dates": [
+          "2027-02-19"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Registration numbers for Dr Neeraj Manchanda and Dr Payal Manchanda for the disclosure block (still open; nothing can go out without them)",
+      "when": {
+        "dates": [
+          "2027-02-22"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "The inbox the aviation form should send to and who reads it; booking number or WhatsApp too, if the practice has one to put on every close",
+      "when": {
+        "dates": [
+          "2027-02-22"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirmation on the reception counter card (still open from the December, January and February plans)",
+      "when": {
+        "dates": [
+          "2027-02-22"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Front desk's log of real aviation enquiries (calls, WhatsApp, email): each question in the words received, with the one asked most marked",
+      "when": {
+        "dates": [
+          "2027-02-24"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 1 and Image 1 captions and G1; doctors' sign-off on the aviation page copy; the practice's OK to go live",
+      "when": {
+        "dates": [
+          "2027-02-26"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 2 and Image 2 captions, G2 and R1; doctors' sign-off on the answers",
+      "when": {
+        "dates": [
+          "2027-03-05"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 3 and Image 3 captions, G3 and R2",
+      "when": {
+        "dates": [
+          "2027-03-12"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 4 and Image 4 captions, G4 and R3",
+      "when": {
+        "dates": [
+          "2027-03-19"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 5 caption, G5 and R4",
+      "when": {
+        "dates": [
+          "2027-03-26"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "The front desk's count of aviation enquiries received in March, by route (form, call, WhatsApp, email), for the month report",
+      "when": {
+        "dates": [
+          "2027-03-29"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

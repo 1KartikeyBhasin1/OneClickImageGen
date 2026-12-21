@@ -109,8 +109,12 @@ const OTHERS = 12;
  * full, then other clients' rejections, which are about the reviewer's taste
  * in plans as much as about those clients.
  */
-export async function feedbackContext(client: string): Promise<string | undefined> {
-  const own = (await feedbackFor(client)).slice(-OWN);
+export async function feedbackContext(client: string, except?: string): Promise<string | undefined> {
+  // `except` drops this client's verdict on one plan. Nothing in the app asks
+  // for that — when a rejected plan is rewritten, the reason is exactly what
+  // the writer needs. The benchmark asks for it, because scoring a plan while
+  // its own rejection is in front of you measures reading, not judgement.
+  const own = (await feedbackFor(client)).filter((f) => f.plan !== except).slice(-OWN);
   const others: (FeedbackEntry & { client: string })[] = [];
   for (const c of await listClients()) {
     if (c === client) continue;

@@ -1,1 +1,12 @@
 {"at":"2026-12-15T09:13:58.942Z","plan":"2027-01","what":"generate","model":"claude-sonnet-5-5","costUsd":0.30079,"tokens":{"in":4436,"out":29138,"cacheRead":5406}}
+{"at":"2026-12-21T06:37:25.406Z","plan":"2027-02","what":"generate idea","model":"claude-sonnet-5-5","costUsd":0.12913,"tokens":{"in":129,"out":4040,"cacheRead":0}}
+{"at":"2026-12-21T06:37:59.670Z","plan":"2027-02","what":"generate idea review","model":"claude-opus-5-5","costUsd":0.08189,"tokens":{"in":4618,"out":3171,"cacheRead":0}}
+{"at":"2026-12-21T06:38:20.352Z","plan":"2027-02","what":"generate idea 2","model":"claude-sonnet-5-5","costUsd":0.03691,"tokens":{"in":2711,"out":2795,"cacheRead":35387}}
+{"at":"2026-12-21T06:38:42.128Z","plan":"2027-02","what":"generate idea 2 review","model":"claude-opus-5-5","costUsd":0.06203,"tokens":{"in":4862,"out":2129,"cacheRead":0}}
+{"at":"2026-12-21T06:39:05.363Z","plan":"2027-02","what":"generate idea 3","model":"claude-sonnet-5-5","costUsd":0.03896,"tokens":{"in":2625,"out":3017,"cacheRead":35387}}
+{"at":"2026-12-21T06:39:44.724Z","plan":"2027-02","what":"generate idea 3 review","model":"claude-opus-5-5","costUsd":0.10409,"tokens":{"in":5087,"out":4187,"cacheRead":0}}
+{"at":"2026-12-21T06:42:36.059Z","plan":"2027-02","what":"generate briefs","model":"claude-sonnet-5-5","costUsd":0.35504,"tokens":{"in":2167,"out":26115,"cacheRead":0}}
+{"at":"2026-12-21T08:09:33.741Z","plan":"2027-03","what":"generate ideas","model":"claude-sonnet-5-5","costUsd":0.16963,"tokens":{"in":46278,"out":6568,"cacheRead":0}}
+{"at":"2026-12-21T08:10:08.449Z","plan":"2027-03","what":"generate ranking","model":"claude-opus-5-5","costUsd":0.08947,"tokens":{"in":5448,"out":3384,"cacheRead":0}}
+{"at":"2026-12-21T08:10:38.476Z","plan":"2027-03","what":"generate idea","model":"claude-sonnet-5-5","costUsd":0.14605,"tokens":{"in":47108,"out":3770,"cacheRead":0}}
+{"at":"2026-12-21T08:14:06.982Z","plan":"2027-03","what":"generate briefs","model":"claude-sonnet-5-5","costUsd":0.42262,"tokens":{"in":48329,"out":31073,"cacheRead":0}}

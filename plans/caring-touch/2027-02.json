@@ -1,0 +1,1311 @@
+{
+  "client": {
+    "name": "The Caring Touch",
+    "descriptor": "Dental & Eye Care · New Rajinder Nagar, New Delhi"
+  },
+  "period": {
+    "kind": "month",
+    "start": "2027-02-01",
+    "end": "2027-02-28",
+    "number": null
+  },
+  "weeks": [
+    {
+      "start": "2027-02-01",
+      "end": "2027-02-07",
+      "theme": "Inside the eye check: the step the doctors and front desk name as the one people ask about, then the rest in order"
+    },
+    {
+      "start": "2027-02-08",
+      "end": "2027-02-14",
+      "theme": "Inside the dental check: the step the doctors and front desk name as the one people put off, then what the dentist looks at"
+    },
+    {
+      "start": "2027-02-15",
+      "end": "2027-02-21",
+      "theme": "The one who comes with you: the question a son or daughter asks the front desk when booking for a parent, answered"
+    },
+    {
+      "start": "2027-02-22",
+      "end": "2027-02-28",
+      "theme": "After the check: what you leave the room with, and what happens next"
+    }
+  ],
+  "campaign": {
+    "line": "Ask Your Age.",
+    "focus": "The decade cards said what to check, and January said bring the card and book. February answers what people ask before they pick up the phone: what happens in the room at The Caring Touch in New Rajinder Nagar, what the person who brings you is asked, and what you leave with."
+  },
+  "objective": "Saves, shares and bookings",
+  "creative": {
+    "headline": "Ask what happens in the room.",
+    "subline": "The eye check, the dental check, the person who comes with you, and the end of the visit, one step at a time.",
+    "body": "The decade series got saved, and January turned the cards into a prompt to book. Many people still put the call off, and the reason is rarely doubt that the check matters. They do not know what the appointment involves, and nobody has told them. The audience skews older and anxious, many are CGHS patients, and a fair number are sent by a son or daughter. February answers the questions people ask before they book, and each question comes from the people who hear it. The doctors name, in writing, the one step in the eye check and the one in the dental check that patients ask about or put off. The front desk writes down the question a son or daughter asks when booking for a parent. Week 1 opens on the eye step the doctors named, then gives the rest of the check in order. Week 2 does the same for the dental check. Week 3 leaves the patient's chair and speaks to the person who brings them, answering the front desk's own question. It is about the day of the visit, not about sending the card on, which January's last week did. Week 4 finishes with what is explained at the end of a check and what the next step is. The walkthrough headlines are the steps the doctors named, not a generic line, so no walkthrough week runs until its step is in writing. If the front desk's question is not in writing in time, Week 3 is dropped and Week 4's subject runs over two weeks, eyes first and then teeth. Every step and scope comes from the doctors in writing, and nothing is added by us. No timing, price or outcome is promised. The aviation medical stays out of these weeks. It speaks to a different audience and gets its own page once the doctors confirm in writing the scope and the authorities to state.",
+    "rules": [
+      {
+        "label": "LAYOUT",
+        "text": "Record card: off-white stock, faint grid, numeral top-left bleeding off the edge, EYES and TEETH columns under plain rules. This month there is no decade card. The big numeral is the step number the asset is about (1, 2, 3…), and an asset on a single speciality uses one column, not two. Weeks 1 and 2 open on the step the doctors named, then run the steps in order. Week 3 assets set the front desk's question, in its own words, as the top line of the card, with the answer under it in plain rules. Blinky and Smiley head a column only where the answer is about that speciality. Week 4 assets use the column of the check they close. Every asset shows its one useful fact in the frame itself, not only in the caption."
+      },
+      {
+        "label": "COLOUR",
+        "text": "Paper #F4F1EA · Ink #1A1A18 · Dental #E2563F · Eye #17857E. The numeral is always ink."
+      },
+      {
+        "label": "LANGUAGE",
+        "text": "English, British spelling, plain and unhurried, short sentences. Describe what the reader recognises first, then what the practice does. Steps and scope appear only as the doctors confirm them in writing, and the Week 3 question only as the front desk writes it."
+      },
+      {
+        "label": "FIGURES",
+        "text": "Blinky heads the eyes column, Smiley heads the teeth column. Same size, never on top of the list. They react and never instruct, and are never shown in treatment."
+      },
+      {
+        "label": "NEVER",
+        "text": "No photography, no patient imagery, no symptom mapped to a condition. Every caption says it is a prompt to be examined. No wait times, visit lengths, prices, success rates, reimbursement promises or superlatives. No reviews or rating in any frame. No Valentine's Day tie-in. No step, scope or regulatory claim the doctors have not confirmed in writing, and no walkthrough run without its named step."
+      },
+      {
+        "label": "CLOSE",
+        "text": "Closing line plus the practitioner disclosure block on every asset (NMC guidelines, 6 Oct 2026). From 1 Feb the closing line is “Ask your age.” The action names the practice and New Rajinder Nagar. If the practice has supplied a booking number or WhatsApp before the Week 1 briefs, every close carries it. If not, every close points to the practice's Google Business Profile listing by name, and no number, link or handle is invented."
+      }
+    ]
+  },
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Meta Posts",
+      "summary": "4 carousels + 4 images",
+      "checklist": [
+        {
+          "task": "Carousel 1 and Image 1 designed on the doctors' written eye-check steps",
+          "when": {
+            "dates": [
+              "2027-01-26",
+              "2027-01-28"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 1 and Image 1 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-01-29"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 2 and Image 2 designed on the doctors' written dental-check steps",
+          "when": {
+            "dates": [
+              "2027-02-01",
+              "2027-02-03"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 1 published, story question box",
+          "when": {
+            "dates": [
+              "2027-02-02"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 2 and Image 2 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 1 published",
+          "when": {
+            "dates": [
+              "2027-02-05"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 3 and Image 3 designed from the front desk's written question",
+          "when": {
+            "dates": [
+              "2027-02-09",
+              "2027-02-11"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 2 published",
+          "when": {
+            "dates": [
+              "2027-02-09"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 3 and Image 3 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 2 published",
+          "when": {
+            "dates": [
+              "2027-02-12"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 3 published",
+          "when": {
+            "dates": [
+              "2027-02-16"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Carousel 4 and Image 4 designed from the doctors' written end-of-check notes",
+          "when": {
+            "dates": [
+              "2027-02-16",
+              "2027-02-18"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Carousel 4 and Image 4 captions approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Image 3 published",
+          "when": {
+            "dates": [
+              "2027-02-19"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        },
+        {
+          "task": "Carousel 4 published",
+          "when": {
+            "dates": [
+              "2027-02-23"
+            ],
+            "range": false,
+            "time": "11:30"
+          }
+        },
+        {
+          "task": "Image 4 published",
+          "when": {
+            "dates": [
+              "2027-02-26"
+            ],
+            "range": false,
+            "time": "18:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "4 reels, one shoot",
+      "checklist": [
+        {
+          "task": "Step cards printed from the doctors' written steps: eye steps, dental steps, blank record card",
+          "when": {
+            "dates": [
+              "2027-01-27"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "One hands-only shoot (no patients) for R1 and R2",
+          "when": {
+            "dates": [
+              "2027-01-28"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R1 edited",
+          "when": {
+            "dates": [
+              "2027-01-29",
+              "2027-02-03"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R1 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R1 published",
+          "when": {
+            "dates": [
+              "2027-02-07"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R2 edited",
+          "when": {
+            "dates": [
+              "2027-02-08",
+              "2027-02-10"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R2 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R2 published",
+          "when": {
+            "dates": [
+              "2027-02-14"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R3 cut as a type-led motion edit from the approved Carousel 3 artwork, no new shoot",
+          "when": {
+            "dates": [
+              "2027-02-16",
+              "2027-02-18"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R3 approved (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R3 published",
+          "when": {
+            "dates": [
+              "2027-02-21"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "R4 cut from the approved Carousel 4 and Image 4 artwork, no new shoot",
+          "when": {
+            "dates": [
+              "2027-02-22",
+              "2027-02-24"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "R4 approved",
+          "when": {
+            "dates": [
+              "2027-02-26"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "R4 published",
+          "when": {
+            "dates": [
+              "2027-02-28"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Website",
+      "tileName": "Website",
+      "summary": "Profile match + 2 articles",
+      "checklist": [
+        {
+          "task": "Name, address and phone checked against the Google Business Profile on every page; map and listing link on the contact page",
+          "when": {
+            "dates": [
+              "2027-02-01",
+              "2027-02-03"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Eye-check article drafted from the doctors' written steps",
+          "when": {
+            "dates": [
+              "2027-02-01",
+              "2027-02-04"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Eye-check article read and signed off by the doctors (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Dental-check article drafted from the doctors' written steps",
+          "when": {
+            "dates": [
+              "2027-02-08",
+              "2027-02-11"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Eye-check article published, linked from the eye service page, indexing requested",
+          "when": {
+            "dates": [
+              "2027-02-11"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Dental-check article read and signed off by the doctors (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Dental-check article published, linked from the dental service page, indexing requested",
+          "when": {
+            "dates": [
+              "2027-02-18"
+            ],
+            "range": false,
+            "time": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Google Business Profile",
+      "tileName": "Google Business",
+      "summary": "4 posts, one a week",
+      "checklist": [
+        {
+          "task": "G1 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-01-29"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G1 published with Book button",
+          "when": {
+            "dates": [
+              "2027-02-03"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G2 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-05"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G2 published with Book button",
+          "when": {
+            "dates": [
+              "2027-02-10"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G3 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-12"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G3 published with Book button",
+          "when": {
+            "dates": [
+              "2027-02-17"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "G4 approved word for word (Friday sitting)",
+          "when": {
+            "dates": [
+              "2027-02-19"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "G4 published with Book button",
+          "when": {
+            "dates": [
+              "2027-02-24"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "code": "W1",
+      "label": "Website",
+      "title": "Name, address, phone and profile link match",
+      "when": {
+        "dates": [
+          "2027-02-01",
+          "2027-02-03"
+        ],
+        "range": true,
+        "time": null
+      },
+      "platform": "Website",
+      "metric": "Pages matching the profile",
+      "fields": [
+        {
+          "label": "Scope",
+          "text": "Home, dental, eye and contact pages. Name, address and phone copied from the live Google Business Profile and matched on every page. Map and the profile's listing link added to the contact page, so the month's closing line has somewhere to point."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Phrases: dental clinic New Rajinder Nagar, eye clinic New Rajinder Nagar. Pages: home, dental, eye, contact."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Copy only what the profile already shows. No new address line, number or claim. Anything missing is asked of the practice, not guessed."
+        }
+      ],
+      "doneWhen": "Checked live on 3 Feb: the same name, address and phone on all four pages as on the profile, listing link and map working on mobile."
+    },
+    {
+      "code": "M1",
+      "label": "Carousel 1",
+      "title": "Inside the eye check: the step people ask about",
+      "when": {
+        "dates": [
+          "2027-02-02"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template, EYES column only, Blinky heading it at modest size."
+        },
+        {
+          "label": "Slides",
+          "text": "1 Big numeral = the number of the step the doctors named; the line is that step in the doctors' own words. 2 What the step is and what the patient is asked to do, two or three plain sentences from the doctors' writing. 3–4 “The rest, in order.” Every other step of the eye check, numbered, one line each. 5 “Ask your age.” with the practice name and New Rajinder Nagar."
+        },
+        {
+          "label": "Caption",
+          "text": "Most of us have never been told what happens in the room. This is the eye check at The Caring Touch, New Rajinder Nagar, one step at a time, as the doctors describe it. Save it for before you book. A prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Story",
+          "text": "Question box: “What would you want to know before the appointment?” Replies logged and passed to the front desk."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Steps and order exactly as the doctors wrote them. No timing, no pain claim, no outcome. If the named step is not in writing by 25 Jan this walkthrough does not run; we say so on 26 Jan and re-plan the slot with you. Disclosure block on slide 5."
+        }
+      ],
+      "doneWhen": "Live at 11:30 on 2 Feb, caption and every step approved on 29 Jan, disclosure block on slide 5; saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G1",
+      "label": "GBP post",
+      "title": "What happens at an eye check",
+      "when": {
+        "dates": [
+          "2027-02-03"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Carousel 1 slide 1 recropped to 1200×900, step numeral and line in frame."
+        },
+        {
+          "label": "Copy",
+          "text": "Two or three plain sentences: the step the doctors named and that the eye check runs in set steps, taken from their writing. Book button."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Service: eye check-up. Place: New Rajinder Nagar, in the first line."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No timing, price or reimbursement promise. No number or link invented."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 29 Jan, Book button tested."
+    },
+    {
+      "code": "M2",
+      "label": "Image 1",
+      "title": "The eye step people ask about, answered",
+      "when": {
+        "dates": [
+          "2027-02-05"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Single record card, EYES column. Big ink numeral = the named step's number. Blinky small beside the column heading, looking at the text."
+        },
+        {
+          "label": "On-image",
+          "text": "The question patients ask about that step, as the doctors give it, and their answer in two or three short lines."
+        },
+        {
+          "label": "Caption",
+          "text": "A question we hear about this step, answered plainly. A prompt to be examined, not a diagnosis. Ask your age. The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Question and answer only as the doctors wrote them. No symptom mapped to a condition. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 29 Jan; DMs logged."
+    },
+    {
+      "code": "R1",
+      "label": "Reel",
+      "title": "The eye check, step by step",
+      "when": {
+        "dates": [
+          "2027-02-07"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down. Printed eye step cards laid one on another, the named step first and held longest, then the rest in order. A pen ticks each, a soft click per tick."
+        },
+        {
+          "label": "On-image",
+          "text": "Each step's numeral and name, exactly as on the printed card."
+        },
+        {
+          "label": "End",
+          "text": "“Ask your age.” + The Caring Touch, New Rajinder Nagar + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces, no patient, no instruments. Steps as the doctors wrote them."
+        }
+      ],
+      "doneWhen": "Approved on 5 Feb, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M3",
+      "label": "Carousel 2",
+      "title": "Inside the dental check: the step people put off",
+      "when": {
+        "dates": [
+          "2027-02-09"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template, TEETH column only, Smiley heading it at modest size."
+        },
+        {
+          "label": "Slides",
+          "text": "1 Big numeral = the number of the step the doctors named as the one people put off; the line is that step in their words. 2 What the step is and why it is worth doing, from the doctors' writing. 3–4 “The rest, in order.” Every other step of the dental check, numbered, one line each. 5 “Ask your age.” with the practice name and New Rajinder Nagar."
+        },
+        {
+          "label": "Caption",
+          "text": "Plenty of us put this one off. Here is the dental check at The Caring Touch, New Rajinder Nagar, one step at a time, as the doctors describe it. Save it for before you book. A prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Steps exactly as written by the doctors. No timing, no “painless”, no outcome. Smiley never shown in treatment. Disclosure block on slide 5."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with caption and steps approved on 5 Feb; saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G2",
+      "label": "GBP post",
+      "title": "What happens at a dental check",
+      "when": {
+        "dates": [
+          "2027-02-10"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Carousel 2 slide 1 recropped to 1200×900, numeral and line in frame."
+        },
+        {
+          "label": "Copy",
+          "text": "Two or three plain sentences: the step people put off and that the dental check runs in set steps, from the doctors' writing. Book button."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Service: dental check-up. Place: New Rajinder Nagar, in the first line."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No timing, price, “painless” or reimbursement promise."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 5 Feb, Book button tested."
+    },
+    {
+      "code": "B1",
+      "label": "Article",
+      "title": "What to expect at an eye check-up in New Rajinder Nagar",
+      "when": {
+        "dates": [
+          "2027-02-11"
+        ],
+        "range": false,
+        "time": null
+      },
+      "platform": "Website",
+      "metric": "Form submissions",
+      "fields": [
+        {
+          "label": "Copy",
+          "text": "One page. Opens on the step the doctors named, then the eye check in order, using only their written steps and the question and answer from Image 1. Ends on “Ask your age. Book at The Caring Touch, New Rajinder Nagar.”"
+        },
+        {
+          "label": "SEO",
+          "text": "Search phrase: eye check-up New Rajinder Nagar. Title: What to expect at an eye check-up in New Rajinder Nagar. Meta: Step by step, what happens at an eye check-up at The Caring Touch, New Rajinder Nagar, as the doctors describe it. A prompt to be examined, not a diagnosis. Links to the eye service page."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Nothing beyond the doctors' written steps. No timing, price or outcome. Disclosure block on the page."
+        }
+      ],
+      "doneWhen": "Live on 11 Feb, doctors' sign-off on file from 5 Feb, linked from the eye page, indexing requested in Search Console."
+    },
+    {
+      "code": "M4",
+      "label": "Image 2",
+      "title": "What the dentist looks at",
+      "when": {
+        "dates": [
+          "2027-02-12"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Single record card, TEETH column. Big ink numeral = the number of the step where the dentist examines. The list of what the dentist looks at set as plain ruled lines. Smiley small beside the column heading."
+        },
+        {
+          "label": "On-image",
+          "text": "“What the dentist looks at.” then the doctors' list, one line each, five lines at most."
+        },
+        {
+          "label": "Caption",
+          "text": "Not a mystery: this is what gets looked at in a dental check. Save it, bring it. A prompt to be examined, not a diagnosis. Ask your age. The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "Guardrail",
+          "text": "List exactly as the doctors wrote it. No symptom mapped to a condition. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 5 Feb; saves and DMs logged."
+    },
+    {
+      "code": "R2",
+      "label": "Reel",
+      "title": "The dental check, step by step",
+      "when": {
+        "dates": [
+          "2027-02-14"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s. Top-down. Printed dental step cards laid one on another, the step people put off first and held longest, then the rest in order. A pen ticks each."
+        },
+        {
+          "label": "On-image",
+          "text": "Each step's numeral and name, as on the printed card."
+        },
+        {
+          "label": "End",
+          "text": "“Ask your age.” + The Caring Touch, New Rajinder Nagar + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Hands only, no faces, no patient, no instruments. No Valentine's Day tie-in."
+        }
+      ],
+      "doneWhen": "Approved on 12 Feb, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M5",
+      "label": "Carousel 3",
+      "title": "The question when you book for a parent",
+      "when": {
+        "dates": [
+          "2027-02-16"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares + saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 5 slides, record-card template. The front desk's question, in its own words, is the top line of every slide. Numerals 1, 2, 3 mark the parts of the answer. Blinky or Smiley head a column only if the answer is about that one speciality."
+        },
+        {
+          "label": "Slides",
+          "text": "1 The question and “Answered, in three parts.” 2 Part 1 of the answer. 3 Part 2. 4 Part 3. 5 “Ask your age.” + The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "Caption",
+          "text": "This is what we are asked when someone books for a parent, and the plain answer. It is about the day of the visit. A prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Question and answer in the front desk's written words, nothing added. No wait time, visit length, price or reimbursement promise. If the question is not in writing by 8 Feb, Carousel 3, Image 3, R3 and G3 are not made: Week 3 carries the eye end-of-check content and Week 4 the dental, in the same slots. Disclosure block on slide 5."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with caption approved on 12 Feb and the question and answer matching the front desk's writing; shares and saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G3",
+      "label": "GBP post",
+      "title": "Booking for a parent",
+      "when": {
+        "dates": [
+          "2027-02-17"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Carousel 3 slide 1 recropped to 1200×900, question in frame."
+        },
+        {
+          "label": "Copy",
+          "text": "The front desk's question and the shortest true version of its answer, two or three sentences. Book button."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Service: dental and eye care. Place: New Rajinder Nagar. Booking for a parent, in the first line."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only what the front desk wrote. No wait times, prices or reimbursement promise."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 12 Feb, Book button tested."
+    },
+    {
+      "code": "B2",
+      "label": "Article",
+      "title": "What to expect at a dental check-up in New Rajinder Nagar",
+      "when": {
+        "dates": [
+          "2027-02-18"
+        ],
+        "range": false,
+        "time": null
+      },
+      "platform": "Website",
+      "metric": "Form submissions",
+      "fields": [
+        {
+          "label": "Copy",
+          "text": "One page. Opens on the step people put off, then the dental check in order and what the dentist looks at, from the doctors' written steps. Ends on “Ask your age. Book at The Caring Touch, New Rajinder Nagar.”"
+        },
+        {
+          "label": "SEO",
+          "text": "Search phrase: dental check-up New Rajinder Nagar. Title: What to expect at a dental check-up in New Rajinder Nagar. Meta: Step by step, what happens at a dental check-up at The Caring Touch, New Rajinder Nagar, as the doctors describe it. A prompt to be examined, not a diagnosis. Links to the dental service page."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Nothing beyond the doctors' written steps. No timing, “painless”, price or outcome. Disclosure block on the page."
+        }
+      ],
+      "doneWhen": "Live on 18 Feb, doctors' sign-off on file from 12 Feb, linked from the dental page, indexing requested in Search Console."
+    },
+    {
+      "code": "M6",
+      "label": "Image 3",
+      "title": "The one line to remember",
+      "when": {
+        "dates": [
+          "2027-02-19"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + shares",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Single record card. The front desk's question as the top line; under plain rules, the one line of the answer the front desk marked as the one to remember, set large. No characters unless the line is about one speciality."
+        },
+        {
+          "label": "Caption",
+          "text": "If you are the one coming with a parent, this is the line to keep. A prompt to be examined, not a diagnosis. Ask your age. The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "Guardrail",
+          "text": "The line exactly as the front desk wrote it. No promise on timing or reimbursement. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 12 Feb; saves and shares logged."
+    },
+    {
+      "code": "R3",
+      "label": "Reel",
+      "title": "The question, answered",
+      "when": {
+        "dates": [
+          "2027-02-21"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s, no new shoot. Type-led motion on a blank record card: the front desk's question is written across the top line, then the three parts of the answer arrive one by one under plain rules."
+        },
+        {
+          "label": "On-image",
+          "text": "The question and answer parts in the words of Carousel 3, nothing new."
+        },
+        {
+          "label": "End",
+          "text": "“Ask your age.” + The Caring Touch, New Rajinder Nagar + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No faces, no patient imagery. Readable on mute."
+        }
+      ],
+      "doneWhen": "Approved on 19 Feb, live at 19:00, readable on mute; shares logged at 24 h."
+    },
+    {
+      "code": "M7",
+      "label": "Carousel 4",
+      "title": "After the eye check: what you leave with",
+      "when": {
+        "dates": [
+          "2027-02-23"
+        ],
+        "range": false,
+        "time": "11:30"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves",
+      "fields": [
+        {
+          "label": "Format",
+          "text": "4:5 carousel, 1080×1350, 4 slides, record-card template, EYES column, Blinky heading it at modest size."
+        },
+        {
+          "label": "Slides",
+          "text": "1 Big numeral = the last step of the eye check; the line is what the doctors explain at the end, in their words. 2 What you leave the room with, as the doctors list it. 3 What happens next. 4 “Ask your age.” + The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "Caption",
+          "text": "The check does not end when you stand up. This is what is explained, and what the next step is. Save it for your visit. A prompt to be examined, not a diagnosis."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only what the doctors confirmed in writing by 15 Feb. No follow-up interval, timing, price or outcome unless they give it. Disclosure block on slide 4."
+        }
+      ],
+      "doneWhen": "Live at 11:30 with caption and content approved on 19 Feb; saves logged at 24 h and 72 h."
+    },
+    {
+      "code": "G4",
+      "label": "GBP post",
+      "title": "After the check: what happens next",
+      "when": {
+        "dates": [
+          "2027-02-24"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Google Business Profile",
+      "metric": "Bookings",
+      "fields": [
+        {
+          "label": "Image",
+          "text": "Carousel 4 slide 1 recropped to 1200×900, numeral and line in frame."
+        },
+        {
+          "label": "Copy",
+          "text": "Two or three plain sentences from the doctors' writing: what is explained at the end of a check and what the next step is. Book button."
+        },
+        {
+          "label": "Local SEO",
+          "text": "Service: eye and dental check-up. Place: New Rajinder Nagar, in the first line."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No follow-up interval, timing, price or reimbursement promise unless the doctors have written it."
+        }
+      ],
+      "doneWhen": "Live at 12:00, approved word for word on 19 Feb, Book button tested."
+    },
+    {
+      "code": "M8",
+      "label": "Image 4",
+      "title": "After the dental check: what you leave with",
+      "when": {
+        "dates": [
+          "2027-02-26"
+        ],
+        "range": false,
+        "time": "18:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "Visual",
+          "text": "Single record card, TEETH column. Big ink numeral = the last step of the dental check. Two short lists in plain rules: what you leave with, what happens next. Smiley small beside the column heading."
+        },
+        {
+          "label": "On-image",
+          "text": "“Before you leave.” then the doctors' two lists, three lines at most each."
+        },
+        {
+          "label": "Caption",
+          "text": "A dental check ends with something to take home. Here is what, and what comes next. A prompt to be examined, not a diagnosis. Ask your age. The Caring Touch, New Rajinder Nagar."
+        },
+        {
+          "label": "Guardrail",
+          "text": "Only the doctors' written words. No “painless”, timing, price or outcome. Disclosure block present."
+        }
+      ],
+      "doneWhen": "Live at 18:00 with caption approved on 19 Feb; saves and DMs logged."
+    },
+    {
+      "code": "R4",
+      "label": "Reel",
+      "title": "Before you leave the room",
+      "when": {
+        "dates": [
+          "2027-02-28"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "IG + FB",
+      "metric": "Shares",
+      "fields": [
+        {
+          "label": "Idea",
+          "text": "15–18 s, no new shoot. Type-led motion: first a single EYES card, then a single TEETH card, each with its “what you leave with” and “what happens next” lines arriving one by one. The columns never join."
+        },
+        {
+          "label": "On-image",
+          "text": "The lines from Carousel 4 and Image 4, nothing new."
+        },
+        {
+          "label": "End",
+          "text": "“Ask your age.” + The Caring Touch, New Rajinder Nagar + disclosure block."
+        },
+        {
+          "label": "Guardrail",
+          "text": "No faces, no patient imagery, no characters in treatment. Readable on mute."
+        }
+      ],
+      "doneWhen": "Approved on 26 Feb, live at 19:00, readable on mute; shares logged at 24 h."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Registration numbers for Dr Neeraj Manchanda and Dr Payal Manchanda for the disclosure block (still open; nothing can go out without them)",
+      "when": {
+        "dates": [
+          "2027-01-22"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Shoot on 28 Jan confirmed: a quiet corner, no patients in frame, practice free for the session",
+      "when": {
+        "dates": [
+          "2027-01-22"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Eye check in writing from the doctors: the step patients ask about most, every step in order, and the question patients ask about that step with the doctors' answer",
+      "when": {
+        "dates": [
+          "2027-01-25"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Dental check in writing from the doctors: the step patients put off, why it is worth doing, every step in order, and what the dentist looks at",
+      "when": {
+        "dates": [
+          "2027-01-25"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Booking number or WhatsApp, if the practice has one to put on every post (otherwise every close points to the Google Business Profile listing)",
+      "when": {
+        "dates": [
+          "2027-01-25"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirmation on the reception counter card (still open from the December and January plans)",
+      "when": {
+        "dates": [
+          "2027-01-25"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 1 and Image 1 captions, G1, and the doctors' sign-off on the eye steps",
+      "when": {
+        "dates": [
+          "2027-01-29"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 2 and Image 2 captions, G2 and R1, and the doctors' sign-off on the eye-check article",
+      "when": {
+        "dates": [
+          "2027-02-05"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Front desk's written question from a son or daughter booking for a parent, with the answer they give, and the one line of it they want remembered",
+      "when": {
+        "dates": [
+          "2027-02-08"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 3 and Image 3 captions, G3 and R2, and the doctors' sign-off on the dental-check article",
+      "when": {
+        "dates": [
+          "2027-02-12"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Doctors' written account of what is explained at the end of the eye check and the dental check, what the patient leaves with, and what happens next",
+      "when": {
+        "dates": [
+          "2027-02-15"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Friday sitting: approval on Carousel 4 and Image 4 captions, G4 and R3",
+      "when": {
+        "dates": [
+          "2027-02-19"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval on R4",
+      "when": {
+        "dates": [
+          "2027-02-26"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

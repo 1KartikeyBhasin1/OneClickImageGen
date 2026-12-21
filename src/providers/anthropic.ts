@@ -53,6 +53,22 @@ export function imageBlock(
   };
 }
 
+/**
+ * A text block in the user turn.
+ *
+ * `cache: true` marks a cache breakpoint: the request up to and including this
+ * block is stored, and a later request that starts with the same bytes reads it
+ * at a tenth of the price instead of being charged again. Put it after the
+ * material that does not change between calls.
+ */
+export function textBlock(text: string, opts?: { cache?: boolean }): Anthropic.ContentBlockParam {
+  return {
+    type: "text",
+    text,
+    ...(opts?.cache ? { cache_control: { type: "ephemeral" as const } } : {}),
+  };
+}
+
 function toSystem(blocks: SystemBlock[]): Anthropic.TextBlockParam[] {
   return blocks.map((b) => ({
     type: "text" as const,
