@@ -308,9 +308,89 @@ export async function pastPlanIdeas(client: string, except: string): Promise<str
   return out;
 }
 
+/** Squash a title so a reworded copy of the same line still matches. */
+function ideaKey(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/**
+ * Every idea from a plan version the account lead rejected: its headline,
+ * week themes and asset titles, with the reason given. Rejected versions sit
+ * in plans/<client>/rejected/ as `<month>.<stamp>.json`, the stamp being the
+ * verdict's time, which is how each finds its reason in feedback.jsonl.
+ *
+ * An idea that is still in a current plan is left out: a rewrite keeps what
+ * a reason did not touch ("captions too long" keeps the idea), so it was not
+ * turned down. When a month is being rewritten, its newest rejected version
+ * is left out too: the rewrite reads that one whole, with its reason.
+ */
+export async function turnedDownIdeas(client: string, rewriting?: string): Promise<string[]> {
+  const dir = path.join(clientDir(client), "rejected");
+  const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json")).sort();
+  if (!files.length) return [];
+  if (rewriting) {
+    const newest = files.filter((f) => f.startsWith(`${rewriting}.`)).pop();
+    if (newest) files.splice(files.indexOf(newest), 1);
+  }
+
+  const reasons = new Map<string, string>();
+  const feedback = await readFile(path.join(clientDir(client), "feedback.jsonl"), "utf8").catch(() => "");
+  for (const line of feedback.split("\n").filter(Boolean)) {
+    try {
+      const f = JSON.parse(line) as { at: string; plan: string; verdict: string; reason?: string };
+      if (f.verdict === "rejected") reasons.set(`${f.plan}.${f.at.replace(/[:.]/g, "-")}`, f.reason ?? "");
+    } catch {
+      // A hand-edited line that no longer parses is skipped.
+    }
+  }
+
+  const kept = new Set<string>();
+  for (const key of await listPlans(client)) {
+    try {
+      const p = await loadPlan(client, key);
+      kept.add(ideaKey(p.creative.headline));
+      for (const w of p.weeks) if (w.theme) kept.add(ideaKey(w.theme));
+      for (const a of p.assets) kept.add(ideaKey(a.title));
+    } catch {
+      // An unreadable plan is reported on the page, not here.
+    }
+  }
+
+  const out: string[] = [];
+  for (const file of files) {
+    const stem = file.slice(0, -5);
+    const month = stem.split(".")[0]!;
+    let p: {
+      creative?: { headline?: string };
+      weeks?: { theme?: string | null }[];
+      assets?: { code?: string; title?: string }[];
+    };
+    try {
+      p = JSON.parse(await readFile(path.join(dir, file), "utf8"));
+    } catch {
+      continue;
+    }
+    const reason = reasons.get(stem);
+    const why = reason ? ` (rejected: "${reason}")` : " (rejected)";
+    const fresh = (t?: string | null): t is string => !!t && !kept.has(ideaKey(t));
+    if (fresh(p.creative?.headline)) out.push(`${month} headline: ${p.creative!.headline}${why}`);
+    (p.weeks ?? []).forEach((w, i) => fresh(w.theme) && out.push(`${month} week ${i + 1}: ${w.theme}${why}`));
+    for (const a of p.assets ?? []) if (fresh(a.title)) out.push(`${month} ${a.code ?? ""}: ${a.title}${why}`);
+  }
+  return [...new Set(out)];
+}
+
 /** The library and the already-made list, as the writer reads them. */
-export async function libraryForPrompt(client: string, month: string): Promise<string | undefined> {
-  const [lib, ideas] = await Promise.all([collectLibrary(client), pastPlanIdeas(client, month)]);
+export async function libraryForPrompt(
+  client: string,
+  month: string,
+  rewriting?: boolean,
+): Promise<string | undefined> {
+  const [lib, ideas, turnedDown] = await Promise.all([
+    collectLibrary(client),
+    pastPlanIdeas(client, month),
+    turnedDownIdeas(client, rewriting ? month : undefined),
+  ]);
   const parts: string[] = [];
   if (lib.files.length) {
     parts.push(
@@ -334,6 +414,15 @@ export async function libraryForPrompt(client: string, month: string): Promise<s
         `A running series continues and a recurring format recurs, with new content each time.\n\n` +
         made.map((m) => `- ${m}`).join("\n") +
         `\n</already-made>`,
+    );
+  }
+  if (turnedDown.length) {
+    parts.push(
+      `<turned-down>\nIdeas from plan versions the account lead rejected. None of them comes back, ` +
+        `in this month or any later one: not the idea, not the angle, not the headline or theme reworded, ` +
+        `not the same post under a new title. Treat each as a no from the person the plans are written for.\n\n` +
+        turnedDown.map((m) => `- ${m}`).join("\n") +
+        `\n</turned-down>`,
     );
   }
   return parts.length ? parts.join("\n\n") : undefined;

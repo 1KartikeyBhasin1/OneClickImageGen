@@ -175,7 +175,7 @@ export async function generatePlan(opts: {
 
   const [doctrine, document, feedback, scope] = await Promise.all([
     planningDoctrine(),
-    libraryForPrompt(opts.client, month),
+    libraryForPrompt(opts.client, month, !!opts.rejected),
     feedbackContext(opts.client),
     readScope(opts.client, month),
   ]);
