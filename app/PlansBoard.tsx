@@ -799,7 +799,7 @@ export default function PlansBoard({
                 <div className="pl-panel is-reject">
                   <label>Remove {c.name} for good?</label>
                   <p className="pl-hint">
-                    For a client who has left. This deletes everything in <code>plans/{c.key}</code>: their{" "}
+                    For a client who has left. This deletes everything of theirs: their{" "}
                     {c.plans.length} plan{c.plans.length === 1 ? "" : "s"} and PDFs, your verdicts, their scopes,
                     links and uploads. It cannot be undone here. Their folder in the reels repo and the studio's files
                     are not touched.
@@ -1688,7 +1688,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
               </div>
 
               <h3>Uploaded</h3>
-              <p className="pl-hint">Old plan PDFs, briefs, notes (.pdf, .md, .txt). Kept in plans/{client.key}/library.</p>
+              <p className="pl-hint">Old plan PDFs, briefs, notes (.pdf, .md, .txt). Kept with the client in cloud storage.</p>
               {info.uploaded.length ? (
                 <ul className="pl-src-files">
                   {info.uploaded.map((n) => (

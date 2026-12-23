@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start   -p 7002",
     "typecheck": "tsc --noEmit",
     "smoke": "node --env-file=.env --experimental-strip-types scripts/smoke.ts",
     "brief": "node --env-file=.env --experimental-strip-types scripts/brief.ts",
