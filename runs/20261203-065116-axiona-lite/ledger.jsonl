@@ -1,5 +1,0 @@
-{"at":"2026-12-03T06:53:01.396Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.159824,"tokens":{"in":18992,"out":12184,"cacheWrite":0,"cacheRead":0},"detail":"maximal · \"Name the exact thing that is holding your file up.\" · 2 creatives · 10 gaps"}
-{"at":"2026-12-03T06:53:46.371Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.070433,"detail":"bag-packed-file-not · 4:5 · high"}
-{"at":"2026-12-03T06:54:26.523Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069928,"detail":"icu-night-column-empty · 9:16 · high"}
-{"at":"2026-12-03T07:06:56.827Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068883,"detail":"bag-packed-file-not · 4:5 · high"}
-{"at":"2026-12-03T07:07:34.619Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069573,"detail":"icu-night-column-empty · 9:16 · high"}

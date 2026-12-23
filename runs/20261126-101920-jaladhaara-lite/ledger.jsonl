@@ -1,3 +1,0 @@
-{"at":"2026-11-26T10:26:49.248Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.024832,"tokens":{"in":4701,"out":1543,"cacheWrite":0,"cacheRead":0},"detail":"\"Find Water. Get Found.\" · 2 creatives · 6 gaps"}
-{"at":"2026-11-26T10:27:34.700Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.042915,"detail":"landowner-question-open-land · 4:5 · high · type in-frame"}
-{"at":"2026-11-26T10:28:31.980Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.05386,"detail":"surveyor-get-found-ochre · 1:1 · high · type in-frame"}

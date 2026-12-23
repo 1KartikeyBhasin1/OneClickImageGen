@@ -1,5 +1,4 @@
 import path from "node:path";
-import { readdir, readFile, stat } from "node:fs/promises";
 import { extractText } from "./extract.ts";
 import { loadBrandAssets } from "./lockup.ts";
 import { loadVerdicts } from "./verdicts.ts";
@@ -19,14 +18,17 @@ import {
 import {
   initRun,
   isRunId,
+  listRunFiles,
+  listRunIds,
+  loadJsonRaw,
   newRunId,
+  readRunText,
   runCost,
-  runDir,
   saveJson,
   saveText,
   stemFromRunId,
 } from "../run/store.ts";
-import { RUNS_DIR } from "../config.ts";
+import { query } from "../db/client.ts";
 
 /**
  * One run, driven from anywhere.
@@ -43,8 +45,8 @@ import { RUNS_DIR } from "../config.ts";
  *     waits for it. `createRun` claims a run id and returns; `executeRun` does
  *     the work. A browser gets its id in a few milliseconds and watches.
  *   - Progress has to survive the process. A `next dev` restart, a crash, a
- *     closed tab: the run's phase is on disk in `status.json`, not in a Map in
- *     memory, so whatever is watching can pick the thread back up.
+ *     closed tab: the run's phase is in the database (the "status"
+ *     checkpoint), not in a Map in memory, so whatever is watching can pick the thread back up.
  */
 
 export type Phase =
@@ -126,12 +128,11 @@ export type RunEvent =
 /** Where a caller takes its own output from. The CLI prints; the UI ignores it. */
 export type Reporter = (e: RunEvent) => void;
 
-// ── status on disk ────────────────────────────────────────────────────────────
+// ── status in the database ────────────────────────────────────────────────────────────
 
 export async function readStatus(runId: string): Promise<RunStatus | null> {
   try {
-    const raw = await readFile(path.join(runDir(runId), "status.json"), "utf8");
-    return JSON.parse(raw) as RunStatus;
+    return ((await loadJsonRaw(runId, "status")) as RunStatus | null) ?? null;
   } catch {
     return null;
   }
@@ -142,7 +143,7 @@ async function writeStatus(
   patch: Partial<RunStatus>,
 ): Promise<RunStatus> {
   const prior = await readStatus(runId);
-  if (!prior) throw new Error(`run ${runId} has no status.json`);
+  if (!prior) throw new Error(`run ${runId} has no status`);
   const next: RunStatus = {
     ...prior,
     ...patch,
@@ -177,10 +178,11 @@ export async function markFailed(runId: string, message: string): Promise<void> 
  */
 export async function createRun(
   req: Omit<RunRequest, "source" | "stem">,
+  createdBy?: string,
 ): Promise<string> {
   const stem = path.parse(req.file).name;
   const runId = newRunId(`${stem}-lite`);
-  await initRun(runId);
+  await initRun(runId, createdBy);
   const now = new Date().toISOString();
   const status: RunStatus = {
     runId,
@@ -197,7 +199,7 @@ export async function createRun(
 
 /**
  * Do the run that `createRun` wrote down. Never throws: a failure lands in
- * `status.json` as a sentence, because the only thing watching may be a browser
+ * its status as a sentence, because the only thing watching may be a browser
  * polling that file.
  */
 export async function executeRun(
@@ -205,7 +207,7 @@ export async function executeRun(
   report: Reporter = () => {},
 ): Promise<void> {
   const status = await readStatus(runId);
-  if (!status) throw new Error(`run ${runId} has no status.json`);
+  if (!status) throw new Error(`run ${runId} has no status`);
   const req = status.request;
   const notes: string[] = [];
 
@@ -378,18 +380,14 @@ export async function executeRun(
 export async function loadCampaign(runId: string): Promise<LiteCampaign> {
   // Read through `withWords`, so a run made before the copy was freed of its
   // headline-and-support-line shape still opens, tweaks and re-renders.
-  return withWords(
-    JSON.parse(
-      await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
-    ) as LiteCampaign,
-  );
+  const raw = await loadJsonRaw(runId, "lite-campaign");
+  if (raw === null) throw new Error(`${runId} has no campaign yet`);
+  return withWords(raw as LiteCampaign);
 }
 
 /** Which frames of a run are on disk. The honest answer to "is it drawn yet". */
 export async function renderedFrames(runId: string): Promise<string[]> {
-  const files = await readdir(path.join(runDir(runId), "images")).catch(
-    () => [] as string[],
-  );
+  const files = await listRunFiles(runId, "images").catch(() => [] as string[]);
   return files.filter((f) => f.endsWith(".png")).map((f) => f.replace(/\.png$/, ""));
 }
 
@@ -548,10 +546,8 @@ export async function renderExisting(opts: {
   // provenance line, so the document filename and the register come back off
   // the `_From x.pdf · N creatives · <register>` line already written. Nothing
   // to persist, nothing to pass twice.
-  const priorMd = await readFile(
-    path.join(runDir(runId), "campaign.md"),
-    "utf8",
-  ).catch(() => "");
+  const priorMd =
+    (await readRunText(runId, "campaign.md").catch(() => null)) ?? "";
   const prov = /_From (.+?) [^ ]+ \d+ creatives [^ ]+ (\S+) register/.exec(priorMd);
   await liteMarkdown({
     runId,
@@ -601,48 +597,102 @@ export type RunSummary = {
 const STALE_AFTER_MS = 6 * 60 * 1000;
 
 /**
- * Every lite run on disk, newest first. The run id starts with a sortable
- * timestamp, so the sort is the directory name.
+ * Every lite run, newest first. The run id starts with a sortable timestamp,
+ * so the sort is the id.
  */
 export async function listRuns(limit = 40): Promise<RunSummary[]> {
-  const entries = await readdir(RUNS_DIR, { withFileTypes: true }).catch(
-    () => [],
+  // One query for state and cost, then the frame listings in parallel. Doing
+  // it run by run costs several round trips each to a remote DB and S3.
+  const r = await query<{
+    id: string;
+    updated_at: Date;
+    status: RunStatus | null;
+    creatives: number | null;
+    big_idea: string | null;
+    tagline: string | null;
+    brand: string | null;
+    has_campaign: boolean;
+    cost: number | null;
+  }>(
+    `SELECT r.id, r.updated_at, s.data AS status,
+            jsonb_array_length(c.data->'creatives') AS creatives,
+            c.data->>'bigIdea' AS big_idea,
+            c.data->>'tagline' AS tagline,
+            c.data->'brand'->>'name' AS brand,
+            (c.run_id IS NOT NULL) AS has_campaign,
+            (SELECT SUM(cost_usd) FROM ledger l
+              WHERE l.run_id = r.id AND l.kind IN ('claude', 'image')) AS cost
+       FROM runs r
+       LEFT JOIN run_checkpoints s ON s.run_id = r.id AND s.name = 'status'
+       LEFT JOIN run_checkpoints c ON c.run_id = r.id AND c.name = 'lite-campaign'
+      WHERE s.run_id IS NOT NULL OR c.run_id IS NOT NULL
+      ORDER BY r.id DESC
+      LIMIT $1`,
+    [limit],
   );
-  const dirs = entries
-    .filter((e) => e.isDirectory() && !e.name.startsWith("_"))
-    .map((e) => e.name)
-    .sort()
-    .reverse();
-
-  const out: RunSummary[] = [];
-  for (const runId of dirs) {
-    if (out.length >= limit) break;
-    const summary = await summarise(runId);
-    if (summary) out.push(summary);
-  }
-  return out;
+  const frames = await Promise.all(r.rows.map((row) => renderedFrames(row.id)));
+  return r.rows.map((row, i) =>
+    toSummary({
+      runId: row.id,
+      status: row.status,
+      campaign: row.has_campaign
+        ? {
+            creatives: row.creatives ?? 0,
+            bigIdea: row.big_idea ?? undefined,
+            tagline: row.tagline ?? undefined,
+            brand: row.brand ?? undefined,
+          }
+        : null,
+      images: frames[i]?.length ?? 0,
+      costUsd: Number(row.cost ?? 0),
+      rowUpdatedAt: row.updated_at.toISOString(),
+    }),
+  );
 }
 
 export async function summarise(runId: string): Promise<RunSummary | null> {
   const status = await readStatus(runId);
   const campaign = await loadCampaign(runId).catch(() => null);
-  // A folder with neither is not a lite run: an older full-pipeline run, or a
+  // A run with neither is not a lite run: an older full-pipeline run, or a
   // fixture. Nothing to show.
   if (!status && !campaign) return null;
+  const [images, cost, rowUpdated] = await Promise.all([
+    renderedFrames(runId),
+    runCost(runId),
+    status ? Promise.resolve("") : rowUpdatedAt(runId),
+  ]);
+  return toSummary({
+    runId,
+    status,
+    campaign: campaign
+      ? {
+          creatives: campaign.creatives.length,
+          bigIdea: campaign.bigIdea,
+          tagline: campaign.tagline,
+          brand: campaign.brand.name,
+        }
+      : null,
+    images: images.length,
+    costUsd: cost.total,
+    rowUpdatedAt: rowUpdated,
+  });
+}
 
-  const images = (await renderedFrames(runId)).length;
-  const cost = await runCost(runId);
-  const updatedAt =
-    status?.updatedAt ??
-    (await stat(runDir(runId))
-      .then((s) => s.mtime.toISOString())
-      .catch(() => new Date(0).toISOString()));
+function toSummary(x: {
+  runId: string;
+  status: RunStatus | null;
+  campaign: { creatives: number; bigIdea?: string; tagline?: string; brand?: string } | null;
+  images: number;
+  costUsd: number;
+  rowUpdatedAt: string;
+}): RunSummary {
+  const { runId, status, campaign, images } = x;
+  const updatedAt = status?.updatedAt ?? x.rowUpdatedAt;
   const running =
     status?.phase === "queued" ||
     status?.phase === "extracting" ||
     status?.phase === "thinking" ||
     status?.phase === "rendering";
-
   return {
     runId,
     stem: status?.request.stem ?? stemFromRunId(runId),
@@ -651,15 +701,24 @@ export async function summarise(runId: string): Promise<RunSummary | null> {
     source: status?.request.source ?? "",
     mode: status?.request.mode ?? "",
     ideasOnly: status?.request.ideasOnly ?? images === 0,
-    creatives: campaign?.creatives.length ?? 0,
+    creatives: campaign?.creatives ?? 0,
     images,
     bigIdea: campaign?.bigIdea,
     tagline: campaign?.tagline,
-    brand: campaign?.brand.name,
-    costUsd: cost.total,
+    brand: campaign?.brand,
+    costUsd: x.costUsd,
     updatedAt,
     stale: running && Date.now() - Date.parse(updatedAt) > STALE_AFTER_MS,
   };
+}
+
+/** The runs row's own clock, for a run that never wrote a status. */
+async function rowUpdatedAt(runId: string): Promise<string> {
+  const r = await query<{ updated_at: Date | null }>(
+    `SELECT updated_at FROM runs WHERE id = $1`,
+    [runId],
+  ).catch(() => null);
+  return (r?.rows[0]?.updated_at ?? new Date(0)).toISOString();
 }
 
 // Both of these moved to the store, which is where run ids are made: the

@@ -1,3 +1,0 @@
-{"at":"2026-11-30T09:54:03.327Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.146746,"tokens":{"in":12123,"out":12250,"cacheWrite":0,"cacheRead":0},"detail":"maximal · \"The paperwork finished while you were still talking.\" · 2 creatives · 9 gaps"}
-{"at":"2026-11-30T09:54:39.476Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.070348,"detail":"the-laptop-never-opened · 4:5 · high · lockup composited"}
-{"at":"2026-11-30T09:55:14.783Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.070323,"detail":"speech-settles-into-the-page · 9:16 · high · lockup composited"}

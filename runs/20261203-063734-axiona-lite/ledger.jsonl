@@ -1,9 +1,0 @@
-{"at":"2026-12-03T06:41:54.649Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.173458,"tokens":{"in":16669,"out":14012,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Every stuck file gets a next step, in writing, with a date.\" · 4 creatives · 12 gaps"}
-{"at":"2026-12-03T06:43:00.706Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068528,"detail":"which-authority-sheet · 4:5 · high"}
-{"at":"2026-12-03T06:43:40.925Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.075092,"detail":"names-must-match · 1:1 · high"}
-{"at":"2026-12-03T06:44:14.963Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068148,"detail":"returned-packet-clock · 9:16 · high"}
-{"at":"2026-12-03T06:44:57.444Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068133,"detail":"next-step-other-hand · 4:5 · high"}
-{"at":"2026-12-03T06:46:57.753Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068528,"detail":"which-authority-sheet · 4:5 · high"}
-{"at":"2026-12-03T06:47:41.209Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.075092,"detail":"names-must-match · 1:1 · high"}
-{"at":"2026-12-03T06:48:18.578Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068153,"detail":"returned-packet-clock · 9:16 · high"}
-{"at":"2026-12-03T06:48:56.050Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068133,"detail":"next-step-other-hand · 4:5 · high"}

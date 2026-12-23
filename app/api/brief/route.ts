@@ -5,13 +5,13 @@ import { readBrief, writeBrief } from "../../../src/lite/brief.ts";
  * Read and write one brand's standing brief.
  *
  * The brief is the one thing in a run that a person is expected to keep
- * rewriting, and until now the only way to change it was to find
- * `decks/<stem>.brief.md` in a folder. It is edited here instead, next to the
- * document it belongs to and before the run that will read it.
+ * rewriting. It is stored per brand in the database (`brands.brief_md`) and
+ * edited here, next to the document it belongs to and before the run that
+ * will read it. The signed-in user is recorded as its author.
  *
  * The document is named, never pathed: `readBrief` and `writeBrief` both go
  * through `resolveDocument`, so the only briefs reachable from a browser are
- * the ones beside a document this studio already lists.
+ * the ones for a document this studio already stores.
  */
 export async function GET(request: Request) {
   const user = await admit(request);
@@ -52,6 +52,7 @@ export async function PUT(request: Request) {
     const { brief } = await writeBrief({
       document: body.document,
       text: body.text,
+      by: user.id || undefined,
     });
     return Response.json(brief);
   } catch (err) {

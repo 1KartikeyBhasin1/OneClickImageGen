@@ -4,7 +4,8 @@ import { dominantLine } from "../../../../../src/lite/pipeline.ts";
 import { isRunId, loadCampaign, stemFromRunId } from "../../../../../src/lite/run.ts";
 
 /**
- * What you thought of a frame, written to this client's feedback file.
+ * What you thought of a frame, appended to this client's feedback
+ * (`brands.feedback_md`).
  *
  * Later runs for the same brand read it back, which is the whole point: a
  * verdict is only worth recording if the next set is made knowing it. The

@@ -1,8 +1,9 @@
 import path from "node:path";
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import sharp from "sharp";
-import { BRAND_DIR, RUNS_DIR } from "../config.ts";
-import { isRunId, runDir, slugify, stemFromRunId } from "../run/store.ts";
+import { isRunId, listRunIds, slugify, stemFromRunId } from "../run/store.ts";
+import { blobStore } from "../storage/blob.ts";
+import { brandKey, brandRootKey, contentTypeOf, runKey } from "../storage/keys.ts";
 
 /**
  * Pictures handed to the work.
@@ -24,7 +25,7 @@ import { isRunId, runDir, slugify, stemFromRunId } from "../run/store.ts";
  * render and into `status.json`, which is what lets a set drawn tomorrow use
  * the same references as the ideas written today.
  *
- * Where they live: `brand/<stem>/references/` for this client's library, which
+ * Where they live: `brands/<stem>/references/` for this client's library, which
  * is read back on every later run, and any frame this brand has already had
  * drawn, which can be pointed at in place. Both are addressed by handle rather
  * than by path, because the browser supplies them and a path from a browser is
@@ -83,8 +84,13 @@ const LOOK_EXT = ["png", "PNG", "jpg", "jpeg", "webp"];
 const SAFE_FILE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const SAFE_SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
-function referenceDir(stem: string): string {
-  return path.join(BRAND_DIR, stem, "references");
+/** `brands/<stem>/references/`. Thumbnails sit one level down, in `thumbs/`. */
+function referencePrefix(stem: string): string {
+  return `${brandKey(stem, "references")}/`;
+}
+
+function referenceKey(stem: string, name: string): string {
+  return brandKey(stem, `references/${name}`);
 }
 
 /** Strip a filename down to something that cannot mean anywhere but here. */
@@ -108,18 +114,19 @@ export async function listReferences(stem: string): Promise<ReferenceLibrary> {
 }
 
 async function brandReferences(stem: string): Promise<ReferenceCard[]> {
-  const dir = referenceDir(stem);
-  const names = await readdir(dir).catch(() => [] as string[]);
+  const prefix = referencePrefix(stem);
+  const objects = await (await blobStore()).list(prefix).catch(() => []);
   const cards: ReferenceCard[] = [];
-  for (const name of names) {
+  for (const o of objects) {
+    const name = o.key.slice(prefix.length);
+    // Direct children only: `thumbs/` holds the picker's tiles, not references.
+    if (!name || name.includes("/")) continue;
     if (!IMAGE_EXT.has(path.extname(name).toLowerCase())) continue;
-    const s = await stat(path.join(dir, name)).catch(() => null);
-    if (!s?.isFile()) continue;
     cards.push({
       source: `brand/${name}`,
       label: name,
       from: "brand",
-      modified: s.mtime.toISOString(),
+      modified: o.modified.toISOString(),
     });
   }
   return cards.sort((a, b) => b.modified.localeCompare(a.modified));
@@ -133,29 +140,30 @@ async function brandReferences(stem: string): Promise<ReferenceCard[]> {
  * saves exporting a file to upload it back.
  */
 async function priorFrames(stem: string, limit = 24): Promise<ReferenceCard[]> {
-  const entries = await readdir(RUNS_DIR, { withFileTypes: true }).catch(
-    () => [],
+  // Newest first, already: run ids start with a sortable timestamp.
+  const runs = (await listRunIds().catch(() => [] as string[])).filter(
+    (id) => isRunId(id) && stemFromRunId(id) === stem,
   );
-  const runs = entries
-    .filter((e) => e.isDirectory() && isRunId(e.name) && stemFromRunId(e.name) === stem)
-    .map((e) => e.name)
-    .sort()
-    .reverse();
 
+  const store = await blobStore();
   const cards: ReferenceCard[] = [];
   for (const runId of runs) {
     if (cards.length >= limit) break;
-    const dir = path.join(runDir(runId), "images");
-    const files = await readdir(dir).catch(() => [] as string[]);
-    for (const f of files.filter((f) => f.endsWith(".png"))) {
+    // Listed directly rather than through listRunFiles because the card wants
+    // each file's modified time, which the listing already carries.
+    const prefix = `${runKey(runId, "images")}/`;
+    const files = await store.list(prefix).catch(() => []);
+    for (const o of files) {
       if (cards.length >= limit) break;
+      const f = o.key.slice(prefix.length);
+      if (f.includes("/") || !f.endsWith(".png")) continue;
       const slug = f.replace(/\.png$/, "");
-      const s = await stat(path.join(dir, f)).catch(() => null);
+      if (!SAFE_SLUG.test(slug)) continue;
       cards.push({
         source: `run/${runId}/${slug}`,
         label: slug,
         from: "run",
-        modified: s?.mtime.toISOString() ?? "",
+        modified: o.modified.toISOString(),
       });
     }
   }
@@ -169,23 +177,33 @@ async function priorFrames(stem: string, limit = 24): Promise<ReferenceCard[]> {
  * the standing look is paying for one reference before anything is picked.
  */
 export async function hasStandingLook(stem: string): Promise<boolean> {
-  const candidates = [
-    ...LOOK_EXT.map((e) => path.join(BRAND_DIR, stem, `look.${e}`)),
-    ...LOOK_EXT.map((e) => path.join(BRAND_DIR, `look.${e}`)),
-  ];
-  for (const c of candidates) {
-    if (await stat(c).then((s) => s.isFile()).catch(() => false)) return true;
-  }
-  return false;
+  const own = await brandFiles(stem);
+  if (LOOK_EXT.some((e) => own.has(`look.${e}`))) return true;
+  const store = await blobStore();
+  const found = await Promise.all(
+    LOOK_EXT.map((e) => store.exists(brandRootKey(`look.${e}`)).catch(() => false)),
+  );
+  return found.some(Boolean);
 }
 
 /** Whether this brand has characters that ride on every frame. */
 export async function hasStandingCast(stem: string): Promise<boolean> {
-  for (const e of LOOK_EXT) {
-    const file = path.join(BRAND_DIR, stem, `cast.${e}`);
-    if (await stat(file).then((s) => s.isFile()).catch(() => false)) return true;
+  const own = await brandFiles(stem);
+  return LOOK_EXT.some((e) => own.has(`cast.${e}`));
+}
+
+/** Files directly in `brands/<stem>/`, as bare names. Empty for a bad stem. */
+async function brandFiles(stem: string): Promise<Set<string>> {
+  let prefix: string;
+  try {
+    prefix = brandKey(stem, "");
+  } catch {
+    return new Set();
   }
-  return false;
+  const objects = await (await blobStore()).list(prefix).catch(() => []);
+  return new Set(
+    objects.map((o) => o.key.slice(prefix.length)).filter((n) => n && !n.includes("/")),
+  );
 }
 
 // ── adding to the library ─────────────────────────────────────────────────────
@@ -204,17 +222,13 @@ export async function saveReference(opts: {
   filename: string;
   data: Buffer;
 }): Promise<ReferenceCard> {
-  const dir = referenceDir(opts.stem);
-  await mkdir(dir, { recursive: true });
-
+  const store = await blobStore();
   const wanted = safeImageName(opts.filename);
   const ext = path.extname(wanted);
   const base = path.basename(wanted, ext);
   let name = wanted;
   for (let n = 2; n < 100; n++) {
-    const taken = await stat(path.join(dir, name))
-      .then(() => true)
-      .catch(() => false);
+    const taken = await store.exists(referenceKey(opts.stem, name));
     if (!taken) break;
     name = `${base}-${n}${ext}`;
   }
@@ -230,7 +244,8 @@ export async function saveReference(opts: {
     throw new Error(`${opts.filename} is not an image this can read.`);
   }
 
-  await writeFile(path.join(dir, name), opts.data);
+  const key = referenceKey(opts.stem, name);
+  await store.put(key, opts.data, { contentType: contentTypeOf(key) });
   return {
     source: `brand/${name}`,
     label: name,
@@ -258,17 +273,38 @@ function parse(handle: string): { role: ReferenceRole; source: string } | null {
   return { role, source };
 }
 
+/**
+ * Where a source's bytes are: a blob key for anything the server can reach,
+ * a disk path only for a CLI `path/` handle.
+ */
+type Located =
+  | { key: string; file?: undefined; label: string; thumbRel: string }
+  | { key?: undefined; file: string; label: string; thumbRel?: undefined };
+
+async function readLocated(found: Located): Promise<Buffer | null> {
+  if (found.key !== undefined) {
+    return (await blobStore()).get(found.key).catch(() => null);
+  }
+  return readFile(found.file).catch(() => null);
+}
+
 async function fileFor(
   stem: string,
   source: string,
   allowPaths: boolean,
-): Promise<{ file: string; label: string } | null> {
+): Promise<Located | null> {
   if (source.startsWith("brand/")) {
     const name = source.slice("brand/".length);
     if (!SAFE_FILE.test(name) || !IMAGE_EXT.has(path.extname(name).toLowerCase())) {
       return null;
     }
-    return { file: path.join(referenceDir(stem), name), label: name };
+    let key: string;
+    try {
+      key = referenceKey(stem, name);
+    } catch {
+      return null;
+    }
+    return { key, label: name, thumbRel: `references/thumbs/${name}` };
   }
 
   if (source.startsWith("run/")) {
@@ -276,8 +312,9 @@ async function fileFor(
     if (rest.length > 0 || !runId || !slug) return null;
     if (!isRunId(runId) || !SAFE_SLUG.test(slug)) return null;
     return {
-      file: path.join(runDir(runId), "images", `${slug}.png`),
+      key: runKey(runId, `images/${slug}.png`),
       label: `${slug} · drawn ${runId.slice(0, 8)}`,
+      thumbRel: `references/thumbs/runs/${runId}/${slug}`,
     };
   }
 
@@ -325,9 +362,9 @@ export async function resolveReferences(opts: {
       notes.push(`"${parsed.source}" is not a reference this can reach; ignored`);
       continue;
     }
-    const raw = await readFile(found.file).catch(() => null);
+    const raw = await readLocated(found);
     if (!raw) {
-      notes.push(`reference ${found.label} is gone from disk; drawn without it`);
+      notes.push(`reference ${found.label} is gone from storage; drawn without it`);
       continue;
     }
 
@@ -347,7 +384,7 @@ export async function resolveReferences(opts: {
       role: parsed.role,
       filename: `${parsed.role}-${counts[parsed.role]}-${slugify(found.label)}.png`,
       label: found.label,
-      origin: found.file.replace(/\\/g, "/"),
+      origin: found.key ?? found.file.replace(/\\/g, "/"),
       data,
     });
   }
@@ -356,17 +393,47 @@ export async function resolveReferences(opts: {
 }
 
 /**
+ * Where a tile's bytes are: the stored tile's key (null if it could not be
+ * kept), and the bytes when they were just made (null when already cached).
+ */
+export type ReferenceThumb =
+  | { key: string; data: Buffer | null }
+  | { key: null; data: Buffer };
+
+/**
  * One reference, small enough to put in a tile.
  *
- * Routed through `resolveReferences` on purpose: the picker in the browser asks
- * for these by name, and that function is where a name is decided to be a file
- * this is allowed to open. A second path to the bytes would be a second place
- * to get that wrong.
+ * The source is located through `fileFor`, the one place a name is decided to
+ * be something this is allowed to open, and the pixels come through
+ * `resolveReferences`: a second path to the bytes would be a second place to
+ * get that wrong.
+ *
+ * The tile is made once and kept under `brands/<stem>/references/thumbs/`,
+ * keyed by the source's modified time as well as its name — a frame is redrawn
+ * in place by a tweak or a revert, and its tile has to follow. After the first
+ * request the caller can hand the browser a link to the stored tile instead of
+ * resizing on every view.
  */
 export async function referenceThumb(opts: {
   stem: string;
   source: string;
-}): Promise<Buffer | null> {
+}): Promise<ReferenceThumb | null> {
+  const found = await fileFor(opts.stem, opts.source, false);
+  if (!found || found.key === undefined) return null;
+
+  const store = await blobStore();
+  const info = await store.head(found.key).catch(() => null);
+  if (!info) return null;
+  let thumbKey: string | null;
+  try {
+    thumbKey = brandKey(opts.stem, `${found.thumbRel}-${info.modified.getTime()}.webp`);
+  } catch {
+    thumbKey = null; // a name too long to key; made fresh each time instead
+  }
+  if (thumbKey && (await store.exists(thumbKey).catch(() => false))) {
+    return { key: thumbKey, data: null };
+  }
+
   const { refs } = await resolveReferences({
     stem: opts.stem,
     handles: [`look:${opts.source}`],
@@ -375,10 +442,18 @@ export async function referenceThumb(opts: {
   if (!first) return null;
   // WebP, not PNG: a 420px PNG of a photographed frame came back at 270 KB,
   // and the picker shows two dozen of them at once.
-  return sharp(first.data)
+  const data = await sharp(first.data)
     .resize({ width: 420, height: 420, fit: "inside", withoutEnlargement: true })
     .webp({ quality: 78 })
     .toBuffer();
+  if (!thumbKey) return { key: null, data };
+  await store
+    .put(thumbKey, data, {
+      contentType: "image/webp",
+      cacheControl: "private, max-age=31536000, immutable",
+    })
+    .catch(() => undefined);
+  return { key: thumbKey, data };
 }
 
 /** The same picture, small enough to think with rather than to draw from. */

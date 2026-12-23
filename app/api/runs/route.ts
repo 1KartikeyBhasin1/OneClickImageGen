@@ -13,7 +13,7 @@ import { createRun, executeRun, listRuns, markFailed } from "../../../src/lite/r
  * A run takes minutes — one Claude call and then a frame at a time, each well
  * over a minute — so POST does not wait for it. It claims a run id, starts the
  * work without awaiting it, and answers immediately with the id. The browser
- * goes to that run's page and watches `status.json`, which means a reload, a
+ * goes to that run's page and watches its status, which means a reload, a
  * closed tab or a `next dev` restart loses the view and not the run.
  */
 
@@ -156,10 +156,10 @@ export async function POST(request: Request) {
     ideasOnly: form.get("ideasOnly") === "1",
     quality,
     references,
-  });
+  }, user.email || user.id);
 
   // Deliberately not awaited. `executeRun` writes its own failures into
-  // status.json; the catch is for the unlikely failure of that write itself.
+  // its status; the catch is for the unlikely failure of that write itself.
   void executeRun(runId).catch((err: unknown) =>
     markFailed(runId, err instanceof Error ? err.message : String(err)),
   );

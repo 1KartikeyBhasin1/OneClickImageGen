@@ -1,5 +1,0 @@
-{"at":"2026-11-27T09:40:51.255Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.091876,"tokens":{"in":10883,"out":7011,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"The skill is already yours. Jaladhaara just makes you findable.\" · 2 creatives · 8 gaps"}
-{"at":"2026-11-27T10:10:04.244Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068918,"detail":"years-of-readings-no-shopfront · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T10:10:39.329Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068818,"detail":"boots-in-ten-districts · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T10:15:54.354Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068918,"detail":"years-of-readings-no-shopfront · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T10:16:30.748Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068818,"detail":"boots-in-ten-districts · 4:5 · high · lockup composited"}

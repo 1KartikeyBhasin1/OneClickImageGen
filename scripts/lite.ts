@@ -120,7 +120,7 @@ if (markTarget) {
   console.log(`  → ${file}`);
   if (!note || note.startsWith("--")) {
     console.log(
-      "  ! no reason given. Open the file and say why — the verdict alone" + "\n" +
+      `  ! no reason given. Edit it via /api/brands/${found.stem}/feedback and say why — the verdict alone` + "\n" +
         "    tells the next run almost nothing.",
     );
   }

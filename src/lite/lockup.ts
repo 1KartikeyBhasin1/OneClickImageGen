@@ -3,6 +3,8 @@ import sharp, { type Region, type Sharp } from "sharp";
 import { liftInkToWhite, normaliseLogo, toWhite } from "./logo.ts";
 import type { Reference } from "./references.ts";
 import type { ImageReference } from "../providers/openai-image.ts";
+import { blobStore } from "../storage/blob.ts";
+import { brandKey, brandRootKey } from "../storage/keys.ts";
 
 /**
  * The brand mark is composited, not drawn. Nothing else is.
@@ -175,29 +177,52 @@ export function allReferences(assets: BrandAssets): ImageReference[] {
   ];
 }
 
-/** First of these paths that exists. */
-async function first(paths: string[]): Promise<Buffer | undefined> {
-  for (const p of paths) {
-    const b = await maybe(p);
+/**
+ * First of these blob keys that exists. `present`, when given, is a listing
+ * of the folder already taken, so a miss costs nothing instead of a request.
+ */
+async function firstBlob(
+  keys: string[],
+  present?: Set<string>,
+): Promise<Buffer | undefined> {
+  const store = await blobStore();
+  for (const k of keys) {
+    if (present && !present.has(k)) continue;
+    const b = await store.get(k).catch(() => null);
     if (b) return b;
   }
   return undefined;
 }
 
-async function maybe(path: string | undefined): Promise<Buffer | undefined> {
-  if (!path) return undefined;
+/** brandKey, or null for a stem that cannot name a folder. */
+function safeBrandKey(stem: string, rel: string): string | null {
   try {
-    return await readFile(path);
+    return brandKey(stem, rel);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A file named on the command line. Only the CLI passes `logo`/`look` paths,
+ * and it already runs as whoever typed them; every server path goes through
+ * the brand blobs instead.
+ */
+async function maybeFile(file: string | undefined): Promise<Buffer | undefined> {
+  if (!file) return undefined;
+  try {
+    return await readFile(file);
   } catch {
     return undefined;
   }
 }
 
 export async function loadBrandAssets(opts: {
+  /** CLI only: a logo file on disk, in place of the brand's own. */
   logo?: string;
+  /** CLI only: a look file on disk, in place of the brand's own. */
   look?: string;
-  dir?: string;
-  /** The document's stem, which names this client's folder under brand/. */
+  /** The document's stem, which names this client's folder under brands/. */
   brand?: string;
   /** Already resolved by `references.ts`; carried through to the render. */
   references?: Reference[];
@@ -205,21 +230,31 @@ export async function loadBrandAssets(opts: {
   // A mark belongs to one client and must never fall back to the root folder:
   // the first brand's logo would then be stamped onto the second brand's work.
   // The look reference is house art direction, so it is shared, and a client
-  // may still override it with one of their own.
-  const root = opts.dir ?? "brand";
-  const dir = opts.brand ? `${root}/${opts.brand}` : root;
+  // may still override it with one of their own. With no brand at all (old
+  // CLI use) the root folder stands in for the client folder, as it always did.
   // Any of the usual export formats, because nobody gets handed a logo.png.
   const stems = ["png", "PNG", "jpg", "jpeg", "webp", "svg"];
+  const stem = opts.brand;
+  const inBrand = (name: string): string[] =>
+    stems.flatMap((e) => {
+      const k = stem ? safeBrandKey(stem, `${name}.${e}`) : brandRootKey(`${name}.${e}`);
+      return k ? [k] : [];
+    });
+  // One listing of the client's folder answers every "is there a logo.jpg?"
+  // at once; the shared root is only probed for the house look.
+  const prefix = stem ? safeBrandKey(stem, "") : null;
+  const present = prefix
+    ? new Set((await (await blobStore()).list(prefix).catch(() => [])).map((o) => o.key))
+    : undefined;
   const [rawLogo, rawLight, rawLook, rawCast] = await Promise.all([
-    opts.logo ? maybe(opts.logo) : first(stems.map((e) => `${dir}/logo.${e}`)),
-    first(stems.map((e) => `${dir}/logo-light.${e}`)),
+    opts.logo ? maybeFile(opts.logo) : firstBlob(inBrand("logo"), present),
+    firstBlob(inBrand("logo-light"), present),
     opts.look
-      ? maybe(opts.look)
-      : first([
-          ...stems.map((e) => `${dir}/look.${e}`),
-          ...stems.map((e) => `${root}/look.${e}`),
-        ]),
-    opts.brand ? first(stems.map((e) => `${dir}/cast.${e}`)) : undefined,
+      ? maybeFile(opts.look)
+      : (async () =>
+          (await firstBlob(inBrand("look"), present)) ??
+          (stem ? await firstBlob(stems.map((e) => brandRootKey(`look.${e}`))) : undefined))(),
+    stem ? firstBlob(inBrand("cast"), present) : undefined,
   ]);
 
   const notes: string[] = [];
