@@ -1,7 +1,0 @@
-POST http://localhost:3000/api/plans/next
-POST http://localhost:3000/api/plans/clients
-DELETE http://localhost:3000/api/plans/clients
-PUT http://localhost:3000/api/plans/pradhan/scope
-PUT http://localhost:3000/api/plans/pradhan/sources
-POST http://localhost:3000/api/plans/pradhan/sources
-POST http://localhost:3000/api/plans/pradhan/2027-01/verdict
