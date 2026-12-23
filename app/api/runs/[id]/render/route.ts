@@ -1,4 +1,5 @@
 import { admit } from "@/auth/guard.ts";
+import { IMAGES_PAUSED, ImagesPausedError } from "../../../../../src/config.ts";
 import { isQuality } from "../../../../../src/lite/cost.ts";
 import {
   isRunId,
@@ -28,6 +29,11 @@ export async function POST(
     return Response.json({ error: "That is not a run id." }, { status: 400 });
   }
 
+  // Paused on this branch: refused here, because the render runs in
+  // the background and would only fail where nobody is looking.
+  if (IMAGES_PAUSED) {
+    return Response.json({ error: new ImagesPausedError().message }, { status: 409 });
+  }
   const body = (await request.json().catch(() => ({}))) as {
     quality?: string;
     again?: boolean;

@@ -1,0 +1,929 @@
+{
+  "client": {
+    "name": "Achievers Studio",
+    "descriptor": "Podcast studio on rent · Achievers Educational Services · Ramprastha, Ghaziabad"
+  },
+  "period": {
+    "kind": "month",
+    "start": "2027-01-01",
+    "end": "2027-01-31",
+    "number": 1
+  },
+  "weeks": [
+    {
+      "start": "2027-01-01",
+      "end": "2027-01-10",
+      "theme": "Meet the room: what Achievers Studio is, what is inside it, and who the second chair is for"
+    },
+    {
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "theme": "Who it is for: tutors, students, anyone with a topic, and where to find the studio"
+    },
+    {
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "theme": "Planning your hour: the three packages, how to book, how to shape the episode"
+    },
+    {
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "theme": "Book the first episode: the topic, the nerves, the slot"
+    }
+  ],
+  "campaign": {
+    "line": "Your Story. Our Studio.",
+    "focus": "January introduces the studio to Ramprastha and Ghaziabad, then walks people from 'someday' to a booked slot: first the room, then who it is for, then how an hour works, then the ask."
+  },
+  "objective": "Slot enquiries on WhatsApp and DM",
+  "channels": [
+    {
+      "name": "Meta Posts",
+      "tileName": "Instagram Posts",
+      "summary": "2 images a week",
+      "checklist": [
+        {
+          "task": "Get Instagram access. Confirm logo files, colours and the address and WhatsApp number with the client",
+          "when": {
+            "dates": [
+              "2026-12-28"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Design M1 and M2 (the set image with the Gemini sparkle cropped out, headline, callouts)",
+          "when": {
+            "dates": [
+              "2026-12-28",
+              "2026-12-30"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Approval sitting for week 1: M1, M2, R1",
+          "when": {
+            "dates": [
+              "2026-12-31"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Design M3 and M4 (M4 uses the client's confirmed address, landmark and hours)",
+          "when": {
+            "dates": [
+              "2027-01-04",
+              "2027-01-07"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Post M1 and pin it to the profile",
+          "when": {
+            "dates": [
+              "2027-01-05"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Approval sitting for week 2: M3, M4, R2",
+          "when": {
+            "dates": [
+              "2027-01-08"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post M2",
+          "when": {
+            "dates": [
+              "2027-01-09"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "Design M5 and M6 (M5 waits for the client's package confirmation, M6 for the booking steps)",
+          "when": {
+            "dates": [
+              "2027-01-11",
+              "2027-01-14"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Post M3",
+          "when": {
+            "dates": [
+              "2027-01-12"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Approval sitting for week 3: M5, M6, R3",
+          "when": {
+            "dates": [
+              "2027-01-15"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post M4",
+          "when": {
+            "dates": [
+              "2027-01-16"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "Design M7 and M8 (M8 needs a photo of the boom mic, chair and side table)",
+          "when": {
+            "dates": [
+              "2027-01-18",
+              "2027-01-21"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Post M5",
+          "when": {
+            "dates": [
+              "2027-01-19"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Approval sitting for week 4: M7, M8, R4",
+          "when": {
+            "dates": [
+              "2027-01-22"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post M6",
+          "when": {
+            "dates": [
+              "2027-01-23"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "Post M7 and reply to every comment the same day",
+          "when": {
+            "dates": [
+              "2027-01-26"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Post M8",
+          "when": {
+            "dates": [
+              "2027-01-30"
+            ],
+            "range": false,
+            "time": "12:00"
+          }
+        },
+        {
+          "task": "Log reach, saves, comments, DMs and WhatsApp enquiries per post. Review the two posting slots for February",
+          "when": {
+            "dates": [
+              "2027-01-31"
+            ],
+            "range": false,
+            "time": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reel",
+      "tileName": "Reel",
+      "summary": "1 reel a week",
+      "checklist": [
+        {
+          "task": "Make R1 in the client's own format: AI woman host in their set, five cuts, Hindi to camera, same voice as the earlier host reel, low music, no on-screen text",
+          "when": {
+            "dates": [
+              "2026-12-28",
+              "2026-12-30"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Approve R1 at the week 1 sitting",
+          "when": {
+            "dates": [
+              "2026-12-31"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Make R2",
+          "when": {
+            "dates": [
+              "2027-01-04",
+              "2027-01-07"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Post R1",
+          "when": {
+            "dates": [
+              "2027-01-07"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Approve R2",
+          "when": {
+            "dates": [
+              "2027-01-08"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Make R3",
+          "when": {
+            "dates": [
+              "2027-01-11",
+              "2027-01-14"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Post R2",
+          "when": {
+            "dates": [
+              "2027-01-14"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Approve R3",
+          "when": {
+            "dates": [
+              "2027-01-15"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Make R4",
+          "when": {
+            "dates": [
+              "2027-01-18",
+              "2027-01-21"
+            ],
+            "range": true,
+            "time": null
+          }
+        },
+        {
+          "task": "Post R3",
+          "when": {
+            "dates": [
+              "2027-01-21"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        },
+        {
+          "task": "Approve R4",
+          "when": {
+            "dates": [
+              "2027-01-22"
+            ],
+            "range": false,
+            "time": null
+          }
+        },
+        {
+          "task": "Post R4",
+          "when": {
+            "dates": [
+              "2027-01-28"
+            ],
+            "range": false,
+            "time": "19:00"
+          }
+        }
+      ]
+    }
+  ],
+  "creative": {
+    "headline": "Is saal ka pehla episode.",
+    "subline": "This year's first episode: start it here.",
+    "body": "People who want a podcast rarely stall on the kit. They stall on three questions: who do I talk to, what do I talk about, and when do I go. The studio's own feed has only said 'studio on rent, DM for more'. January answers the questions in order. Week 1 shows the room and the second chair, so people know who the studio is for. Week 2 names who records here (a tutor with a chapter, a student with a topic) and where the studio is. Week 3 shows how an hour is shaped and how to book it, with the three packages as a plain guide. Week 4 takes away the nerves and asks for the slot. Reels stay in the format the client asked for: their host, their set, Hindi to camera, no text. The images do the thinking: saveable questions, a map card, a reserved card. The cooker-whistle reel and the host reel with the Silver price are already made, so nothing here repeats them.",
+    "rules": [
+      {
+        "label": "LAYOUT",
+        "text": "Images 4:5 (1080×1350). Everything important sits inside the 3:4 grid crop. One big Anton headline in capitals, one small Caveat line, logo bottom-left, foot strip 'Podcast Studio on Rent · Ramprastha, Ghaziabad'. One yellow highlight word or number per image. Brand material is silent on the feed grid, so this is proposed and the client is asked to confirm."
+      },
+      {
+        "label": "COLOUR",
+        "text": "Blue #0C3FA6 and deep blue #062B73 for grounds, yellow #FFC928 for the one highlight, white for text. Taken from the website draft; the client confirms."
+      },
+      {
+        "label": "LANGUAGE",
+        "text": "Hinglish in roman script, short lines, the way the studio's own posts speak. Reels are spoken Hindi. English only for the studio's own words: 'Your Story. Our Studio.', 'Create · Record · Inspire', 'Book your slot'."
+      },
+      {
+        "label": "REELS",
+        "text": "The client's own format. One AI woman host in their set (blue wall with prints, orange fluted panels, two white armchairs, gold side table with 'A' mugs, softboxes, boom mics). Hindi to camera, cheerful. 4 to 5 plain cuts: wide, medium, close-up, a cutaway of the set, wide. 20 to 25 s. Low upbeat music. No captions, logo, phone number or price text on screen."
+      },
+      {
+        "label": "FIGURES",
+        "text": "Prices and features only as on the website draft: Silver ₹999, Gold ₹1999 (adds Hollyland collar mics), Platinum ₹2999 (adds Deity mic and camera), per hour. What Silver includes stays unsaid until the client confirms."
+      },
+      {
+        "label": "NEVER",
+        "text": "No Gemini ✦ watermark anywhere. No 'most booked', 'best' or customer counts. No inclusion, discount, timeline or availability the client has not confirmed. No cooker-whistle gag and no 'studio ka kharcha' hook, both already made."
+      },
+      {
+        "label": "CLOSE",
+        "text": "'Book your slot' with WhatsApp 98990 91521 on images. Reels end with the host saying 'Slot book kijiye', then 'Dhanyawaad' with folded hands. The number and address go live only once the client confirms them."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "code": "M1",
+      "label": "Image 1",
+      "title": "Ek kamra. Sirf aapki awaaz ke liye.",
+      "when": {
+        "dates": [
+          "2027-01-05"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Profile visits + saves",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "The first post says what the studio is in one line: a room in Ramprastha you rent by the hour to record a podcast. Pinned to the profile."
+        },
+        {
+          "label": "VISUAL",
+          "text": "4:5. The set wide and empty with the lights on: blue wall with prints, orange fluted panels, two white armchairs, gold side table with 'A' mugs, softbox and boom mic. No person. Sparkle cropped out."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline in Anton, white: 'EK KAMRA. SIRF AAPKI AWAAZ KE LIYE.' with 'AWAAZ' in yellow. Caveat line: 'Your Story. Our Studio.' Foot strip with the place line. Logo bottom-left."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Ramprastha, Ghaziabad mein ek chhota sa kamra, jahan aap apna podcast record kar sakte hain, ghanta bhar ke liye kiraye par. Topic aapka. Kamra humara. Slot ke liye WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Address and number go live only after the client confirms them. If the client says the posted set differs from the real room, hold and use the real photos."
+        }
+      ],
+      "doneWhen": "Approved at the 2026-12-31 sitting, live on 2027-01-05 at 19:00 and pinned. No ✦ in the image. Address and number match the client's confirmation."
+    },
+    {
+      "code": "R1",
+      "label": "Reel 1",
+      "title": "Doosri kursi: kisko bithaoge?",
+      "when": {
+        "dates": [
+          "2027-01-07"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "The studio has two armchairs. The reel asks who the viewer would put in the second one. It introduces the room through the one person in the viewer's mind."
+        },
+        {
+          "label": "FORMAT",
+          "text": "22 to 25 s, 9:16, five cuts. Host in the set. Low music. No on-screen text."
+        },
+        {
+          "label": "COPY",
+          "text": "1 (wide, beside the chairs): 'Hamare studio mein do kursiyan hain. Ek aapki.' 2 (medium): 'Aur doosri? Doosri par woh baithega, jiski baat aap sabko sunana chahte ho.' 3 (cutaway, the empty second chair, slow push-in): 'Aapke teacher. Aapka dost. Ya ghar ke bade.' 4 (seated in one chair): 'Sochiye, sabse pehla sawaal kya poochoge?' 5 (wide, namaste): 'Slot book kijiye. Doosri kursi aapka intezaar kar rahi hai. Dhanyawaad!'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Doosri kursi par kaun? Comment mein batayein. Podcast studio on rent, Ramprastha, Ghaziabad. WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Not the cooker joke, not the price line from the earlier host reel. The client has OK'd AI people in their reels."
+        }
+      ],
+      "doneWhen": "Approved at the 2026-12-31 sitting with the voice and host look checked. Live on 2027-01-07 at 19:00. 22 to 25 s, no on-screen text, no ✦."
+    },
+    {
+      "code": "M2",
+      "label": "Image 2",
+      "title": "Kamre ke andar, ek nazar mein",
+      "when": {
+        "dates": [
+          "2027-01-09"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + shares",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "A labelled look at the set, so a first-timer knows what they are walking into. The last label is what they bring."
+        },
+        {
+          "label": "VISUAL",
+          "text": "The set at a slight angle, with thin yellow callout lines to: the boom mic, the softbox lights, the two armchairs, the gold side table with mugs."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'KAMRE KE ANDAR, EK NAZAR MEIN.' Labels: 'BOOM MIC', 'SOFTBOX LIGHTS', 'DO ARMCHAIRS', 'CHAI KA TABLE'. Last label in yellow Caveat: 'Aapka topic: yeh aap laayenge.'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Kamra taiyaar hai. Aapko bas apni baat laani hai. Kaunsi cheez sabse pehle try karna chahenge: mic ya armchair? Slot ke liye WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Name only the equipment the client confirms is in the room."
+        }
+      ],
+      "doneWhen": "Approved at the 2026-12-31 sitting. Live on 2027-01-09 at 12:00. Each label checked against the client's equipment confirmation."
+    },
+    {
+      "code": "M3",
+      "label": "Image 3",
+      "title": "Apna topic dhoondhne ke 3 sawaal",
+      "when": {
+        "dates": [
+          "2027-01-12"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + comments",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "People who want to start a podcast often don't know what to talk about. Three questions that find the topic, made to save."
+        },
+        {
+          "label": "VISUAL",
+          "text": "Plain blue panel. Three big yellow numbers with Caveat handwriting for each question. No photo."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'APNA TOPIC DHOONDHNE KE 3 SAWAAL'. 1 'Aap kis baat par bina ruke bol sakte ho?' 2 'Log aapse baar-baar kya poochte hain?' 3 'Pichle saal aapne kya seekha, jo kisi ko batana hai?' Foot: 'Jawab mil gaya? Ab slot book kijiye.'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Save kar lijiye. Pehle sawaal ka jawab comment mein likhiye, hum batayenge ki woh ek episode ban sakta hai ya nahi."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Replies are honest and short. No promises about listeners or growth."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-08 sitting. Live on 2027-01-12 at 19:00. Every comment answered within a day."
+    },
+    {
+      "code": "R2",
+      "label": "Reel 2",
+      "title": "Ek chapter, ek episode",
+      "when": {
+        "dates": [
+          "2027-01-14"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "For tutors and teachers, the studio's closest audience. One chapter you explain in class can become one episode."
+        },
+        {
+          "label": "FORMAT",
+          "text": "22 to 25 s, 9:16, five cuts. Host in the set. Low music. No on-screen text."
+        },
+        {
+          "label": "COPY",
+          "text": "1 (wide): 'Aap padhate hain? Toh ek chapter, ek episode ban sakta hai.' 2 (medium): 'Jo baat aap class mein ek baar samjhate hain, woh record ho jaaye toh bachche kabhi bhi sun sakte hain.' 3 (cutaway, mic and mugs): 'Bas ek chapter chuniye. Baaki kamra taiyaar hai.' 4 (seated at the boom mic): 'Pehle ek hi chapter. Phir dekhiye, aapki awaaz kahaan tak jaati hai.' 5 (wide, namaste): 'Achievers Studio, Ramprastha. Slot book kijiye. Dhanyawaad!'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Padhate hain? Ek chapter se shuru kijiye. Podcast studio on rent, Ramprastha, Ghaziabad. WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No claim about how many students will listen. Different hook from the earlier host reel."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-08 sitting. Live on 2027-01-14 at 19:00. 22 to 25 s, no on-screen text, no ✦."
+    },
+    {
+      "code": "M4",
+      "label": "Image 4",
+      "title": "Ramprastha mein hain hum",
+      "when": {
+        "dates": [
+          "2027-01-16"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Instagram",
+      "metric": "WhatsApp taps + saves",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "A local card people can screenshot: where the studio is and how to book."
+        },
+        {
+          "label": "VISUAL",
+          "text": "A simple drawn map card on blue: a big yellow pin, no Google screenshot."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'RAMPRASTHA MEIN HAIN HUM'. Then: full address from the client, one landmark from the client, opening hours from the client, 'WhatsApp 98990 91521'. Logo bottom-left."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Ramprastha, Ghaziabad mein hamara studio. Aane se pehle WhatsApp par slot pakka kar lijiye."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Address, landmark and hours are filled in from the client. No directions or distances that the client has not given."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-08 sitting. Live on 2027-01-16 at 12:00. Address, number and hours match the client's written confirmation."
+    },
+    {
+      "code": "M5",
+      "label": "Image 5",
+      "title": "Ek ghanta, teen tarike",
+      "when": {
+        "dates": [
+          "2027-01-19"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "The three packages as a plain guide. Under each, one line says what the extra gives, not why it is better."
+        },
+        {
+          "label": "VISUAL",
+          "text": "Three blue cards side by side. Yellow price on each."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'EK GHANTA, TEEN TARIKE'. 'SILVER ₹999 per ghanta'. 'GOLD ₹1999 per ghanta, Hollyland collar mics ke saath'. 'PLATINUM ₹2999 per ghanta, Deity mic aur camera ke saath'. Foot: 'Book your slot: 98990 91521'."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Teeno packages ek hi kamre mein. Aapko kya record karna hai, uske hisaab se chuniye. Poochna ho toh DM kijiye."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Copy the website draft's prices word for word. No 'most booked'. No wording on what Silver includes until the client confirms by 2027-01-08. If it is not confirmed, hold M5 and say so at the 2027-01-15 sitting."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-15 sitting after the client's package confirmation. Live on 2027-01-19 at 19:00. Prices checked against the confirmation."
+    },
+    {
+      "code": "R3",
+      "label": "Reel 3",
+      "title": "Ek ghante ka plan",
+      "when": {
+        "dates": [
+          "2027-01-21"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + shares",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "The studio is booked by the hour. Three things shape an episode: a question to start, a story in the middle, a line to end on."
+        },
+        {
+          "label": "FORMAT",
+          "text": "22 to 25 s, 9:16, five cuts. Host counts on her fingers. Low music. No on-screen text."
+        },
+        {
+          "label": "COPY",
+          "text": "1 (wide): 'Ek ghante ke liye teen cheezein ghar se soch kar aaiye.' 2 (medium, one finger): 'Pehla: ek sawaal, jisse baat shuru ho.' 3 (close-up, two fingers): 'Doosra: ek kahaani, jo beech mein aaye.' 4 (cutaway, mugs and mic): 'Teesra: ek line, jis par aap baat khatam karein.' 5 (wide, namaste): 'Teeno taiyaar? Achievers Studio mein slot book kijiye. Dhanyawaad!'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Save kijiye aur apne agle episode ke liye teeno likh lijiye. Slot ke liye WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "The tip is advice, not a studio promise. No minutes or timings are named."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-15 sitting. Live on 2027-01-21 at 19:00. 22 to 25 s, no on-screen text, no ✦."
+    },
+    {
+      "code": "M6",
+      "label": "Image 6",
+      "title": "Slot book karne ke 3 kadam",
+      "when": {
+        "dates": [
+          "2027-01-23"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Instagram",
+      "metric": "WhatsApp taps + saves",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "Take away the doubt about how to book. Three plain steps."
+        },
+        {
+          "label": "VISUAL",
+          "text": "Blue panel with three yellow step numbers and a WhatsApp icon. No photo."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'SLOT BOOK KARNE KE 3 KADAM'. 1 'WhatsApp par apna din aur time bataiye: 98990 91521'. 2 and 3 are written from the client's booking steps, one short line each. Foot: 'Book your slot'."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Booking mein bas ek message ka kaam hai. Din aur time bhejiye, baaki hum bata denge."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No step, payment term or deliverable that the client has not written down. If it is missing by 2027-01-13, do not post M6."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-22 sitting. Live on 2027-01-23 at 12:00. Each step matches the client's booking answer."
+    },
+    {
+      "code": "M7",
+      "label": "Image 7",
+      "title": "Is saal ka pehla episode: kis topic par?",
+      "when": {
+        "dates": [
+          "2027-01-26"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Comments + DMs",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "A question post that asks for a one-word answer. Every reply is an enquiry we can answer."
+        },
+        {
+          "label": "VISUAL",
+          "text": "Four yellow-edged cards on blue, each with one word."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'IS SAAL KA PEHLA EPISODE: KIS TOPIC PAR?' Cards: 'PADHAI', 'BUSINESS', 'HUNAR', 'KAHAANI'. Caveat line: 'Comment mein apna topic likhiye.'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Topic chuniye aur comment kijiye. Hum batayenge ki ek ghante mein use kaise rakhein. Slot ke liye WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No prize or free session. Replies stay advice."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-22 sitting. Live on 2027-01-26 at 19:00. Every comment answered by the end of the next day."
+    },
+    {
+      "code": "R4",
+      "label": "Reel 4",
+      "title": "Mic ke saamne ghabrahat",
+      "when": {
+        "dates": [
+          "2027-01-28"
+        ],
+        "range": false,
+        "time": "19:00"
+      },
+      "platform": "Instagram",
+      "metric": "Saves + DMs",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "The fear before the first recording is not the price. It is the nerves. Say it is normal, then give one small step."
+        },
+        {
+          "label": "FORMAT",
+          "text": "22 to 25 s, 9:16, five cuts. Host in the set. Low music. No on-screen text."
+        },
+        {
+          "label": "COPY",
+          "text": "1 (wide): 'Mic ke saamne pehli baar? Thodi ghabrahat hoti hai, aur woh theek hai.' 2 (medium): 'Bas pehla sentence bol dijiye. Baaki baat apne aap chal padegi.' 3 (cutaway, mug on the table): 'Chai ka ek ghoont. Ek lambi saans.' 4 (seated at the boom mic): 'Aur phir bol dijiye: Namaste, main ... aur yeh hai mera pehla episode.' 5 (wide, namaste): 'Is mahine ka pehla episode Achievers Studio mein. Slot book kijiye. Dhanyawaad!'"
+        },
+        {
+          "label": "CAPTION",
+          "text": "Ghabrahat normal hai. Pehla sentence bol dijiye. Podcast studio on rent, Ramprastha, Ghaziabad. WhatsApp: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "No claim that it gets easy fast. Keep to the one small step."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-22 sitting. Live on 2027-01-28 at 19:00. 22 to 25 s, no on-screen text, no ✦."
+    },
+    {
+      "code": "M8",
+      "label": "Image 8",
+      "title": "Aapka naam likha hai yahan",
+      "when": {
+        "dates": [
+          "2027-01-30"
+        ],
+        "range": false,
+        "time": "12:00"
+      },
+      "platform": "Instagram",
+      "metric": "DMs + WhatsApp taps",
+      "fields": [
+        {
+          "label": "IDEA",
+          "text": "The month's close. A reserved card sits on the studio table with a blank for the viewer's name. The slot is theirs to take."
+        },
+        {
+          "label": "VISUAL",
+          "text": "Close shot of the gold side table beside the armchair, boom mic overhead. A small tent card on the table, handwritten in Caveat: 'Reserved: aapka naam'. Warm light."
+        },
+        {
+          "label": "ON-IMAGE",
+          "text": "Headline: 'AAPKA NAAM LIKHA HAI YAHAN.' 'NAAM' in yellow. Foot: 'Book your slot: 98990 91521'. Logo bottom-left."
+        },
+        {
+          "label": "CAPTION",
+          "text": "Topic mil gaya, pehla sawaal likh liya? Ab bas slot chahiye. WhatsApp kijiye: 98990 91521."
+        },
+        {
+          "label": "GUARDRAIL",
+          "text": "Not a claim of limited slots or a deadline. The photo is of the real table if the client's photos arrive, otherwise the set image with no ✦."
+        }
+      ],
+      "doneWhen": "Approved at the 2027-01-22 sitting. Live on 2027-01-30 at 12:00. Number matches the client's confirmation. No ✦."
+    }
+  ],
+  "neededFromClient": [
+    {
+      "item": "Logo files (the yellow-ring badge and the wordmark). Confirm the brand colours and fonts: blue #0C3FA6 and #062B73, yellow #FFC928, Anton and Caveat",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Instagram access for @achievers.studio, and whether there is a Facebook page for the studio",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirm the full address (we have 'Ramprastha, Ghaziabad'), one landmark, opening hours, and WhatsApp 98990 91521 as the booking number",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Say yes or no to AI-made host and studio images in reels and posts, and whether the real room matches the set in their posts",
+      "when": {
+        "dates": [
+          "2026-12-28"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Approval sitting, about 20 minutes, once a week",
+      "when": {
+        "dates": [
+          "2026-12-31",
+          "2027-01-08",
+          "2027-01-15",
+          "2027-01-22"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "6 to 8 real photos of the room, or a 20 to 30 s phone walk-round, including the boom mic, chair and side table",
+      "when": {
+        "dates": [
+          "2027-01-04"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "Confirm the three package prices and what each includes, especially Silver (website says no camera, the old poster says HD video recording)",
+      "when": {
+        "dates": [
+          "2027-01-08"
+        ],
+        "range": false,
+        "time": null
+      }
+    },
+    {
+      "item": "The booking steps in your words: what happens after the WhatsApp message, any advance, minimum slot, and what the customer gets after recording",
+      "when": {
+        "dates": [
+          "2027-01-13"
+        ],
+        "range": false,
+        "time": null
+      }
+    }
+  ]
+}

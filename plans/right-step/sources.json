@@ -1,9 +1,10 @@
 {
   "folders": [
     "../prometrix-reels/clients/RightStep",
-    "../prometrix-reels/clients/Achievers"
+    "../prometrix-reels/clients/Achievers/Week - 29 nov - 5 dec",
+    "../prometrix-reels/clients/Achievers/Week - 6-13 dec/Reel - Psychometric Presenter"
   ],
   "studio": [
-    "right-step"
+    "rightstep"
   ]
 }

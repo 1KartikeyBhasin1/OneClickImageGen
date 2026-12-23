@@ -17,7 +17,8 @@
     "lite": "node --env-file=.env --experimental-strip-types scripts/lite.ts",
     "db:migrate": "node --env-file=.env --experimental-strip-types scripts/db-migrate.ts",
     "storage-check": "node --env-file=.env --experimental-strip-types scripts/storage-check.ts",
-    "backfill": "node --env-file=.env --experimental-strip-types scripts/backfill.ts"
+    "backfill": "node --env-file=.env --experimental-strip-types scripts/backfill.ts",
+    "plan": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/plan.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

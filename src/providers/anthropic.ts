@@ -84,7 +84,14 @@ function accountFor(model: string, usage: Anthropic.Usage): Usage {
   };
 }
 
-export class ClaudeStageError extends Error {}
+export class ClaudeStageError extends Error {
+  /** What the failed call still cost, when it got far enough to be billed. */
+  usage?: Usage;
+  constructor(message: string, usage?: Usage) {
+    super(message);
+    this.usage = usage;
+  }
+}
 
 /**
  * How many times a refusal is retried before giving up.
@@ -208,26 +215,52 @@ export async function structured<S extends z.ZodType>(opts: {
   maxTokens?: number;
 }): Promise<{ data: z.output<S>; usage: Usage }> {
   const model = opts.model ?? MODELS.thinking;
+  const limit = opts.maxTokens ?? 16_000;
+
+  // The SDK parses the JSON inside finalMessage(), so a reply cut off at
+  // max_tokens throws "Unexpected end of JSON input" before stop_reason can be
+  // read. Keep the last snapshot of the stream to say why, and what it cost.
+  let last: { stop_reason: string | null; usage: Anthropic.Usage } | undefined;
 
   // Streamed, not `messages.parse`. The SDK refuses a non-streaming request
   // whose max_tokens implies more than ~10 minutes of generation, which every
   // thinking stage here does. `finalMessage()` still gives us `parsed_output`.
-  const response = await withRefusalRetry(model, () =>
-    withNetworkRetry(model, () =>
-      anthropic.messages
-        .stream({
-          model,
-          max_tokens: opts.maxTokens ?? 16_000,
-          system: toSystem(opts.system),
-          messages: [{ role: "user", content: opts.content }],
-          output_config: {
-            effort: opts.effort ?? "high",
-            format: zodOutputFormat(opts.schema),
-          },
-        })
-        .finalMessage(),
-    ),
-  );
+  let response;
+  try {
+    response = await withRefusalRetry(model, () =>
+      withNetworkRetry(model, () => {
+        last = undefined;
+        return anthropic.messages
+          .stream({
+            model,
+            max_tokens: limit,
+            system: toSystem(opts.system),
+            messages: [{ role: "user", content: opts.content }],
+            output_config: {
+              effort: opts.effort ?? "high",
+              format: zodOutputFormat(opts.schema),
+            },
+          })
+          .on("streamEvent", (_event, snapshot) => {
+            last = { stop_reason: snapshot.stop_reason, usage: snapshot.usage };
+          })
+          .finalMessage();
+      }),
+    );
+  } catch (err) {
+    if (!(err instanceof Anthropic.AnthropicError) || err instanceof Anthropic.APIError || !last) throw err;
+    const usage = accountFor(model, last.usage);
+    if (last.stop_reason === "max_tokens") {
+      throw new ClaudeStageError(
+        `The answer ran past the ${limit.toLocaleString("en")}-token limit and was cut off before it was complete.`,
+        usage,
+      );
+    }
+    throw new ClaudeStageError(
+      `The answer did not match the plan format (${last.stop_reason ?? "no stop reason"}): ${err.message}`,
+      usage,
+    );
+  }
 
   if (response.stop_reason === "refusal") {
     throw new ClaudeStageError(
@@ -236,7 +269,8 @@ export async function structured<S extends z.ZodType>(opts: {
   }
   if (response.stop_reason === "max_tokens") {
     throw new ClaudeStageError(
-      `Output hit max_tokens (${opts.maxTokens ?? 16_000}) before the schema was complete. Raise maxTokens for this stage.`,
+      `Output hit max_tokens (${limit}) before the schema was complete. Raise maxTokens for this stage.`,
+      accountFor(model, response.usage),
     );
   }
   if (response.parsed_output == null) {

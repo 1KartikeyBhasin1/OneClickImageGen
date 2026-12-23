@@ -1,5 +1,6 @@
 import { admit } from "@/auth/guard.ts";
 import path from "node:path";
+import { IMAGES_PAUSED, ImagesPausedError } from "../../../src/config.ts";
 import { loadModes } from "../../../src/lite/house.ts";
 import { isQuality } from "../../../src/lite/cost.ts";
 import { resolveDocument, saveUpload } from "../../../src/lite/documents.ts";
@@ -145,6 +146,13 @@ export async function POST(request: Request) {
     }
   } catch (err) {
     return bad(err instanceof Error ? err.message : String(err));
+  }
+
+  // Paused on this branch: a run that would draw is refused here, before its
+  // ideas are paid for, rather than after them when the first render is refused.
+  // Ideas-only runs cost no pixels and still go through.
+  if (IMAGES_PAUSED && form.get("ideasOnly") !== "1") {
+    return bad(new ImagesPausedError().message, 409);
   }
 
   const runId = await createRun({
