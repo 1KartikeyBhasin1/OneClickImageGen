@@ -12,6 +12,8 @@ import {
 import { inr, USD_INR } from "@/lite/money.ts";
 import { ART_LIMIT } from "@/lite/pipeline.ts";
 import NewRun from "./NewRun.tsx";
+import AuthBoot from "./AuthBoot.tsx";
+import { admitPage } from "@/auth/guard.ts";
 import { when } from "./when.ts";
 
 /**
@@ -27,6 +29,9 @@ import { when } from "./when.ts";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  // Before any data is read: the run list is client material.
+  if (!(await admitPage())) return <AuthBoot />;
+
   const [registers, documents, runs] = await Promise.all([
     loadRegisters(),
     listDocuments(),

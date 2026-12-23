@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import path from "node:path";
 import { loadModes } from "../../../src/lite/house.ts";
 import { isQuality } from "../../../src/lite/cost.ts";
@@ -16,7 +17,10 @@ import { createRun, executeRun, listRuns, markFailed } from "../../../src/lite/r
  * closed tab or a `next dev` restart loses the view and not the run.
  */
 
-export async function GET() {
+export async function GET(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   return Response.json({ runs: await listRuns() });
 }
 
@@ -25,6 +29,9 @@ function bad(message: string, status = 400, extra: object = {}) {
 }
 
 export async function POST(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const form = await request.formData().catch(() => null);
   if (!form) return bad("Send the run as form data.");
 

@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { readBrief, writeBrief } from "../../../src/lite/brief.ts";
 
 /**
@@ -13,6 +14,9 @@ import { readBrief, writeBrief } from "../../../src/lite/brief.ts";
  * the ones beside a document this studio already lists.
  */
 export async function GET(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const name = new URL(request.url).searchParams.get("document");
   if (!name) {
     return Response.json({ error: "Say which document." }, { status: 400 });
@@ -29,6 +33,9 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const body = (await request.json().catch(() => null)) as {
     document?: unknown;
     text?: unknown;

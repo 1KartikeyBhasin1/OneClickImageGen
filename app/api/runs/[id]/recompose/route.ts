@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { loadBrandAssets } from "../../../../../src/lite/lockup.ts";
 import { recompose } from "../../../../../src/lite/recompose.ts";
 import { isRunId, stemFromRunId } from "../../../../../src/lite/run.ts";
@@ -13,9 +14,12 @@ import { isRunId, stemFromRunId } from "../../../../../src/lite/run.ts";
  * It is awaited, unlike a render. Compositing a set is seconds.
  */
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { id } = await params;
   if (!isRunId(id)) {
     return Response.json({ error: "That is not a run id." }, { status: 400 });

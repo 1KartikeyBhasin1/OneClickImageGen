@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { runDir } from "../../../../../src/run/store.ts";
@@ -11,9 +12,12 @@ import { isRunId } from "../../../../../src/lite/run.ts";
  * same content; this is the copy you keep.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { id } = await params;
   if (!isRunId(id)) return new Response("Not found", { status: 404 });
 

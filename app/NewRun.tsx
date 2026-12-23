@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authedFetch, isAuthStop } from "@/auth/client.ts";
 import type { Register } from "@/lite/house.ts";
 import type { Document } from "@/lite/documents.ts";
 import type { Quality } from "@/lite/pipeline.ts";
@@ -97,9 +98,13 @@ export default function NewRun(props: {
     let alive = true;
     setBriefBusy("loading");
     setBriefError(null);
-    void fetch(`/api/brief?document=${encodeURIComponent(briefFor)}`)
+    void authedFetch(`/api/brief?document=${encodeURIComponent(briefFor)}`)
       .then((r) => (r.ok ? (r.json() as Promise<Brief>) : null))
-      .catch(() => null)
+      .catch((err: unknown) => {
+        // Signed out: the browser is already leaving, so say nothing.
+        if (isAuthStop(err)) alive = false;
+        return null;
+      })
       .then((b) => {
         if (!alive) return;
         setBriefBusy(null);
@@ -121,9 +126,12 @@ export default function NewRun(props: {
     }
     let alive = true;
     setPicked({});
-    void fetch(`/api/references?document=${encodeURIComponent(doc)}`)
+    void authedFetch(`/api/references?document=${encodeURIComponent(doc)}`)
       .then((r) => (r.ok ? (r.json() as Promise<ReferenceLibrary>) : null))
-      .catch(() => null)
+      .catch((err: unknown) => {
+        if (isAuthStop(err)) alive = false;
+        return null;
+      })
       .then((lib) => {
         if (alive) setLibrary(lib);
       });
@@ -202,7 +210,7 @@ export default function NewRun(props: {
     setBriefBusy("saving");
     setBriefError(null);
     try {
-      const res = await fetch("/api/brief", {
+      const res = await authedFetch("/api/brief", {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ document: briefFor, text: briefBody }),
@@ -217,6 +225,7 @@ export default function NewRun(props: {
       });
       router.refresh();
     } catch (err) {
+      if (isAuthStop(err)) return;
       setBriefError(err instanceof Error ? err.message : String(err));
     } finally {
       setBriefBusy(null);
@@ -247,7 +256,7 @@ export default function NewRun(props: {
     // run for this brand is offered them without another upload.
     for (const p of pending) body.append(`${p.role}Upload`, p.file);
 
-    const res = await fetch("/api/runs", { method: "POST", body });
+    const res = await authedFetch("/api/runs", { method: "POST", body });
     const data = (await res.json().catch(() => ({}))) as {
       runId?: string;
       error?: string;

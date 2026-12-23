@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { mark } from "../../../../../src/lite/verdicts.ts";
 import { dominantLine } from "../../../../../src/lite/pipeline.ts";
 import { isRunId, loadCampaign, stemFromRunId } from "../../../../../src/lite/run.ts";
@@ -14,6 +15,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { id } = await params;
   if (!isRunId(id)) {
     return Response.json({ error: "That is not a run id." }, { status: 400 });

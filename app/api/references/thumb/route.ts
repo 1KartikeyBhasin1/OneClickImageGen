@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import path from "node:path";
 import { resolveDocument } from "../../../../src/lite/documents.ts";
 import { referenceThumb } from "../../../../src/lite/references.ts";
@@ -12,6 +13,9 @@ import { referenceThumb } from "../../../../src/lite/references.ts";
  * source is validated before anything is opened.
  */
 export async function GET(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const params = new URL(request.url).searchParams;
   const name = params.get("document");
   const source = params.get("source");

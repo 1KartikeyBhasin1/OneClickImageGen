@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { authedFetch } from "@/auth/client.ts";
 import type { RunStatus } from "@/lite/run.ts";
 import type { LiteCampaign, LiteCreative, Quality } from "@/lite/pipeline.ts";
 import type { TweakRecord } from "@/lite/tweak.ts";
@@ -84,7 +85,7 @@ export default function RunView(props: {
     if (!working) return;
     let alive = true;
     const tick = async () => {
-      const res = await fetch(`/api/runs/${runId}`, { cache: "no-store" });
+      const res = await authedFetch(`/api/runs/${runId}`, { cache: "no-store" });
       if (!alive) return;
       if (res.ok) setSnap((await res.json()) as Snapshot);
       if (alive) timer = setTimeout(() => void tick(), 1500);
@@ -134,7 +135,7 @@ export default function RunView(props: {
   async function draw(again = false) {
     setBusy("draw");
     setProblem(null);
-    const res = await fetch(`/api/runs/${runId}/render`, {
+    const res = await authedFetch(`/api/runs/${runId}/render`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ quality, again }),
@@ -163,7 +164,7 @@ export default function RunView(props: {
 
   /** Re-read the run after something changed one frame: cost, log and all. */
   async function refresh() {
-    const res = await fetch(`/api/runs/${runId}`, { cache: "no-store" });
+    const res = await authedFetch(`/api/runs/${runId}`, { cache: "no-store" });
     if (res.ok) setSnap((await res.json()) as Snapshot);
   }
 
@@ -175,7 +176,7 @@ export default function RunView(props: {
    * with one message at the top does not say which one refused.
    */
   async function tweak(slug: string, note: string): Promise<string | null> {
-    const res = await fetch(`/api/runs/${runId}/tweak`, {
+    const res = await authedFetch(`/api/runs/${runId}/tweak`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ slug, note, quality }),
@@ -188,7 +189,7 @@ export default function RunView(props: {
   }
 
   async function undo(slug: string): Promise<string | null> {
-    const res = await fetch(
+    const res = await authedFetch(
       `/api/runs/${runId}/tweak?slug=${encodeURIComponent(slug)}`,
       { method: "DELETE" },
     );
@@ -202,7 +203,7 @@ export default function RunView(props: {
   async function replace() {
     setBusy("replace");
     setProblem(null);
-    const res = await fetch(`/api/runs/${runId}/recompose`, { method: "POST" });
+    const res = await authedFetch(`/api/runs/${runId}/recompose`, { method: "POST" });
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     setBusy(null);
     if (res.ok) setStamp((s) => s + 1);
@@ -214,7 +215,7 @@ export default function RunView(props: {
       document.getElementById(`note-${slug}`) as HTMLInputElement | null
     )?.value;
     setSaid((s) => ({ ...s, [slug]: verdict }));
-    await fetch(`/api/runs/${runId}/mark`, {
+    await authedFetch(`/api/runs/${runId}/mark`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ slug, verdict, note }),

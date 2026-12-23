@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { runDir } from "../../../../../../src/run/store.ts";
@@ -19,9 +20,12 @@ import { isRunId } from "../../../../../../src/lite/run.ts";
  * the change in.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string; file: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { id, file } = await params;
   if (!isRunId(id) || !/^[a-z0-9][a-z0-9-]*\.png$/.test(file)) {
     return new Response("Not found", { status: 404 });
