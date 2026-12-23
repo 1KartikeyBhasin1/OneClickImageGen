@@ -1,132 +1,168 @@
-import { mkdir, readdir, readFile, rm, stat, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { query, tx } from "../db/client.ts";
+import { blobStore } from "../storage/blob.ts";
+import { planClientPrefix, planPdfKey } from "../storage/keys.ts";
 import { periodKey } from "./dates.ts";
 import { Plan } from "./schema.ts";
 
 /**
- * Where plans live: `plans/<client>/<key>.json`, with the PDF beside it. The
- * key is the month for a monthly plan (`2027-01`) and the Monday for one of
- * the weekly plans that came before them (`2026-12-14`); both sort by date.
+ * Where plans live: one row per plan in Postgres (`plans`), with its rendered
+ * PDF in the blob store at `plans/<client>/<key>.pdf`. The key is the month
+ * for a monthly plan (`2027-01`) and the Monday for one of the weekly plans
+ * that came before them (`2026-12-14`); both sort by date.
  *
  * The JSON is the plan and the PDF is a rendering of it. Edit the JSON and
- * re-render, never the other way round. One folder per client is also the
- * client list: a client exists for this flow once their folder does, made by
- * Add client (see createClient) or by importing one of their plans.
+ * re-render, never the other way round. `plan_clients` is the client list: a
+ * client exists for this flow once their row does, made by Add client (see
+ * createClient) or by saving one of their plans.
+ *
+ * This used to be the plans/ folder; scripts/backfill-plans.ts copies an old
+ * folder in.
  */
 
-export const PLANS_DIR = process.env.PLANS_DIR ?? "plans";
-
-/** A client key is a folder name, so it is checked before it becomes a path. */
+/** A client key is also part of a blob key, so it is checked before use. */
 export function isClientKey(key: string): boolean {
   return /^[a-z0-9][a-z0-9-]*$/.test(key);
 }
 
-export function clientDir(client: string): string {
-  if (!isClientKey(client)) throw new Error(`"${client}" is not a client key.`);
-  return path.join(PLANS_DIR, client);
-}
-
 const KEY = /^\d{4}-\d{2}(-\d{2})?$/;
 
-/** "2027-01" or "2026-12-14": checked before it becomes a path. */
+/** "2027-01" or "2026-12-14". */
 export function isPlanKey(key: string): boolean {
   return KEY.test(key);
 }
 
-export function planPath(client: string, key: string, ext: "json" | "pdf"): string {
-  if (!isPlanKey(key)) throw new Error(`"${key}" is not a month or a date.`);
-  return path.join(clientDir(client), `${key}.${ext}`);
+function checkClient(client: string): string {
+  if (!isClientKey(client)) throw new Error(`"${client}" is not a client key.`);
+  return client;
 }
 
-/** Where the verdict on a plan is kept: see feedback.ts. */
-export function verdictPath(client: string, key: string): string {
-  return path.join(clientDir(client), `${checkedKey(key)}.verdict.json`);
-}
-
-function checkedKey(key: string): string {
+function checkKey(key: string): string {
   if (!isPlanKey(key)) throw new Error(`"${key}" is not a month or a date.`);
   return key;
 }
 
+/** Thrown when a plan is asked for that has not been written. */
+export class PlanNotFoundError extends Error {
+  constructor(client: string, key: string) {
+    super(`No plan for ${client} ${key}.`);
+  }
+}
+
 export async function listClients(): Promise<string[]> {
-  const entries = await readdir(PLANS_DIR, { withFileTypes: true }).catch(() => []);
-  return entries
-    .filter((e) => e.isDirectory() && isClientKey(e.name))
-    .map((e) => e.name)
-    .sort();
+  const r = await query<{ key: string }>(`SELECT key FROM plan_clients ORDER BY key`);
+  return r.rows.map((x) => x.key);
 }
 
 /** The keys of every plan this client has, oldest first. */
 export async function listPlans(client: string): Promise<string[]> {
-  const files = await readdir(clientDir(client)).catch(() => [] as string[]);
-  return files
-    .filter((f) => f.endsWith(".json") && isPlanKey(f.slice(0, -5)))
-    .map((f) => f.slice(0, -5))
-    .sort();
+  const r = await query<{ key: string }>(
+    `SELECT key FROM plans WHERE client = $1 ORDER BY key`,
+    [checkClient(client)],
+  );
+  return r.rows.map((x) => x.key);
 }
 
 export async function loadPlan(client: string, key: string): Promise<Plan> {
-  const raw = await readFile(planPath(client, key, "json"), "utf8");
-  const parsed = Plan.safeParse(JSON.parse(raw));
+  const r = await query<{ doc: unknown }>(
+    `SELECT doc FROM plans WHERE client = $1 AND key = $2`,
+    [checkClient(client), checkKey(key)],
+  );
+  if (!r.rows[0]) throw new PlanNotFoundError(client, key);
+  const parsed = Plan.safeParse(r.rows[0].doc);
   if (!parsed.success) {
     throw new Error(
-      `${planPath(client, key, "json")} does not match the plan shape:\n` +
+      `${client} ${key} does not match the plan shape:\n` +
         parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n"),
     );
   }
   return parsed.data;
 }
 
+/** Make the client's row if there is none, so a plan can hang off it. */
+async function ensureClient(client: string): Promise<void> {
+  await query(`INSERT INTO plan_clients (key) VALUES ($1) ON CONFLICT (key) DO NOTHING`, [
+    checkClient(client),
+  ]);
+}
+
+/** Save a plan. Returns where it went, for messages: "plans/<client>/<key>". */
 export async function savePlan(client: string, plan: Plan): Promise<string> {
-  await mkdir(clientDir(client), { recursive: true });
   const key = periodKey(plan.period);
-  const file = planPath(client, key, "json");
-  await writeFile(file, JSON.stringify(plan, null, 2) + "\n", "utf8");
+  checkKey(key);
+  await ensureClient(client);
   // A plan written anew has not been reviewed, whatever the last one was.
-  await unlink(verdictPath(client, key)).catch(() => undefined);
-  return file;
+  await query(
+    `INSERT INTO plans (client, key, doc, verdict, updated_at)
+     VALUES ($1, $2, $3, NULL, now())
+     ON CONFLICT (client, key)
+     DO UPDATE SET doc = EXCLUDED.doc, verdict = NULL, updated_at = now()`,
+    [client, key, JSON.stringify(plan)],
+  );
+  return `plans/${client}/${key}`;
 }
 
 export async function savePdf(client: string, key: string, pdf: Buffer): Promise<string> {
-  await mkdir(clientDir(client), { recursive: true });
-  const file = planPath(client, key, "pdf");
-  await writeFile(file, pdf);
-  return file;
+  const blob = planPdfKey(checkClient(client), checkKey(key));
+  await (await blobStore()).put(blob, pdf, { contentType: "application/pdf" });
+  await query(`UPDATE plans SET pdf_at = now() WHERE client = $1 AND key = $2`, [client, key]);
+  return blob;
 }
 
-/** Whether the PDF is older than its JSON, i.e. someone edited the plan since. */
+/** The plan's PDF as last rendered, or null if it never was. */
+export async function loadPdf(client: string, key: string): Promise<Buffer | null> {
+  return (await blobStore()).get(planPdfKey(checkClient(client), checkKey(key)));
+}
+
+/** Whether the PDF is older than the plan, i.e. someone edited the plan since. */
 export async function pdfIsStale(client: string, key: string): Promise<boolean> {
-  const [j, p] = await Promise.all([
-    stat(planPath(client, key, "json")).catch(() => null),
-    stat(planPath(client, key, "pdf")).catch(() => null),
-  ]);
-  if (!j) return false;
-  return !p || p.mtimeMs < j.mtimeMs;
+  const r = await query<{ stale: boolean }>(
+    `SELECT (pdf_at IS NULL OR pdf_at < updated_at) AS stale
+       FROM plans WHERE client = $1 AND key = $2`,
+    [checkClient(client), checkKey(key)],
+  );
+  return r.rows[0]?.stale ?? false;
+}
+
+/** When each of a client's plans was last written: { "2027-01": "2026-12-16T…" }. */
+export async function planWrittenAt(client: string): Promise<Record<string, string>> {
+  const r = await query<{ key: string; updated_at: Date }>(
+    `SELECT key, updated_at FROM plans WHERE client = $1`,
+    [checkClient(client)],
+  );
+  return Object.fromEntries(r.rows.map((x) => [x.key, x.updated_at.toISOString()]));
+}
+
+/** Spend per plan, from the ledger. */
+export async function spendByPlan(client: string): Promise<Record<string, number>> {
+  const r = await query<{ plan: string; usd: number }>(
+    `SELECT plan, sum(cost_usd)::numeric AS usd FROM plan_ledger WHERE client = $1 GROUP BY plan`,
+    [checkClient(client)],
+  );
+  return Object.fromEntries(r.rows.map((x) => [x.plan, Number(x.usd)]));
 }
 
 /**
  * A client added from the plans page, before they have any plan: their name
- * and what they do, in `plans/<client>/client.json`. Once plans exist, the
- * latest plan's name and line are what the page shows; this stays as the
- * record of how the client was added.
+ * and what they do. Once plans exist, the latest plan's name and line are what
+ * the page shows; this stays as the record of how the client was added.
  */
 export type ClientInfo = { name: string; descriptor: string; added: string };
 
-export function clientInfoPath(client: string): string {
-  return path.join(clientDir(client), "client.json");
-}
-
 export async function readClientInfo(client: string): Promise<ClientInfo | undefined> {
-  try {
-    const raw = JSON.parse(await readFile(clientInfoPath(client), "utf8")) as Partial<ClientInfo>;
-    if (typeof raw.name !== "string" || !raw.name.trim()) return undefined;
-    return { name: raw.name.trim(), descriptor: (raw.descriptor ?? "").trim(), added: raw.added ?? "" };
-  } catch {
-    return undefined;
-  }
+  const r = await query<{ name: string | null; descriptor: string; added_at: Date | null }>(
+    `SELECT name, descriptor, added_at FROM plan_clients WHERE key = $1`,
+    [checkClient(client)],
+  );
+  const row = r.rows[0];
+  if (!row?.name?.trim()) return undefined;
+  return {
+    name: row.name.trim(),
+    descriptor: row.descriptor.trim(),
+    added: row.added_at?.toISOString() ?? "",
+  };
 }
 
-/** "Dr. Mehta's Clinic" → "dr-mehta-s-clinic": a folder name, lower case. */
+/** "Dr. Mehta's Clinic" → "dr-mehta-s-clinic": a key, lower case. */
 export function keyFromName(name: string): string {
   return name
     .normalize("NFKD")
@@ -138,59 +174,52 @@ export function keyFromName(name: string): string {
     .replace(/-+$/, "");
 }
 
-/** Start a client's folder. Refuses a name already taken, so nothing is overwritten. */
+/** Add a client. Refuses a name already taken, so nothing is overwritten. */
 export async function createClient(name: string, descriptor: string): Promise<string> {
   const clean = name.trim().replace(/\s+/g, " ");
   if (!clean) throw new Error("Give the client a name.");
   const key = keyFromName(clean);
   if (!isClientKey(key)) throw new Error(`"${clean}" needs at least one letter or number in it.`);
-  if ((await listClients()).includes(key)) {
-    throw new Error(`There is already a client called ${key}.`);
-  }
-  await mkdir(clientDir(key), { recursive: true });
-  const info: ClientInfo = { name: clean, descriptor: descriptor.trim().replace(/\s+/g, " "), added: new Date().toISOString() };
-  await writeFile(clientInfoPath(key), JSON.stringify(info, null, 2) + "\n", "utf8");
+  const r = await query(
+    `INSERT INTO plan_clients (key, name, descriptor, added_at)
+     VALUES ($1, $2, $3, now())
+     ON CONFLICT (key) DO NOTHING`,
+    [key, clean, descriptor.trim().replace(/\s+/g, " ")],
+  );
+  if (r.rowCount === 0) throw new Error(`There is already a client called ${key}.`);
   return key;
 }
 
 /**
- * A client who has left, removed for good: their whole folder — plans, PDFs,
- * verdicts, scopes, links, uploads — is deleted, and they leave the page and
- * every batch. Their folders in the reels repo and the studio are not theirs
- * to delete here and are left alone. If the plans folder was committed, git
- * still has the old copy.
+ * A client who has left, removed for good: their row and everything hanging
+ * off it — plans, verdicts, scopes, ledger, links — and their PDFs and uploads
+ * in the blob store. Their folders in the reels repo and the studio are not
+ * theirs to delete here and are left alone.
  */
 export async function deleteClient(client: string): Promise<void> {
-  if (!(await listClients()).includes(client)) throw new Error(`No client called ${client}.`);
-  try {
-    await rm(clientDir(client), { recursive: true, force: false });
-  } catch (err) {
-    throw new Error(
-      `Could not delete ${client}'s folder: ${err instanceof Error ? err.message : String(err)}. ` +
-        "If a file of theirs is open (a PDF, or OneDrive is syncing), close it and try again.",
-    );
+  checkClient(client);
+  const r = await query(`DELETE FROM plan_clients WHERE key = $1`, [client]);
+  if (r.rowCount === 0) throw new Error(`No client called ${client}.`);
+  const store = await blobStore();
+  for (const o of await store.list(planClientPrefix(client)).catch(() => [])) {
+    await store.delete(o.key);
   }
 }
 
 /**
- * Clients left out of a month's batch: a client who pauses for a month and comes back
- * the next. Kept for the whole team in plans/skipped.json, as { "2027-01": ["kreo-health"] }.
- * A skip holds for that month only, and only for writing every missing plan at once (the
- * page's top button, `plan next all`): the client's own Write button still works.
+ * Clients left out of a month's batch: a client who pauses for a month and
+ * comes back the next. As { "2027-01": ["kreo-health"] }. A skip holds for
+ * that month only, and only for writing every missing plan at once (the page's
+ * top button, `plan next all`): the client's own Write button still works.
  */
-const SKIPPED_FILE = () => path.join(PLANS_DIR, "skipped.json");
-
 export async function readSkipped(): Promise<Record<string, string[]>> {
-  const raw = await readFile(SKIPPED_FILE(), "utf8").catch(() => "");
-  if (!raw.trim()) return {};
-  const data = JSON.parse(raw) as unknown;
+  const r = await query<{ month: string; clients: string[] }>(
+    `SELECT month, clients FROM plan_skipped ORDER BY month`,
+  );
   const out: Record<string, string[]> = {};
-  if (data && typeof data === "object" && !Array.isArray(data)) {
-    for (const [month, keys] of Object.entries(data as Record<string, unknown>)) {
-      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !Array.isArray(keys)) continue;
-      const list = keys.filter((k): k is string => typeof k === "string" && isClientKey(k));
-      if (list.length) out[month] = [...new Set(list)].sort();
-    }
+  for (const row of r.rows) {
+    const list = row.clients.filter(isClientKey);
+    if (list.length) out[row.month] = [...new Set(list)].sort();
   }
   return out;
 }
@@ -199,19 +228,24 @@ export async function skippedFor(month: string): Promise<string[]> {
   return (await readSkipped())[month] ?? [];
 }
 
-/** Replace a month's skipped clients. An empty list removes the month from the file. */
+/** Replace a month's skipped clients. An empty list removes the month. */
 export async function setSkipped(month: string, clients: string[]): Promise<string[]> {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`"${month}" is not a month (YYYY-MM).`);
   const known = new Set(await listClients());
   for (const c of clients) {
     if (!isClientKey(c) || !known.has(c)) throw new Error(`"${c}" is not a client.`);
   }
-  const all = await readSkipped();
   const list = [...new Set(clients)].sort();
-  if (list.length) all[month] = list;
-  else delete all[month];
-  const sorted = Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b)));
-  await mkdir(PLANS_DIR, { recursive: true });
-  await writeFile(SKIPPED_FILE(), JSON.stringify(sorted, null, 2) + "\n");
+  await tx(async (c) => {
+    if (list.length) {
+      await c.query(
+        `INSERT INTO plan_skipped (month, clients) VALUES ($1, $2)
+         ON CONFLICT (month) DO UPDATE SET clients = EXCLUDED.clients`,
+        [month, list],
+      );
+    } else {
+      await c.query(`DELETE FROM plan_skipped WHERE month = $1`, [month]);
+    }
+  });
   return list;
 }

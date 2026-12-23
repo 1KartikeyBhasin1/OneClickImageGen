@@ -1,12 +1,10 @@
-import { readFile, stat } from "node:fs/promises";
-import path from "node:path";
 import Link from "next/link";
 import { addMonths, formatWhen, monthName, monthOf, toIso, weeksOfMonth } from "@/plans/dates.ts";
 import { feedbackFor, planStatus } from "@/plans/feedback.ts";
 import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
 import type { Plan } from "@/plans/schema.ts";
-import { clientDir, listClients, listPlans, loadPlan, planPath, readClientInfo, readSkipped } from "@/plans/store.ts";
+import { listClients, listPlans, loadPlan, planWrittenAt, readClientInfo, readSkipped, spendByPlan } from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
 import AuthBoot from "./AuthBoot.tsx";
 import { admitPage } from "@/auth/guard.ts";
@@ -20,27 +18,10 @@ import { admitPage } from "@/auth/guard.ts";
  * here, and rewritten when it is sent back. The image studio is still at
  * /studio for ideas-only runs.
  *
- * Nothing is cached: the plans are files, and they change when someone edits
- * one by hand or writes next month.
+ * Nothing is cached: the plans change when someone edits one or writes next
+ * month.
  */
 export const dynamic = "force-dynamic";
-
-/** Spend per plan, from the ledger beside the plans. Older lines name a week. */
-async function spendByPlan(client: string): Promise<Record<string, number>> {
-  const raw = await readFile(path.join(clientDir(client), "ledger.jsonl"), "utf8").catch(() => "");
-  const out: Record<string, number> = {};
-  for (const line of raw.split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      const l = JSON.parse(line) as { plan?: string; week?: string; costUsd?: number };
-      const key = l.plan ?? l.week ?? "";
-      out[key] = (out[key] ?? 0) + (l.costUsd ?? 0);
-    } catch {
-      // A torn line costs its own entry, not the page.
-    }
-  }
-  return out;
-}
 
 /** The month's weeks as the card shows them: dates, theme, how much goes out. */
 function weekSummary(p: Plan): PlanSummary["weeks"] {
@@ -64,7 +45,7 @@ export default async function Home() {
   const [clients, skipped] = await Promise.all([listClients(), readSkipped()]);
   const rows: ClientRow[] = [];
   for (const key of clients) {
-    const [keys, spend, feedback, sources, uploaded, info, scoped] = await Promise.all([
+    const [keys, spend, feedback, sources, uploaded, info, scoped, written] = await Promise.all([
       listPlans(key),
       spendByPlan(key),
       feedbackFor(key),
@@ -72,6 +53,7 @@ export default async function Home() {
       listLibrary(key),
       readClientInfo(key),
       scopeMonths(key),
+      planWrittenAt(key),
     ]);
     const scopes: ClientRow["scopes"] = {};
     for (const m of scoped) {
@@ -99,7 +81,7 @@ export default async function Home() {
             status: await planStatus(key, k),
             rejections: feedback.filter((f) => f.plan === k && f.verdict === "rejected").length,
             spentUsd: spend[k] ?? 0,
-            writtenAt: (await stat(planPath(key, k, "json")).catch(() => null))?.mtime.toISOString() ?? "",
+            writtenAt: written[k] ?? "",
             name: p.client.name,
             descriptor: p.client.descriptor,
           };

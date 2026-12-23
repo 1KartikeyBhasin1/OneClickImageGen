@@ -1,4 +1,4 @@
-import { appendFile, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { MODELS } from "../config.ts";
 import { ClaudeStageError, pdfBlock, structured, type Usage } from "../providers/anthropic.ts";
@@ -19,7 +19,8 @@ import { feedbackContext, planStatus } from "./feedback.ts";
 import { readScope, scopeForPrompt, scopeProblems } from "./scope.ts";
 import { libraryForPrompt } from "./sources.ts";
 import { Plan, type When } from "./schema.ts";
-import { clientDir, listPlans, loadPlan, readClientInfo, savePlan } from "./store.ts";
+import { query } from "../db/client.ts";
+import { listPlans, loadPlan, readClientInfo, savePlan } from "./store.ts";
 
 /**
  * Next month's plan for one client, written from the plans before it.
@@ -332,15 +333,17 @@ export async function importPlan(opts: {
   return { plan, file, usage };
 }
 
-/** One line per model call, beside the plans it paid for. */
+/** One row per model call, against the plan it paid for. */
 async function logSpend(client: string, key: string, what: string, model: string, usage: Usage) {
-  const line = {
-    at: new Date().toISOString(),
-    plan: key,
-    what,
-    model,
-    costUsd: Number(usage.costUsd.toFixed(5)),
-    tokens: { in: usage.inputTokens, out: usage.outputTokens, cacheRead: usage.cacheReadTokens },
-  };
-  await appendFile(path.join(clientDir(client), "ledger.jsonl"), JSON.stringify(line) + "\n");
+  await query(
+    `INSERT INTO plan_ledger (client, plan, what, model, cost_usd, tokens) VALUES ($1, $2, $3, $4, $5, $6)`,
+    [
+      client,
+      key,
+      what,
+      model,
+      Number(usage.costUsd.toFixed(5)),
+      JSON.stringify({ in: usage.inputTokens, out: usage.outputTokens, cacheRead: usage.cacheReadTokens }),
+    ],
+  );
 }

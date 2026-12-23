@@ -13,3 +13,6 @@ Thumbs.db
 
 /.ui-review/
 /.taste-skill/
+
+# Plans live in Postgres and S3 now (see db/migrations/002_plans.sql).
+/plans/

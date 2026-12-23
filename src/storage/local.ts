@@ -5,12 +5,13 @@ import type { BlobInfo, BlobStore, PutOptions } from "./blob.ts";
 
 /**
  * The old folders, behind the blob interface. keys.ts guarantees every key
- * starts with one of the three roots below and has no ".." segment.
+ * starts with one of the roots below and has no ".." segment.
  */
 const ROOTS: Array<[string, string]> = [
   ["runs/", RUNS_DIR],
   ["documents/", DECKS_DIR],
   ["brands/", BRAND_DIR],
+  ["plans/", process.env.PLANS_DIR ?? "plans"],
 ];
 
 function toPath(key: string): string {

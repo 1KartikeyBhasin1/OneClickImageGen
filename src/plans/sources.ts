@@ -1,9 +1,12 @@
-import { mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { DECKS_DIR, RUNS_DIR } from "../config.ts";
+import { query } from "../db/client.ts";
+import { getBrand } from "../db/brands.ts";
 import { briefFile } from "../lite/brief.ts";
 import { extractText } from "../lite/extract.ts";
-import { clientDir, listPlans, loadPlan } from "./store.ts";
+import { blobStore } from "../storage/blob.ts";
+import { DOCUMENTS_PREFIX, planLibraryKey } from "../storage/keys.ts";
+import { listPlans, loadPlan } from "./store.ts";
 
 /**
  * Everything the agency already holds about a client, read before a plan is
@@ -14,12 +17,14 @@ import { clientDir, listPlans, loadPlan } from "./store.ts";
  *   linked folders   the team's own client folders — in practice
  *                    prometrix-reels/clients/<Client>/: the brand brief, the
  *                    client notes, every reel's notes, old plan PDFs, reports.
- *                    Listed in plans/<client>/sources.json.
- *   the library      plans/<client>/library/: anything uploaded on the plans
- *                    page, an old plan PDF above all.
+ *                    Listed in plan_clients.sources. These are read from the
+ *                    machine's own disk, so a server without them skips them.
+ *   the library      plans/<client>/library/ in the blob store: anything
+ *                    uploaded on the plans page, an old plan PDF above all.
  *   the studio       the image studio's material for the client, if it has
- *                    any: the brand document and standing brief in decks/,
- *                    the ideas and lines its runs already made, its verdicts.
+ *                    any: the brand document (blob store), standing brief and
+ *                    verdicts (brands table), the ideas and lines its runs
+ *                    already made (run checkpoints).
  *
  * And from it, what has already been made, which the writer is told not to
  * make again: the reels and videos found in the folders, and every earlier
@@ -33,7 +38,7 @@ import { clientDir, listPlans, loadPlan } from "./store.ts";
 export type Sources = {
   /** Folders to read, relative to the project or absolute. */
   folders: string[];
-  /** The image studio's names for this client: decks/<stem>.pdf, runs/*-<stem>-lite. */
+  /** The image studio's names for this client: documents/<stem>.pdf, runs of that stem. */
   studio: string[];
 };
 
@@ -65,24 +70,17 @@ const SKIP_DIRS = /^(working files|_apps|node_modules|\.git|frames|takes|renders
 const MADE_DIR = /\b(reel|video|podcast|explainer|carousel|campaign)\b/i;
 const ORDER: Kind[] = ["notes", "plan", "past-work", "document", "report"];
 
-export function sourcesPath(client: string): string {
-  return path.join(clientDir(client), "sources.json");
-}
-
-export function libraryDir(client: string): string {
-  return path.join(clientDir(client), "library");
-}
-
 export async function readSources(client: string): Promise<Sources> {
-  try {
-    const raw = JSON.parse(await readFile(sourcesPath(client), "utf8")) as Partial<Sources>;
-    return {
-      folders: (raw.folders ?? []).filter((f) => typeof f === "string" && f.trim()),
-      studio: (raw.studio ?? [client]).filter((s) => typeof s === "string" && s.trim()),
-    };
-  } catch {
-    return { folders: [], studio: [client] };
-  }
+  const r = await query<{ sources: Partial<Sources> | null }>(
+    `SELECT sources FROM plan_clients WHERE key = $1`,
+    [client],
+  );
+  const raw = r.rows[0]?.sources;
+  if (!raw) return { folders: [], studio: [client] };
+  return {
+    folders: (raw.folders ?? []).filter((f) => typeof f === "string" && f.trim()),
+    studio: (raw.studio ?? [client]).filter((s) => typeof s === "string" && s.trim()),
+  };
 }
 
 export async function saveSources(client: string, s: Sources): Promise<void> {
@@ -90,10 +88,14 @@ export async function saveSources(client: string, s: Sources): Promise<void> {
     folders: [...new Set(s.folders.map((f) => f.trim()).filter(Boolean))],
     studio: [...new Set(s.studio.map((f) => f.trim()).filter(Boolean))],
   };
-  await writeFile(sourcesPath(client), JSON.stringify(clean, null, 2) + "\n", "utf8");
+  await query(
+    `INSERT INTO plan_clients (key, sources) VALUES ($1, $2)
+     ON CONFLICT (key) DO UPDATE SET sources = EXCLUDED.sources`,
+    [client, JSON.stringify(clean)],
+  );
 }
 
-/** A name safe to keep in the library folder. */
+/** A name safe to keep in the library. */
 export function safeLibraryName(name: string): string | null {
   const base = path.basename(name).replace(/[^\w.\- ()&,]+/g, "_").trim();
   if (!base || base.startsWith(".") || !/\.(pdf|md|txt)$/i.test(base)) return null;
@@ -103,20 +105,29 @@ export function safeLibraryName(name: string): string | null {
 export async function addToLibrary(client: string, name: string, bytes: Buffer): Promise<string> {
   const safe = safeLibraryName(name);
   if (!safe) throw new Error("Only PDF, .md and .txt files can be added.");
-  await mkdir(libraryDir(client), { recursive: true });
-  await writeFile(path.join(libraryDir(client), safe), bytes);
+  const ext = path.extname(safe).toLowerCase();
+  await (await blobStore()).put(planLibraryKey(client, safe), bytes, {
+    contentType: ext === ".pdf" ? "application/pdf" : "text/plain; charset=utf-8",
+  });
   return safe;
 }
 
 export async function removeFromLibrary(client: string, name: string): Promise<void> {
   const safe = safeLibraryName(name);
   if (!safe) throw new Error("No such file.");
-  await unlink(path.join(libraryDir(client), safe));
+  const store = await blobStore();
+  const key = planLibraryKey(client, safe);
+  if (!(await store.exists(key))) throw new Error("No such file.");
+  await store.delete(key);
 }
 
 export async function listLibrary(client: string): Promise<string[]> {
-  const names = await readdir(libraryDir(client)).catch(() => [] as string[]);
-  return names.filter((n) => safeLibraryName(n) === n).sort();
+  const prefix = planLibraryKey(client);
+  const objects = await (await blobStore()).list(prefix).catch(() => []);
+  return objects
+    .map((o) => o.key.slice(prefix.length))
+    .filter((n) => !n.includes("/") && safeLibraryName(n) === n)
+    .sort();
 }
 
 function kindOf(rel: string, isPdf: boolean): Kind {
@@ -133,12 +144,22 @@ function kindOf(rel: string, isPdf: boolean): Kind {
   return "past-work";
 }
 
-async function readOne(file: string): Promise<string> {
-  if (/\.pdf$/i.test(file)) {
-    const { text } = await extractText(file);
-    return text;
+/** The bytes behind a source, wherever it lives. */
+export async function readSourceBytes(src: SourceRef): Promise<Buffer> {
+  if ("text" in src) return Buffer.from(src.text, "utf8");
+  if ("blob" in src) {
+    const data = await (await blobStore()).get(src.blob);
+    if (!data) throw new Error(`nothing stored at ${src.blob}`);
+    return data;
   }
-  return readFile(file, "utf8");
+  return readFile(src.disk);
+}
+
+async function readOne(f: SourceFile): Promise<string> {
+  if ("text" in f.src) return f.src.text;
+  const bytes = await readSourceBytes(f.src);
+  if (/\.pdf$/i.test(f.label)) return (await extractText("source.pdf", bytes)).text;
+  return bytes.toString("utf8");
 }
 
 async function walk(
@@ -161,12 +182,15 @@ async function walk(
   }
 }
 
+/** Where a source really is: a path on this machine, a blob key, or text from the database. */
+export type SourceRef = { disk: string } | { blob: string } | { text: string };
+
 /** One file the writer may read, and where it really is. */
 export type SourceFile = {
   /** What the page and the writer call it: "TCT/Week - 6-13 dec/….pdf", "uploaded/…", "studio/…". */
   label: string;
-  /** The path on disk. Never sent to the browser. */
-  file: string;
+  /** Where it is. Never sent to the browser. */
+  src: SourceRef;
   kind?: Kind;
 };
 
@@ -174,32 +198,36 @@ export type SourceFile = {
 async function studioSources(stems: string[]): Promise<{ files: SourceFile[]; made: string[] }> {
   const files: SourceFile[] = [];
   const made: string[] = [];
-  const decks = await readdir(DECKS_DIR).catch(() => [] as string[]);
+  if (!stems.length) return { files, made };
+  const docs = await (await blobStore()).list(DOCUMENTS_PREFIX).catch(() => []);
   for (const stem of stems) {
-    const doc = decks.find((n) => path.parse(n).name === stem && /\.(pdf|md|txt)$/i.test(n) && !n.endsWith(".brief.md"));
-    if (doc) {
-      files.push({ label: `studio/${doc}`, file: path.join(DECKS_DIR, doc), kind: "notes" });
-      const brief = briefFile(path.join(DECKS_DIR, doc));
-      if (await stat(brief).then(() => true).catch(() => false)) {
-        files.push({ label: `studio/${path.basename(brief)}`, file: brief, kind: "notes" });
-      }
+    const doc = docs
+      .map((o) => o.key.slice(DOCUMENTS_PREFIX.length))
+      .find((n) => !n.includes("/") && path.parse(n).name === stem && /\.(pdf|md|txt)$/i.test(n) && !n.endsWith(".brief.md"));
+    if (doc) files.push({ label: `studio/${doc}`, src: { blob: `${DOCUMENTS_PREFIX}${doc}` }, kind: "notes" });
+    const brand = await getBrand(stem).catch(() => null);
+    if (brand?.briefMd?.trim()) {
+      files.push({ label: `studio/${briefFile(doc ?? stem)}`, src: { text: brand.briefMd }, kind: "notes" });
     }
-    // Studio verdicts now live in Postgres (brands.feedbackMd), not in a file,
-    // so they are not offered as a source file here.
-    const runs = await readdir(RUNS_DIR, { withFileTypes: true }).catch(() => []);
-    for (const r of runs.filter((d) => d.isDirectory() && d.name.endsWith(`-${stem}-lite`)).slice(-25)) {
-      try {
-        const c = JSON.parse(await readFile(path.join(RUNS_DIR, r.name, "lite-campaign.json"), "utf8")) as {
-          bigIdea?: string;
-          creatives?: { headline?: string; line?: string; subject?: string }[];
-        };
-        if (c.bigIdea) made.push(`studio idea: ${c.bigIdea}`);
-        for (const cr of c.creatives ?? []) {
-          const line = cr.headline ?? cr.line;
-          if (line) made.push(`studio frame: ${line}${cr.subject ? ` (${cr.subject})` : ""}`);
-        }
-      } catch {
-        // A half-written run is not worth failing a plan for.
+    if (brand?.feedbackMd?.trim()) {
+      files.push({ label: `studio/verdicts/${stem}.md`, src: { text: brand.feedbackMd }, kind: "notes" });
+    }
+    const runs = await query<{ data: unknown }>(
+      `SELECT c.data FROM runs r
+         JOIN run_checkpoints c ON c.run_id = r.id AND c.name = 'lite-campaign'
+        WHERE r.stem = $1
+        ORDER BY r.started_at DESC LIMIT 25`,
+      [stem],
+    ).catch(() => ({ rows: [] as { data: unknown }[] }));
+    for (const row of runs.rows) {
+      const c = (row.data ?? {}) as {
+        bigIdea?: string;
+        creatives?: { headline?: string; line?: string; subject?: string }[];
+      };
+      if (c.bigIdea) made.push(`studio idea: ${c.bigIdea}`);
+      for (const cr of c.creatives ?? []) {
+        const line = cr.headline ?? cr.line;
+        if (line) made.push(`studio frame: ${line}${cr.subject ? ` (${cr.subject})` : ""}`);
       }
     }
   }
@@ -230,7 +258,7 @@ export async function sourceFiles(
     await walk(root, root, found, dirs);
     const name = path.basename(root);
     for (const f of found) {
-      files.push({ label: `${name}/${f.rel}`, file: f.file, kind: kindOf(f.rel, /\.pdf$/i.test(f.file)) });
+      files.push({ label: `${name}/${f.rel}`, src: { disk: f.file }, kind: kindOf(f.rel, /\.pdf$/i.test(f.file)) });
     }
     made.push(...dirs.map((d) => `${name}/${d}`));
   }
@@ -238,7 +266,7 @@ export async function sourceFiles(
     const pdf = /\.pdf$/i.test(n);
     files.push({
       label: `uploaded/${n}`,
-      file: path.join(libraryDir(client), n),
+      src: { blob: planLibraryKey(client, n) },
       kind: pdf ? (/plan/i.test(n) ? "plan" : "document") : kindOf(n, false),
     });
   }
@@ -247,10 +275,10 @@ export async function sourceFiles(
   return { files, made: [...new Set(made)].sort(), studioMade: studio.made, skipped };
 }
 
-/** The file behind a label, if it is one of this client's sources. */
-export async function resolveSourceFile(client: string, label: string): Promise<string | undefined> {
+/** The source behind a label, if it is one of this client's sources. */
+export async function resolveSourceFile(client: string, label: string): Promise<SourceFile | undefined> {
   const { files } = await sourceFiles(client);
-  return files.find((f) => f.label === label)?.file;
+  return files.find((f) => f.label === label);
 }
 
 export async function collectLibrary(client: string): Promise<Library> {
@@ -260,7 +288,7 @@ export async function collectLibrary(client: string): Promise<Library> {
   const read: LibraryFile[] = [];
   for (const f of found.files) {
     try {
-      let text = (await readOne(f.file)).trim();
+      let text = (await readOne(f)).trim();
       if (!text) {
         skipped.push(`${f.label} (no text: a scan or an image)`);
         continue;
@@ -312,9 +340,8 @@ function ideaKey(text: string): string {
 
 /**
  * Every idea from a plan version the account lead rejected: its headline,
- * week themes and asset titles, with the reason given. Rejected versions sit
- * in plans/<client>/rejected/ as `<month>.<stamp>.json`, the stamp being the
- * verdict's time, which is how each finds its reason in feedback.jsonl.
+ * week themes and asset titles, with the reason given. Rejected versions are
+ * rows of plan_rejections, each with the reason it was sent back.
  *
  * An idea that is still in a current plan is left out: a rewrite keeps what
  * a reason did not touch ("captions too long" keeps the idea), so it was not
@@ -322,23 +349,16 @@ function ideaKey(text: string): string {
  * is left out too: the rewrite reads that one whole, with its reason.
  */
 export async function turnedDownIdeas(client: string, rewriting?: string): Promise<string[]> {
-  const dir = path.join(clientDir(client), "rejected");
-  const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json")).sort();
-  if (!files.length) return [];
+  const r = await query<{ plan: string; reason: string; doc: unknown }>(
+    `SELECT plan, reason, doc FROM plan_rejections WHERE client = $1 ORDER BY at, id`,
+    [client],
+  );
+  const rows = r.rows;
+  if (!rows.length) return [];
   if (rewriting) {
-    const newest = files.filter((f) => f.startsWith(`${rewriting}.`)).pop();
-    if (newest) files.splice(files.indexOf(newest), 1);
-  }
-
-  const reasons = new Map<string, string>();
-  const feedback = await readFile(path.join(clientDir(client), "feedback.jsonl"), "utf8").catch(() => "");
-  for (const line of feedback.split("\n").filter(Boolean)) {
-    try {
-      const f = JSON.parse(line) as { at: string; plan: string; verdict: string; reason?: string };
-      if (f.verdict === "rejected") reasons.set(`${f.plan}.${f.at.replace(/[:.]/g, "-")}`, f.reason ?? "");
-    } catch {
-      // A hand-edited line that no longer parses is skipped.
-    }
+    let newest = -1;
+    rows.forEach((x, i) => x.plan === rewriting && (newest = i));
+    if (newest >= 0) rows.splice(newest, 1);
   }
 
   const kept = new Set<string>();
@@ -354,21 +374,14 @@ export async function turnedDownIdeas(client: string, rewriting?: string): Promi
   }
 
   const out: string[] = [];
-  for (const file of files) {
-    const stem = file.slice(0, -5);
-    const month = stem.split(".")[0]!;
-    let p: {
+  for (const row of rows) {
+    const month = row.plan;
+    const p = (row.doc ?? {}) as {
       creative?: { headline?: string };
       weeks?: { theme?: string | null }[];
       assets?: { code?: string; title?: string }[];
     };
-    try {
-      p = JSON.parse(await readFile(path.join(dir, file), "utf8"));
-    } catch {
-      continue;
-    }
-    const reason = reasons.get(stem);
-    const why = reason ? ` (rejected: "${reason}")` : " (rejected)";
+    const why = row.reason ? ` (rejected: "${row.reason}")` : " (rejected)";
     const fresh = (t?: string | null): t is string => !!t && !kept.has(ideaKey(t));
     if (fresh(p.creative?.headline)) out.push(`${month} headline: ${p.creative!.headline}${why}`);
     (p.weeks ?? []).forEach((w, i) => fresh(w.theme) && out.push(`${month} week ${i + 1}: ${w.theme}${why}`));

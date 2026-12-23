@@ -24,7 +24,7 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf, setSkipped, skipp
  *   npm run plan -- reject konkan --reason "week 3 repeats week 2" [--month 2027-01]
  *       the verdict on a month's plan. A rejection rewrites the plan from
  *       the reason (one Claude call). Every verdict is kept in
- *       plans/<client>/feedback.jsonl and read by every plan written after.
+ *       in the database and read by every plan written after.
  *       --month defaults to next month.
  *
  *   npm run plan -- add "Jaladhaara" --about "Rainwater harvesting, Pune"
@@ -49,10 +49,10 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf, setSkipped, skipp
  *   npm run plan -- unskip kreo-health [--month 2027-01]
  *       leave a client out of that month's "next all" (and the page's top
  *       button) while they pause, or put them back. One month only; kept for
- *       the team in plans/skipped.json. Naming the client still writes it. Free.
+ *       the team in the database. Naming the client still writes it. Free.
  *
  *   npm run plan -- remove <client> --yes
- *       a client who has left: their folder in plans/ is deleted for good —
+ *       a client who has left: everything of theirs is deleted for good —
  *       plans, PDFs, verdicts, scopes, links, uploads. Without --yes it only
  *       says what would go. Same as Remove on the page.
  *
@@ -60,8 +60,9 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf, setSkipped, skipp
  *       read a plan made by hand into the record, so the next month can
  *       continue from it. One Claude call.
  *
- * Plans live in plans/<client>/<2027-01>.json, the PDF beside each. The
- * weekly plans from before (plans/<client>/<monday>.json) stay as history.
+ * Plans live in Postgres (table plans, key 2027-01), each PDF in the blob
+ * store at plans/<client>/<key>.pdf. The weekly plans from before (key
+ * <monday>) stay as history.
  */
 
 function flag(args: string[], name: string): string | undefined {
@@ -183,14 +184,14 @@ async function main(): Promise<void> {
       const plans = await listPlans(target);
       if (!args.includes("--yes")) {
         console.log(
-          `  This deletes plans/${target} for good: ${plans.length} plan(s) with their PDFs, verdicts, scopes, ` +
+          `  This deletes ${target} for good: ${plans.length} plan(s) with their PDFs, verdicts, scopes, ` +
             `links and uploads. Run again with --yes to do it.`,
         );
         return;
       }
       const { deleteClient } = await import("../src/plans/store.ts");
       await deleteClient(target);
-      console.log(`  ${target} removed: plans/${target} deleted.`);
+      console.log(`  ${target} removed.`);
       return;
     }
 
@@ -226,7 +227,7 @@ async function main(): Promise<void> {
         }
       }
       if (note && clients.length > 1) {
-        throw new Error("A --note is for one client. Put standing notes in plans/<client>/notes.md.");
+        throw new Error("A --note is for one client. Put standing notes in a file in the client's library (Sources on the plans page).");
       }
       console.log(`Planning ${monthName(month)} for ${clients.length} client(s)…`);
       let spent = 0;
@@ -314,7 +315,13 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  console.error(err instanceof Error ? err.message : err);
-  process.exitCode = 1;
-});
+main()
+  .catch((err) => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exitCode = 1;
+  })
+  // The plans are in Postgres now: an open pool would keep the process alive.
+  .finally(async () => {
+    const { pool } = await import("../src/db/client.ts");
+    await pool().end().catch(() => undefined);
+  });

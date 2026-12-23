@@ -1,7 +1,6 @@
 import { admit } from "@/auth/guard.ts";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveSourceFile } from "@/plans/sources.ts";
+import { readSourceBytes, resolveSourceFile } from "@/plans/sources.ts";
 import { isClientKey, listClients } from "@/plans/store.ts";
 
 /**
@@ -28,13 +27,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ clie
     return new Response("No such client.", { status: 404 });
   }
   const label = new URL(request.url).searchParams.get("label") ?? "";
-  const file = label ? await resolveSourceFile(client, label) : undefined;
-  if (!file) return new Response("Not one of this client's sources.", { status: 404 });
+  const source = label ? await resolveSourceFile(client, label) : undefined;
+  if (!source) return new Response("Not one of this client's sources.", { status: 404 });
 
-  const type = TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+  const type = TYPES[path.extname(source.label).toLowerCase()] ?? "application/octet-stream";
   try {
-    const bytes = await readFile(file);
-    const name = path.basename(file);
+    const bytes = await readSourceBytes(source.src);
+    const name = path.posix.basename(source.label);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "content-type": type,

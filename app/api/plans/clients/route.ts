@@ -1,7 +1,7 @@
 import { admit } from "@/auth/guard.ts";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { DECKS_DIR } from "@/config.ts";
+import { listDocuments } from "@/lite/documents.ts";
 import { readSources, saveSources } from "@/plans/sources.ts";
 import { createClient, deleteClient, isClientKey, listClients } from "@/plans/store.ts";
 
@@ -10,16 +10,15 @@ import { createClient, deleteClient, isClientKey, listClients } from "@/plans/st
  *
  *   GET   what can be linked and is not yet: client folders in the reels repo,
  *         and the image studio's documents — the form offers them
- *   POST  { name, descriptor, folders, studio } — make the client's folder,
- *         with their name and line in client.json and their links in
- *         sources.json. Their first plan is written from those files.
- *   DELETE ?client=<key> — a client who has left: their folder in plans/ is
+ *   POST  { name, descriptor, folders, studio } — add the client, with their
+ *         name, line and links. Their first plan is written from those files.
+ *   DELETE ?client=<key> — a client who has left: their plans and uploads are
  *         deleted for good (see deleteClient).
  *
  * Free: nothing here calls a model.
  */
 
-/** Where the team keeps a folder per client, as sources.json links them. */
+/** Where the team keeps a folder per client, as a client's sources link them. */
 const REELS_CLIENTS = process.env.REELS_CLIENTS ?? "../prometrix-reels/clients";
 
 async function linkedAlready(): Promise<{ folders: Set<string>; studio: Set<string> }> {
@@ -42,14 +41,8 @@ export async function GET(request: Request) {
     .map((d) => path.posix.join(REELS_CLIENTS.replace(/\\/g, "/"), d.name))
     .filter((f) => !linked.folders.has(path.resolve(f).toLowerCase()))
     .sort((a, b) => a.localeCompare(b));
-  const decks = await readdir(DECKS_DIR).catch(() => [] as string[]);
-  const studio = [
-    ...new Set(
-      decks
-        .filter((n) => /\.(pdf|md|txt)$/i.test(n) && !n.endsWith(".brief.md"))
-        .map((n) => path.parse(n).name),
-    ),
-  ]
+  const docs = await listDocuments().catch(() => []);
+  const studio = [...new Set(docs.map((d) => d.stem))]
     .filter((s) => !linked.studio.has(s.toLowerCase()))
     .sort((a, b) => a.localeCompare(b));
   return Response.json({ folders, studio });

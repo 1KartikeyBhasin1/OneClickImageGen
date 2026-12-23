@@ -8,6 +8,7 @@
  *   documents/{name}          (was decks/)
  *   brands/{stem}/...         (was brand/)
  *   brands/{file}             (brand/ root files such as the shared look.png)
+ *   plans/{client}/...        (was plans/: PDFs and uploaded library files)
  *
  * Every part is checked here. A key is a path in the local driver, so an
  * unchecked part would be a way to read any file on the machine.
@@ -55,6 +56,34 @@ export function brandRootKey(file: string): string {
 }
 
 export const BRANDS_PREFIX = "brands/";
+
+const CLIENT = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const PLAN_KEY = /^\d{4}-\d{2}(-\d{2})?$/;
+/** Library names come from uploads: spaces, brackets, & and commas allowed, no slashes. */
+const LIBRARY_NAME = /^[\w\-()&, ][\w.\-()&, ]{0,199}$/;
+
+/** A client's prefix in the plans flow: plans/{client}/. */
+export function planClientPrefix(client: string): string {
+  if (!CLIENT.test(client)) throw new Error(`not a client key: "${client}"`);
+  return `plans/${client}/`;
+}
+
+/** A plan's rendered PDF: plans/{client}/{key}.pdf. */
+export function planPdfKey(client: string, key: string): string {
+  if (!PLAN_KEY.test(key)) throw new Error(`not a plan key: "${key}"`);
+  return `${planClientPrefix(client)}${key}.pdf`;
+}
+
+/** A file uploaded to a client's library: plans/{client}/library/{name}. */
+export function planLibraryKey(client: string, name = ""): string {
+  if (name === "") return `${planClientPrefix(client)}library/`;
+  if (!LIBRARY_NAME.test(name) || name.includes("..")) {
+    throw new Error(`not a library file name: "${name}"`);
+  }
+  return `${planClientPrefix(client)}library/${name}`;
+}
+
+export const PLANS_PREFIX = "plans/";
 
 export function contentTypeOf(key: string): string {
   const ext = key.slice(key.lastIndexOf(".") + 1).toLowerCase();
