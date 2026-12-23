@@ -1,5 +1,6 @@
 "use client";
 
+import { withBase } from "@/base-path.ts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authedFetch, isAuthStop } from "@/auth/client.ts";
@@ -285,7 +286,7 @@ export default function NewRun(props: {
                 so these come through a route that checks what it is opening. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`/api/references/thumb?document=${encodeURIComponent(doc)}&source=${encodeURIComponent(c.source)}`}
+              src={withBase(`/api/references/thumb?document=${encodeURIComponent(doc)}&source=${encodeURIComponent(c.source)}`)}
               alt={c.label}
               loading="lazy"
             />

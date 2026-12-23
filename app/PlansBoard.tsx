@@ -1,5 +1,6 @@
 "use client";
 
+import { withBase } from "@/base-path.ts";
 import { authedFetch } from "@/auth/client.ts";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -295,7 +296,7 @@ function ChannelIcons({ name }: { name: string }) {
     <span className="pl-chip-icons" aria-hidden="true">
       {files.map((f) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={f} className="pl-chip-icon" src={`/plan-icons/${f}.svg`} alt="" width={16} height={16} />
+        <img key={f} className="pl-chip-icon" src={withBase(`/plan-icons/${f}.svg`)} alt="" width={16} height={16} />
       ))}
     </span>
   );
@@ -840,10 +841,10 @@ export default function PlansBoard({
               <div className="pl-actions">
                 {plan ? (
                   <>
-                    <a className="pl-btn pl-btn-secondary" href={`/api/plans/${c.key}/${month}`} target="_blank" rel="noreferrer">
+                    <a className="pl-btn pl-btn-secondary" href={withBase(`/api/plans/${c.key}/${month}`)} target="_blank" rel="noreferrer">
                       Open {label.split(" ")[0]} PDF
                     </a>
-                    <a className="pl-btn pl-btn-ghost" href={`/api/plans/${c.key}/${month}?download=1`}>
+                    <a className="pl-btn pl-btn-ghost" href={withBase(`/api/plans/${c.key}/${month}?download=1`)}>
                       Download
                     </a>
                     <span className="pl-spacer" />
@@ -911,7 +912,7 @@ export default function PlansBoard({
                           leading ", " would lose its space and print "2027 ,December". */}
                       {history.slice(0, 3).map((p, i, shown3) => (
                         <span key={p.key}>
-                          <a href={`/api/plans/${c.key}/${p.key}`} target="_blank" rel="noreferrer" title={`Open the ${p.label} plan: ${p.headline}`}>
+                          <a href={withBase(`/api/plans/${c.key}/${p.key}`)} target="_blank" rel="noreferrer" title={`Open the ${p.label} plan: ${p.headline}`}>
                             {p.label}
                             {p.status ? (p.status.verdict === "approved" ? " ✓" : "") : ""}
                           </a>
@@ -1635,7 +1636,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
     });
   };
 
-  const fileUrl = (label: string) => `/api/plans/${client.key}/sources/file?label=${encodeURIComponent(label)}`;
+  const fileUrl = (label: string) => withBase(`/api/plans/${client.key}/sources/file?label=${encodeURIComponent(label)}`);
 
   const remove = (name: string) =>
     run(() => authedFetch(`/api/plans/${client.key}/sources?name=${encodeURIComponent(name)}`, { method: "DELETE" }));

@@ -1,5 +1,6 @@
 "use client";
 
+import { withBase } from "@/base-path.ts";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authedFetch } from "@/auth/client.ts";
@@ -118,7 +119,7 @@ export default function RunView(props: {
   const drawn = new Set(snap.images);
   const nothingDrawn = creatives.length > 0 && drawn.size === 0;
   /** The stamp is part of it, so a re-placed mark is the picture that opens. */
-  const srcFor = (id: string) => `/api/runs/${runId}/images/${id}.png?v=${stamp}`;
+  const srcFor = (id: string) => withBase(`/api/runs/${runId}/images/${id}.png?v=${stamp}`);
 
   // The frames that have a picture, in board order: what the arrow keys walk
   // inside the lightbox, so stepping never lands on an empty frame.
@@ -363,7 +364,7 @@ export default function RunView(props: {
                 : "Re-place the brand mark (free)"}
             </button>
           )}
-          <a href={`/api/runs/${runId}/campaign`} className="note">
+          <a href={withBase(`/api/runs/${runId}/campaign`)} className="note">
             Download the document
           </a>
         </div>

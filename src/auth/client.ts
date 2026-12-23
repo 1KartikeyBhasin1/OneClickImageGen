@@ -6,6 +6,7 @@
  * request to this studio's API goes through `authedFetch`.
  */
 
+import { withBase } from "../base-path.ts";
 import { PROMETRIX_ORIGIN, TOKEN_COOKIE } from "./cookie.ts";
 
 const ACCESS = "prometrix_access_token";
@@ -81,7 +82,8 @@ export async function authedFetch(
   if (token) headers.set("Authorization", `Bearer ${token}`);
   syncTokenCookie();
 
-  const res = await fetch(input, { ...options, headers });
+  // App paths ("/api/...") are served under the base path; see base-path.ts.
+  const res = await fetch(withBase(input), { ...options, headers });
 
   if (res.status === 401) {
     if (!retried) {
