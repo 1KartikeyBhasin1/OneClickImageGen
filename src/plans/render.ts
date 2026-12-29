@@ -678,7 +678,10 @@ class Writer {
       0,
     );
     this.ensure(Math.min(rows + 30, FLOOR - 74));
-    this.y += this.text(`Needed from the client this ${this.unit}`, M, this.y, { face: "bold", size: 10.5, color: NAVY });
+    // Monthly plans list what the client takes part in (approvals, shoots);
+    // the weekly plans before them listed inputs to send.
+    const heading = this.unit === "week" ? "Needed from the client this week" : `From the client this ${this.unit}`;
+    this.y += this.text(heading, M, this.y, { face: "bold", size: 10.5, color: NAVY });
     this.y += 10;
     for (const n of items) this.checkRow(n.item, this.when(n.when));
   }

@@ -2,7 +2,17 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { addMonths, isMonthKey, monthName, monthOf, periodKey, toIso } from "../src/plans/dates.ts";
 import { renderPlan } from "../src/plans/render.ts";
-import { isPlanKey, listClients, listPlans, loadPlan, savePdf, setSkipped, skippedFor } from "../src/plans/store.ts";
+import {
+  isPlanKey,
+  listClients,
+  listPlans,
+  loadPlan,
+  readHolds,
+  savePdf,
+  setHold,
+  setSkipped,
+  skippedFor,
+} from "../src/plans/store.ts";
 
 /**
  * Monthly plans, from the terminal.
@@ -50,6 +60,11 @@ import { isPlanKey, listClients, listPlans, loadPlan, savePdf, setSkipped, skipp
  *       leave a client out of that month's "next all" (and the page's top
  *       button) while they pause, or put them back. One month only; kept for
  *       the team in plans/skipped.json. Naming the client still writes it. Free.
+ *
+ *   npm run plan -- hold kreo-health [--reason "January unpaid"]
+ *   npm run plan -- resume kreo-health
+ *       a client who has not paid: nothing is written for them, and they are
+ *       left out of "next all", until they are resumed. Same as On hold on the page.
  *
  *   npm run plan -- remove <client> --yes
  *       a client who has left: their folder in plans/ is deleted for good —
@@ -160,6 +175,16 @@ async function main(): Promise<void> {
       return;
     }
 
+    case "hold":
+    case "resume": {
+      // A client who has not paid: nothing is written for them until they are resumed.
+      if (!target || target.startsWith("--")) throw new Error(`Usage: plan ${command} <client> [--reason "January unpaid"]`);
+      const client = (await clientsFor(target))[0]!;
+      const h = await setHold(client, command === "hold" ? { reason: flag(args, "reason") ?? "" } : null);
+      console.log(h ? `${client}: on hold since ${h.since} (${h.reason}).` : `${client}: resumed.`);
+      return;
+    }
+
     case "skip":
     case "unskip": {
       // Leave a client out of one month's "next all" (and the page's top button), or put them back.
@@ -224,6 +249,12 @@ async function main(): Promise<void> {
           console.log(`Skipping for ${monthName(month)}: ${skipped.join(", ")} (plan unskip <client> to include).`);
           clients = clients.filter((c) => !skipped.includes(c));
         }
+        // Clients on hold are left out until they are resumed.
+        const held = Object.keys(await readHolds()).filter((c) => clients.includes(c));
+        if (held.length) {
+          console.log(`On hold, not written: ${held.join(", ")} (plan resume <client> to include).`);
+          clients = clients.filter((c) => !held.includes(c));
+        }
       }
       if (note && clients.length > 1) {
         throw new Error("A --note is for one client. Put standing notes in plans/<client>/notes.md.");
@@ -241,7 +272,7 @@ async function main(): Promise<void> {
           spent += g.usage.costUsd;
           const pdf = await render(c, month);
           console.log(`  ${c}: "${g.plan.creative.headline}" · ${g.plan.assets.length} assets · $${g.usage.costUsd.toFixed(3)}\n    ${pdf}`);
-          for (const p of g.problems) console.warn(`    ! ${p}`);
+          for (const p of g.problems) console.warn(`    ! ${p}`); for (const x of g.plan.gaps ?? []) console.warn(`    missing: ${x.item}${x.needs ? ` (for ${x.needs})` : ""}`);
         } catch (err) {
           failed.push(c);
           const lost = (err as { usage?: { costUsd: number } }).usage?.costUsd ?? 0;
@@ -279,7 +310,7 @@ async function main(): Promise<void> {
       const g = await generatePlan({ client, month, rejected: { plan, reason } });
       const pdf = await render(client, month);
       console.log(`  "${g.plan.creative.headline}" · ${g.plan.assets.length} assets · $${g.usage.costUsd.toFixed(3)}\n    ${pdf}`);
-      for (const p of g.problems) console.warn(`    ! ${p}`);
+      for (const p of g.problems) console.warn(`    ! ${p}`); for (const x of g.plan.gaps ?? []) console.warn(`    missing: ${x.item}${x.needs ? ` (for ${x.needs})` : ""}`);
       return;
     }
 

@@ -92,6 +92,12 @@ export const PlanWeek = z.object({
 });
 export type PlanWeek = z.output<typeof PlanWeek>;
 
+export const Gap = z.object({
+  item: z.string().describe("what is missing: 'Consult fee for the first visit'"),
+  needs: z.string().describe("the pieces that depend on it: 'M3, G2', or 'the Website channel'"),
+});
+export type Gap = z.output<typeof Gap>;
+
 export const Plan = z.object({
   client: z.object({
     name: z.string(),
@@ -121,6 +127,28 @@ export const Plan = z.object({
   assets: z.array(Asset).min(1).describe("one brief per asset, in the order they go out, across the whole month"),
   neededFromClient: z
     .array(z.object({ item: z.string(), when: When }))
-    .describe("what the client owes this month, and by when"),
+    .describe(
+      "what the client takes part in during the month, each dated: approving each week's batch, being at a " +
+        "shoot or recording, signing off special work. Never inputs to send: those are gathered before the plan",
+    ),
+  /**
+   * What the plan needs that the library and the notes do not give: for the
+   * account team to settle before the plan is approved. Never printed. Plans
+   * written before 29 Dec 2026 have none.
+   */
+  gaps: z.array(Gap).optional(),
 });
 export type Plan = z.output<typeof Plan>;
+
+/**
+ * The shape the writer fills in: a plan with its gaps always given, even
+ * empty, so the model decides about them rather than leaving them out.
+ */
+export const PlanDraft = Plan.extend({
+  gaps: z
+    .array(Gap)
+    .describe(
+      "inputs the plan cannot do without that are not in the library or the notes, for the account team. " +
+        "Empty when nothing is missing",
+    ),
+});

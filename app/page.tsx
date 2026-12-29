@@ -1,13 +1,22 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import Link from "next/link";
 import { addMonths, formatWhen, monthName, monthOf, toIso, weeksOfMonth } from "@/plans/dates.ts";
 import { feedbackFor, planStatus } from "@/plans/feedback.ts";
 import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
 import type { Plan } from "@/plans/schema.ts";
-import { clientDir, listClients, listPlans, loadPlan, planPath, readClientInfo, readSkipped } from "@/plans/store.ts";
+import {
+  clientDir,
+  listClients,
+  listPlans,
+  loadPlan,
+  planPath,
+  readClientInfo,
+  readHolds,
+  readSkipped,
+} from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
+import PlansTop from "./PlansTop.tsx";
 
 /**
  * The front of the studio on this branch: every client's monthly plan.
@@ -56,7 +65,7 @@ function weekSummary(p: Plan): PlanSummary["weeks"] {
 }
 
 export default async function Home() {
-  const [clients, skipped] = await Promise.all([listClients(), readSkipped()]);
+  const [clients, skipped, holds] = await Promise.all([listClients(), readSkipped(), readHolds()]);
   const rows: ClientRow[] = [];
   for (const key of clients) {
     const [keys, spend, feedback, sources, uploaded, info, scoped] = await Promise.all([
@@ -95,6 +104,7 @@ export default async function Home() {
             rejections: feedback.filter((f) => f.plan === k && f.verdict === "rejected").length,
             spentUsd: spend[k] ?? 0,
             writtenAt: (await stat(planPath(key, k, "json")).catch(() => null))?.mtime.toISOString() ?? "",
+            gaps: p.gaps ?? [],
             name: p.client.name,
             descriptor: p.client.descriptor,
           };
@@ -115,6 +125,7 @@ export default async function Home() {
       spentUsd: Object.values(spend).reduce((a, b) => a + b, 0),
       sources: sources.folders.length + uploaded.length + sources.studio.length,
       scopes,
+      hold: holds[key] ?? null,
     });
   }
 
@@ -122,28 +133,7 @@ export default async function Home() {
 
   return (
     <div className="pl">
-      <header className="pl-top">
-        <div className="pl-top-inner">
-          <div className="pl-brand">
-            <span className="pl-logo" role="img" aria-label="Prometrix">
-              <span className="pl-logo-pro">Pro</span>
-              <span className="pl-logo-teal">met</span>
-              <span className="pl-logo-bars" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="pl-logo-teal">rix</span>
-            </span>
-            <span className="pl-brand-sep" aria-hidden="true" />
-            <span className="pl-brand-title">Monthly plans</span>
-          </div>
-          <nav className="pl-nav">
-            <Link href="/studio">Image studio</Link>
-          </nav>
-        </div>
-      </header>
+      <PlansTop active="plans" />
 
       <main className="pl-main">
         <PlansBoard clients={rows} defaultMonth={nextMonth} skipped={skipped} />

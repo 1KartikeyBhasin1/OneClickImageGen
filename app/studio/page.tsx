@@ -12,6 +12,7 @@ import {
 import { inr, USD_INR } from "@/lite/money.ts";
 import { ART_LIMIT } from "@/lite/pipeline.ts";
 import NewRun from "../NewRun.tsx";
+import PlansTop from "../PlansTop.tsx";
 import { when } from "../when.ts";
 
 /**
@@ -34,9 +35,11 @@ export default async function Home() {
   ]);
 
   return (
+    <div className="st">
+    <PlansTop active="studio" />
     <main className="shell">
       <header className="masthead">
-        <div className="wordmark">Studio</div>
+        <h1 className="wordmark">Image studio</h1>
         <p>
           A brand document in, a set of campaign frames out. The ideas and the
           prompts come first and cost cents; the pictures are a separate yes.
@@ -91,5 +94,6 @@ export default async function Home() {
         </aside>
       </div>
     </main>
+    </div>
   );
 }

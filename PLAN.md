@@ -232,6 +232,26 @@ Assume 12 stills, 3 carousels × 5 slides, 3 reel packs × 3 key-frames = **36 r
 | Phase B — images, 36 renders mixed sunburst/flare | **$5 – 9** |
 | **Total** | **≈ $8 – 15** |
 
+### A client on hold: not paid — 2026-12-29
+
+A client who has not paid for the month (or the next) is put on hold from their card, with a reason. Unlike a skip, which is one month and only for the top button, a hold lasts until the client is resumed, and it stops the spending: `generatePlan` refuses a held client before any Claude call, so no plan, rewrite or rejection-rewrite goes through from the page, the API or the terminal. A held client is out of "Write N plans", the Write window and `next all`; out of the month's due count ("Written · 1 on hold"); and their tasks leave the to-do, which names who is held. Their plans and files stay as they are; Approve still works, since it costs nothing. Kept for the team in `plans/holds.json` ({ client: { since, reason } }); deleting a client clears their hold. Terminal: `plan hold <client> --reason "…"`, `plan resume <client>`.
+
+### Inputs first, then the plan — 2026-12-29
+
+The plans were written as if the client's inputs were still to come: every January plan asked for 4–12 things (logo files, page access, prices, FAQs, wording), many dated 28–31 December, and those became 104 tasks piled on 1 January in the to-do. That is not how the agency works. It collects everything from the client first, then plans.
+
+So the writer is now told the library and the notes are what the team gathered, and the plan never asks the client for inputs. "From the client" (`neededFromClient`, kept by that name so older plans still load) lists only what the client does in the month: approving each week's batch in one sitting, being at a shoot or recording, signing off special work. Nothing is dated before the 1st — the check that allowed ten days early (sixteen with a podcast) now allows none — so the first pieces go out a few days in, once week 1's batch is approved. What the plan truly cannot do without and was not given goes in a new `gaps` list (item, and the pieces that need it), shown on the plans card for the team and printed in the terminal, never in the PDF. The model fills a `PlanDraft` where `gaps` is required, so it decides about them rather than leaving the field out; stored plans have it optional, since none before this had it. The PDF section reads "From the client this month" for monthly plans.
+
+### The to-do list: the plans turned into tasks — 2026-12-29
+
+A plan says what goes out and when, but not who does what by when. The plans' own checklists could not be the to-do list: Claude writes them, so the steps differ from client to client and month to month ("Image 1 designed and approved" is one step in one plan, two in another), and none of them has a "log the result" step though every piece's DONE WHEN asks for one.
+
+So the tasks are worked out in code (`src/plans/tasks.ts`), never by Claude, from the plan's dates. Each kind of piece has a fixed chain: image post design → publish → log result; reel edit → publish → log; LinkedIn write → publish → log; Google post write → publish; article outline → draft → publish → check indexed; website page change → live and checked; Short cut → publish → log; podcast episode topic and guest → questions → recording → edit → client approval → upload → log. Articles the January plans filed under W are read by their label.
+
+**The client approves a week at once**, as the team works: each week of the plan gets one batch, made three days before the week's first piece, sent two days before, approved the day before. A reel whose shoot falls after its batch cannot be in it; it is edited after the shoot and approved on its own the day before it goes out — which is what the plans themselves schedule (Dr Pradhan's Reel 1: shoot 4 Jan, approved 9 Jan). Episodes are always approved on their own.
+
+The list also carries the plans' shoots and recording sessions, every step of special work (a channel that is not a regular one), and everything needed from the client. **One list for the whole team**, no per-person view — the team asked for every task in one place. Ticks and moves are saved beside the plan in `<month>.tasks.json`; a task's id hashes the piece's title, so a rewritten plan keeps the ticks on pieces it kept. The page is `/tasks`: Today, This week, Next week, the month and Overdue, with overdue carried at the top of Today and This week. January 2027's eleven plans come to 718 tasks.
+
 ### Adding a client who has never had a plan — 2026-12-15
 
 Until now a client joined only by importing a plan made by hand, because the
@@ -1031,3 +1051,9 @@ OPENAI_API_KEY=        # S9a, S9b, key-frames
 ```
 
 That's the whole list now.
+
+### The to-do opens on one box per client — 2026-12-29
+The To-do now opens on a box per client, in the same card style as the monthly plans: overdue, due today, left this week and waiting on the client, the next task, and the month's progress. Clicking a box opens that client's tasks (the URL becomes `/tasks?client=<key>`, so a client's list can be linked), with "← All clients" to go back. "All tasks" keeps the combined list with its Client filter. A client on hold shows as a greyed box with the reason; their tasks stay hidden. Nothing here writes, so opening a box costs nothing.
+
+### The image studio in the same look as the plans — 2026-12-29
+All three pages now share one top bar: Monthly plans · To-do · Image studio (Plans · To-do · Studio on phones). The studio and its run pages take the plans' Prometrix palette (pale-blue ground, white panels, navy ink, teal accent) and the Onest face, replacing the grey lightbox chrome and ochre accent. The studio's own CSS variables keep their names and take the new values, so its layout rules are unchanged; the ochre still marks the same things (what spends money or records a verdict), now in teal. Runs saved before the writer kept a `rejected` list crashed on opening (12 of 53); they now read it as empty.

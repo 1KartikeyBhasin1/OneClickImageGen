@@ -162,6 +162,8 @@ export async function createClient(name: string, descriptor: string): Promise<st
  */
 export async function deleteClient(client: string): Promise<void> {
   if (!(await listClients()).includes(client)) throw new Error(`No client called ${client}.`);
+  // A client who has left is not on hold any more.
+  if ((await readHolds())[client]) await setHold(client, null);
   try {
     await rm(clientDir(client), { recursive: true, force: false });
   } catch (err) {
@@ -214,4 +216,56 @@ export async function setSkipped(month: string, clients: string[]): Promise<stri
   await mkdir(PLANS_DIR, { recursive: true });
   await writeFile(SKIPPED_FILE(), JSON.stringify(sorted, null, 2) + "\n");
   return list;
+}
+
+/**
+ * Clients on hold: not paid for the month, or the next one. Kept for the whole team in
+ * plans/holds.json, as { "kreo-health": { "since": "2026-12-29", "reason": "January unpaid" } }.
+ * Unlike a skip, a hold is not for one month: it lasts until the client is resumed. While on
+ * hold nothing is written for the client — no plan, no rewrite, since each is a paid Claude
+ * call — they are left out of writing every missing plan, and their tasks leave the to-do.
+ * Their plans and files are kept as they are.
+ */
+export type Hold = { since: string; reason: string };
+
+const HOLDS_FILE = () => path.join(PLANS_DIR, "holds.json");
+
+export async function readHolds(): Promise<Record<string, Hold>> {
+  const raw = await readFile(HOLDS_FILE(), "utf8").catch(() => "");
+  if (!raw.trim()) return {};
+  const data = JSON.parse(raw) as unknown;
+  const out: Record<string, Hold> = {};
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    for (const [key, h] of Object.entries(data as Record<string, unknown>)) {
+      if (!isClientKey(key) || !h || typeof h !== "object") continue;
+      const { since, reason } = h as { since?: unknown; reason?: unknown };
+      out[key] = {
+        since: typeof since === "string" ? since : "",
+        reason: typeof reason === "string" ? reason : "",
+      };
+    }
+  }
+  return out;
+}
+
+export async function holdOf(client: string): Promise<Hold | null> {
+  return (await readHolds())[client] ?? null;
+}
+
+/** Put a client on hold (with a reason), or resume them (null). */
+export async function setHold(client: string, hold: { reason: string } | null): Promise<Hold | null> {
+  if (!isClientKey(client) || !(await listClients()).includes(client)) throw new Error(`"${client}" is not a client.`);
+  const all = await readHolds();
+  if (hold) {
+    all[client] = {
+      since: all[client]?.since || new Date().toLocaleDateString("en-CA"),
+      reason: hold.reason.trim().slice(0, 300) || "Payment pending",
+    };
+  } else {
+    delete all[client];
+  }
+  const sorted = Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b)));
+  await mkdir(PLANS_DIR, { recursive: true });
+  await writeFile(HOLDS_FILE(), JSON.stringify(sorted, null, 2) + "\n");
+  return all[client] ?? null;
 }

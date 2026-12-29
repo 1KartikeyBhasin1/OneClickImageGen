@@ -12,6 +12,7 @@ import { USD_INR } from "@/lite/money.ts";
 import { hasStandingLook } from "@/lite/references.ts";
 import { stemFromRunId } from "@/run/store.ts";
 import RunView from "./RunView.tsx";
+import PlansTop from "../../PlansTop.tsx";
 
 /**
  * One run.
@@ -43,6 +44,8 @@ export default async function RunPage({
     handles.length + ((await hasStandingLook(stemFromRunId(id))) ? 1 : 0);
 
   return (
+    <div className="st">
+    <PlansTop active="studio" />
     <RunView
       runId={id}
       initial={{
@@ -59,5 +62,6 @@ export default async function RunPage({
       attached={attached}
       noteLimit={TWEAK_LIMIT}
     />
+    </div>
   );
 }

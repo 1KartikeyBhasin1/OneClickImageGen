@@ -378,11 +378,12 @@ export async function executeRun(
 export async function loadCampaign(runId: string): Promise<LiteCampaign> {
   // Read through `withWords`, so a run made before the copy was freed of its
   // headline-and-support-line shape still opens, tweaks and re-renders.
-  return withWords(
-    JSON.parse(
-      await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
-    ) as LiteCampaign,
-  );
+  const raw = JSON.parse(
+    await readFile(path.join(runDir(runId), "lite-campaign.json"), "utf8"),
+  ) as LiteCampaign;
+  // Runs made before the writer recorded the ideas it threw away have no
+  // `rejected` list; read them as an empty one so they still open.
+  return withWords({ ...raw, rejected: raw.rejected ?? [] });
 }
 
 /** Which frames of a run are on disk. The honest answer to "is it drawn yet". */
