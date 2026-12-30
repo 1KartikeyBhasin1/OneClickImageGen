@@ -83,6 +83,28 @@ export function planLibraryKey(client: string, name = ""): string {
   return `${planClientPrefix(client)}library/${name}`;
 }
 
+/** Asset codes are short and uppercase: "M1", "W4", "G12". */
+const ASSET_CODE = /^[A-Z][A-Z0-9]{0,7}$/;
+
+/**
+ * A creative kept against one asset: plans/{client}/{key}/creatives/{code}.png
+ *
+ * Under the plan's own key rather than beside the PDF, so a month's pictures
+ * are one prefix: listing them is how the board knows which assets are done,
+ * and removing a client still takes them with it.
+ */
+export function planCreativeKey(client: string, key: string, code: string): string {
+  if (!PLAN_KEY.test(key)) throw new Error(`not a plan key: "${key}"`);
+  if (!ASSET_CODE.test(code)) throw new Error(`not an asset code: "${code}"`);
+  return `${planClientPrefix(client)}${key}/creatives/${code}.png`;
+}
+
+/** Every creative kept for one plan: plans/{client}/{key}/creatives/. */
+export function planCreativesPrefix(client: string, key: string): string {
+  if (!PLAN_KEY.test(key)) throw new Error(`not a plan key: "${key}"`);
+  return `${planClientPrefix(client)}${key}/creatives/`;
+}
+
 export const PLANS_PREFIX = "plans/";
 
 export function contentTypeOf(key: string): string {

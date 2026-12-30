@@ -341,7 +341,7 @@ export async function importPlan(opts: {
 }
 
 /** One row per model call, against the plan it paid for. */
-async function logSpend(client: string, key: string, what: string, model: string, usage: Usage) {
+export async function logSpend(client: string, key: string, what: string, model: string, usage: Usage) {
   await query(
     `INSERT INTO plan_ledger (client, plan, what, model, cost_usd, tokens) VALUES ($1, $2, $3, $4, $5, $6)`,
     [

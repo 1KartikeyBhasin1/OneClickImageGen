@@ -3297,3 +3297,358 @@ body:has(.pl) {
   position: relative;
   z-index: 5;
 }
+
+/* ---------------------------------------------------------------------------
+   Creatives: the month's pictures, drawn from the plan's four-line prompts.
+
+   The panel lives inside a plan card, so it stays flat — no second card, no
+   shadow, no border box around the whole thing. What separates one asset from
+   the next is a hairline and the paper going white, the same two moves the
+   rest of this board uses. Pictures are the loudest thing on the page, so
+   everything around them is quiet: no colour but the one accent, buttons at
+   the size they are everywhere else.
+   ------------------------------------------------------------------------ */
+
+.pl-panel.is-creatives {
+  gap: 14px;
+}
+
+.pl-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* The settings that apply to every draw: model, size, quality, references. */
+.pl-cr-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+  padding: 12px 14px;
+  background: var(--pl-tile);
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+}
+
+.pl-cr-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pl-cr-sets label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pl-cr-sets span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-faint);
+}
+
+.pl-cr-sets select {
+  font-family: var(--pl-sans);
+  font-size: 13px;
+  color: var(--pl-ink);
+  background: var(--pl-paper);
+  border: 1px solid #c3dfeb;
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+
+.pl-cr-sets select:focus {
+  outline: none;
+  border-color: var(--pl-navy);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+/* The brand plate and anything else riding along with every draw. */
+.pl-cr-refs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+
+.pl-cr-ref {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+
+.pl-cr-ref img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+  border: 1px solid var(--pl-line);
+  background: var(--pl-paper);
+}
+
+.pl-cr-ref button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--pl-paper);
+  background: var(--pl-navy);
+  border: 1px solid var(--pl-paper);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pl-cr-add {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--pl-faint);
+  background: var(--pl-paper);
+  border: 1px dashed #b7d9e8;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.pl-cr-add:hover {
+  border-color: var(--pl-accent);
+  color: var(--pl-accent);
+}
+
+.pl-cr-bar-go {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* Spending twelve pictures' worth of money is worth one sentence first. */
+.pl-cr-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--pl-amber);
+  background: var(--pl-amber-soft);
+  border-radius: 10px;
+}
+
+.pl-cr-confirm span {
+  flex: 1 1 320px;
+}
+
+.pl-cr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pl-cr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--pl-line);
+}
+
+.pl-cr-item:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+
+.pl-cr-item > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pl-cr-item > header b {
+  font-family: var(--pl-head);
+  font-size: 14.5px;
+  color: var(--pl-ink);
+}
+
+.pl-cr-code {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pl-accent);
+  background: var(--pl-accent-soft);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.pl-cr-chan {
+  font-size: 12px;
+  color: var(--pl-faint);
+}
+
+.pl-cr-kept {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-accent-2);
+  margin-left: auto;
+}
+
+/* The prompt box. Four rows, because four lines is the whole finding. */
+.pl-cr-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pl-cr-prompt > span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-faint);
+}
+
+.pl-cr .pl-cr-prompt textarea {
+  min-height: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pl-cr-visual {
+  font-size: 12.5px;
+  color: var(--pl-faint);
+}
+
+.pl-cr-visual summary {
+  cursor: pointer;
+  color: var(--pl-accent);
+}
+
+.pl-cr-visual p {
+  margin: 6px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--pl-line);
+  line-height: 1.55;
+}
+
+.pl-cr-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pl-cr-go .pl-link {
+  margin-left: auto;
+}
+
+/* Saying what to change, with the picture itself going back as reference. */
+.pl-cr-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--pl-tile);
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+}
+
+.pl-cr-edit label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pl-ink);
+}
+
+.pl-cr-edit textarea {
+  width: 100%;
+  min-height: 0;
+  font-family: var(--pl-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pl-ink);
+  background: var(--pl-paper);
+  border: 1px solid #c3dfeb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.pl-cr-edit textarea:focus {
+  outline: none;
+  border-color: var(--pl-navy);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.pl-cr-edit .pl-panel-go {
+  flex-wrap: wrap;
+}
+
+.pl-cr-edit .pl-hint {
+  margin-right: auto;
+  flex: 1 1 240px;
+}
+
+/* The picture. Capped so a portrait does not push the next asset off-screen. */
+.pl-cr-shot {
+  margin: 2px 0 0;
+}
+
+.pl-cr-shot img {
+  display: block;
+  max-width: 340px;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--pl-line);
+  background: var(--pl-tile);
+}
+
+.pl-cr-shot figcaption {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--pl-faint);
+}
+
+/* Earlier draws, kept small: they are there to compare against, not to read. */
+.pl-cr-earlier {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pl-cr-earlier img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 7px;
+  border: 1px solid var(--pl-line);
+  opacity: 0.75;
+}
+
+.pl-cr-earlier img:hover {
+  opacity: 1;
+}
+
+.pl-cr-quiet {
+  padding-top: 12px;
+  border-top: 1px solid var(--pl-line);
+}
+
+/* Grown to its text in Creatives.tsx; this is the floor, not the height. */
+.pl-cr .pl-cr-prompt textarea {
+  overflow-y: hidden;
+}
