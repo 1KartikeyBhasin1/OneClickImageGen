@@ -1,18 +1,15 @@
-import {
-  appendFile,
-  readdir,
-  readFile,
-  rename,
-  unlink,
-  writeFile,
-} from "node:fs/promises";
-import path from "node:path";
 import { editImage } from "../providers/openai-image.ts";
 import {
+  appendTweak,
+  removeLastTweak,
   assertRenderBudget,
+  copyRunFile,
+  deleteRunFile,
+  listRunFiles,
+  readRunBinary,
+  readTweaks,
   record,
   runCost,
-  runDir,
   saveBinary,
   stemFromRunId,
 } from "../run/store.ts";
@@ -59,10 +56,6 @@ export type TweakRecord = {
   quality: Quality;
 };
 
-function tweakLog(runId: string): string {
-  return path.join(runDir(runId), "tweaks.jsonl");
-}
-
 /**
  * Every change asked for on this run, oldest first.
  *
@@ -71,22 +64,12 @@ function tweakLog(runId: string): string {
  * differently, and that is a thing to see rather than pay for twice.
  */
 export async function listTweaks(runId: string): Promise<TweakRecord[]> {
-  try {
-    const raw = await readFile(tweakLog(runId), "utf8");
-    return raw
-      .split("\n")
-      .filter((l) => l.trim().length > 0)
-      .map((l) => JSON.parse(l) as TweakRecord);
-  } catch {
-    return [];
-  }
+  return (await readTweaks(runId)) as TweakRecord[];
 }
 
-/** The versions of a frame kept on disk: `[1, 2]` means two are recoverable. */
+/** The versions of a frame kept in storage: `[1, 2]` means two are recoverable. */
 async function keptVersions(runId: string, slug: string): Promise<number[]> {
-  const files = await readdir(path.join(runDir(runId), "images", "raw")).catch(
-    () => [] as string[],
-  );
+  const files = await listRunFiles(runId, "images/raw");
   const re = new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.v(\\d+)\\.png$`);
   return files
     .map((f) => re.exec(f)?.[1])
@@ -180,12 +163,9 @@ export async function tweakFrame(opts: {
     throw new Error(`This run has no frame called ${slug}.`);
   }
 
-  const dir = runDir(runId);
-  const current = path.join(dir, "images", "raw", `${slug}.png`);
-  let png: Buffer;
-  try {
-    png = await readFile(current);
-  } catch {
+  const current = `images/raw/${slug}.png`;
+  const png = await readRunBinary(runId, current);
+  if (!png) {
     throw new Error(
       `No raw copy of ${slug} was kept, so there is nothing safe to change: ` +
         "editing the finished frame would have the model redraw the brand mark. " +
@@ -218,7 +198,9 @@ export async function tweakFrame(opts: {
   const kept = await keptVersions(runId, slug);
   const outgoing = (kept.at(-1) ?? 0) + 1;
   const version = outgoing + 1;
-  await rename(current, path.join(dir, "images", "raw", `${slug}.v${outgoing}.png`));
+  // Copy first, then overwrite: storage has no rename, and in this order a
+  // crash between the two leaves the current frame where it was.
+  await copyRunFile(runId, current, `images/raw/${slug}.v${outgoing}.png`);
   await saveBinary(runId, `images/raw/${slug}.png`, result.png);
 
   const lock = await applyLockup({
@@ -244,7 +226,7 @@ export async function tweakFrame(opts: {
     costUsd: result.costUsd,
     quality: opts.quality,
   };
-  await appendFile(tweakLog(runId), `${JSON.stringify(entry)}\n`, "utf8");
+  await appendTweak(runId, slug, entry);
 
   return {
     slug,
@@ -278,27 +260,20 @@ export async function revertFrame(opts: {
     throw new Error(`${slug} has not been changed, so there is nothing to undo.`);
   }
 
-  const dir = path.join(runDir(runId), "images", "raw");
-  const png = await readFile(path.join(dir, `${slug}.v${back}.png`));
+  const archived = `images/raw/${slug}.v${back}.png`;
+  const png = await readRunBinary(runId, archived);
+  if (!png) {
+    throw new Error(`The kept copy of ${slug} v${back} is missing, so it cannot be put back.`);
+  }
   await saveBinary(runId, `images/raw/${slug}.png`, png);
   // The archive it came from goes, so undoing twice walks two changes back
   // instead of handing back the same picture.
-  await unlink(path.join(dir, `${slug}.v${back}.png`));
+  await deleteRunFile(runId, archived);
 
-  // `tweaks.jsonl` says what has been asked of each frame and is still true,
+  // The tweak log says what has been asked of each frame and is still true,
   // so the undone change comes out of it. The money is not rewritten: the
   // ledger keeps both the charge and this free line, because it was spent.
-  const log = await listTweaks(runId);
-  const last = log.map((t) => t.slug).lastIndexOf(slug);
-  if (last >= 0) {
-    const left = log.filter((_, i) => i !== last);
-    await writeFile(
-      tweakLog(runId),
-      left.map((t) => `${JSON.stringify(t)}
-`).join(""),
-      "utf8",
-    );
-  }
+  await removeLastTweak(runId, slug);
 
   const assets = await loadBrandAssets({ brand: stemFromRunId(runId) });
   const lock = await applyLockup({

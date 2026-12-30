@@ -14,6 +14,8 @@ import { ART_LIMIT } from "@/lite/pipeline.ts";
 import NewRun from "../NewRun.tsx";
 import PlansTop from "../PlansTop.tsx";
 import { when } from "../when.ts";
+import AuthBoot from "../AuthBoot.tsx";
+import { admitPage } from "@/auth/guard.ts";
 
 /**
  * The front of the studio: start a set, or go back to one.
@@ -28,6 +30,9 @@ import { when } from "../when.ts";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  // Before any data is read: the run list is client material.
+  if (!(await admitPage())) return <AuthBoot />;
+
   const [registers, documents, runs] = await Promise.all([
     loadRegisters(),
     listDocuments(),

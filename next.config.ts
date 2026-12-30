@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
+// Served at https://prometrix.ai/content_planner. BASE_PATH="" serves it at the root.
+const basePath = (process.env.BASE_PATH ?? "/content_planner").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
+  basePath,
+  // Read by src/base-path.ts in the browser too, for fetch, <a href> and <img src>.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   // The dev server only lets localhost load its scripts. Opened through this computer's
   // network address (the "Network:" line next dev prints, e.g. to try it on a phone), the
   // page drew but nothing on it responded. Hostname only, no port. If the router hands

@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { blobStore } from "../storage/blob.ts";
+import { DOCUMENTS_PREFIX } from "../storage/keys.ts";
 
 /**
  * Pull plain text out of a source document.
@@ -17,11 +19,11 @@ import path from "node:path";
  */
 
 /** pdfjs is already here as a dependency of pdf-to-img, so this adds no install. */
-async function fromPdf(file: string): Promise<string> {
+async function fromPdf(bytes: Buffer): Promise<string> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   // `destroy` lives on the loading task, not the document, so keep the task.
   const task = pdfjs.getDocument({
-    data: new Uint8Array(await readFile(file)),
+    data: new Uint8Array(bytes),
     // Without this pdfjs warns once per page on stderr about standard fonts.
     // Silent: pdfjs otherwise warns once per page that it cannot load its
     // standard fonts, which it cannot — Node's fetch won't read file:// URLs.
@@ -47,15 +49,35 @@ async function fromPdf(file: string): Promise<string> {
   return pages.join("\n\n");
 }
 
+/**
+ * The document's bytes. A `documents/...` key (what `Document.file` now holds)
+ * is read through the blob store; anything else is taken as a local path, so
+ * the CLI can still point at a file on disk.
+ */
+async function readSource(file: string): Promise<Buffer> {
+  const key = file.replace(/\\/g, "/");
+  if (key.startsWith(DOCUMENTS_PREFIX)) {
+    const data = await (await blobStore()).get(key);
+    if (data) return data;
+    throw new Error(`no document stored at ${key}.`);
+  }
+  return readFile(file);
+}
+
+/**
+ * `file` is a blob key (`documents/pradhan.pdf`) or a local path; pass a Buffer
+ * as `data` to skip the read entirely (the name then only picks the reader).
+ */
 export async function extractText(
   file: string,
+  data?: Buffer,
 ): Promise<{ text: string; kind: string }> {
   const ext = path.extname(file).toLowerCase();
 
   if (ext === ".pdf")
-    return { text: await fromPdf(file), kind: "pdf text layer" };
+    return { text: await fromPdf(data ?? (await readSource(file))), kind: "pdf text layer" };
   if ([".txt", ".md", ".markdown"].includes(ext)) {
-    return { text: await readFile(file, "utf8"), kind: "plain text" };
+    return { text: (data ?? (await readSource(file))).toString("utf8"), kind: "plain text" };
   }
   if (ext === ".docx") {
     throw new Error(

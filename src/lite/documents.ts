@@ -1,9 +1,14 @@
 import path from "node:path";
-import { readdir, stat, writeFile } from "node:fs/promises";
-import { DECKS_DIR } from "../config.ts";
+import { blobStore } from "../storage/blob.ts";
+import { contentTypeOf, documentKey, DOCUMENTS_PREFIX } from "../storage/keys.ts";
+import { stemsWithBrief } from "../db/brands.ts";
 
 /**
  * The client documents a run can be made from, and where an upload goes.
+ *
+ * Documents are blobs under `documents/{name}` (S3, or the old folder for the
+ * local driver). Standing briefs no longer sit beside them as files: they live
+ * in `brands.brief_md`, so whether a document "has a brief" is a database fact.
  *
  * Only three extensions, and that is not arbitrary: `extractText` reads a text
  * layer, so a scanned deck or a folder of page images has nothing in it to
@@ -17,34 +22,49 @@ export type Document = {
   name: string;
   /** Filename without it — the key for briefs, brand assets and verdicts. */
   stem: string;
-  /** Path to pass to a run. */
+  /**
+   * The blob key to pass to a run: `documents/pradhan.txt`. `extractText`
+   * reads it through the blob store; `path.parse(file).name` is still the stem.
+   */
   file: string;
   bytes: number;
   modified: string;
-  /** Whether `<stem>.brief.md` sits beside it. */
+  /** Whether this brand has a standing brief in the database. */
   brief: boolean;
 };
 
+function nameOf(key: string): string {
+  return key.slice(DOCUMENTS_PREFIX.length);
+}
+
+function isReadableName(name: string): boolean {
+  if (!name || name.includes("/")) return false;
+  if (name.endsWith(".brief.md")) return false;
+  return READABLE.has(path.extname(name).toLowerCase());
+}
+
+async function briefStems(): Promise<Set<string>> {
+  return new Set(await stemsWithBrief().catch(() => [] as string[]));
+}
+
 export async function listDocuments(): Promise<Document[]> {
-  const names = await readdir(DECKS_DIR).catch(() => [] as string[]);
-  const briefs = new Set(
-    names.filter((n) => n.endsWith(".brief.md")).map((n) => n.replace(/\.brief\.md$/, "")),
-  );
+  const store = await blobStore();
+  const [objects, briefs] = await Promise.all([
+    store.list(DOCUMENTS_PREFIX).catch(() => []),
+    briefStems(),
+  ]);
 
   const docs: Document[] = [];
-  for (const name of names) {
-    if (name.endsWith(".brief.md")) continue;
-    if (!READABLE.has(path.extname(name).toLowerCase())) continue;
-    const file = path.join(DECKS_DIR, name);
-    const s = await stat(file).catch(() => null);
-    if (!s?.isFile()) continue;
+  for (const o of objects) {
+    const name = nameOf(o.key);
+    if (!isReadableName(name)) continue;
     const stem = path.parse(name).name;
     docs.push({
       name,
       stem,
-      file,
-      bytes: s.size,
-      modified: s.mtime.toISOString(),
+      file: o.key,
+      bytes: o.size,
+      modified: o.modified.toISOString(),
       brief: briefs.has(stem),
     });
   }
@@ -52,7 +72,7 @@ export async function listDocuments(): Promise<Document[]> {
 }
 
 /**
- * An uploaded filename, made safe to put on disk.
+ * An uploaded filename, made safe to store.
  *
  * It arrives from a browser, so it is not a path and is not trusted: the
  * basename only, lowercased, with anything that is not a word character, a dash
@@ -83,7 +103,7 @@ export type SaveResult =
   | { ok: false; conflict: true; name: string };
 
 /**
- * Put an uploaded document in `decks/`, where the brief and the brand folder
+ * Store an uploaded document under `documents/`, where the brief and the brand
  * conventions find it.
  *
  * It refuses to overwrite one silently. A client's own source document is not
@@ -96,38 +116,54 @@ export async function saveUpload(opts: {
   replace?: boolean;
 }): Promise<SaveResult> {
   const name = safeDocName(opts.filename);
-  const file = path.join(DECKS_DIR, name);
-  const existing = await stat(file).catch(() => null);
-  if (existing && !opts.replace) return { ok: false, conflict: true, name };
+  const key = documentKey(name);
+  const store = await blobStore();
+  if (!opts.replace && (await store.exists(key))) {
+    return { ok: false, conflict: true, name };
+  }
 
-  await writeFile(file, opts.data);
-  const s = await stat(file);
+  await store.put(key, opts.data, { contentType: contentTypeOf(key) });
+  const info = await store.head(key);
   const stem = path.parse(name).name;
-  const briefs = await readdir(DECKS_DIR).catch(() => [] as string[]);
+  const briefs = await briefStems();
   return {
     ok: true,
     doc: {
       name,
       stem,
-      file,
-      bytes: s.size,
-      modified: s.mtime.toISOString(),
-      brief: briefs.includes(`${stem}.brief.md`),
+      file: key,
+      bytes: info?.size ?? opts.data.length,
+      modified: (info?.modified ?? new Date()).toISOString(),
+      brief: briefs.has(stem),
     },
   };
 }
 
 /**
- * Resolve a document the browser named. It must be one of the documents we
- * already list, matched by name — never a path taken on trust.
+ * Resolve a document the browser named. It must be a document we store,
+ * matched by name — never a path taken on trust.
  */
 export async function resolveDocument(name: string): Promise<Document> {
-  const docs = await listDocuments();
-  const found = docs.find((d) => d.name === name);
-  if (!found) {
-    throw new Error(
-      `no document called "${name}" in ${DECKS_DIR}. Pick one from the list, or upload it.`,
-    );
+  const missing = () =>
+    new Error(`no document called "${name}". Pick one from the list, or upload it.`);
+  if (!isReadableName(name)) throw missing();
+  let key: string;
+  try {
+    key = documentKey(name);
+  } catch {
+    throw missing();
   }
-  return found;
+  const store = await blobStore();
+  const info = await store.head(key);
+  if (!info) throw missing();
+  const stem = path.parse(name).name;
+  const briefs = await briefStems();
+  return {
+    name,
+    stem,
+    file: key,
+    bytes: info.size,
+    modified: info.modified.toISOString(),
+    brief: briefs.has(stem),
+  };
 }

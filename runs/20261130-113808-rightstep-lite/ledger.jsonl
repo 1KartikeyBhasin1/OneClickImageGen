@@ -1,3 +1,0 @@
-{"at":"2026-11-30T11:39:44.630Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.141748,"tokens":{"in":14989,"out":11177,"cacheWrite":0,"cacheRead":0},"detail":"witty · \"Every house has opinions about the stream; Right Step brings the one thing nobod\" · 2 creatives · 9 gaps"}
-{"at":"2026-11-30T11:40:32.119Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.075802,"detail":"two-hands-one-sheet · 1:1 · high · lockup composited"}
-{"at":"2026-11-30T11:41:06.974Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069333,"detail":"narrowed-down-to-four · 4:5 · high · lockup composited"}

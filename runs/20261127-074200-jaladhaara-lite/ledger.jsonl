@@ -1,3 +1,0 @@
-{"at":"2026-11-27T07:42:17.086Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.035384,"tokens":{"in":7337,"out":2071,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Two strangers, one plot: the question and the person who can answer it, finally \" · 2 creatives · 6 gaps"}
-{"at":"2026-11-27T07:42:53.392Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068043,"detail":"hand-pump-rust-handle · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T07:43:30.499Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068078,"detail":"night-bus-window-list · 4:5 · high · lockup composited"}

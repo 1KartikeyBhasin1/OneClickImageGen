@@ -1,7 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { readdir } from "node:fs/promises";
-import path from "node:path";
-import { RUNS_DIR } from "../config.ts";
+import { getBrand, updateFeedback } from "../db/brands.ts";
+import { listRunIds, loadJsonRaw, stemFromRunId } from "../run/store.ts";
 
 /**
  * What the account team thought of the work, carried forward.
@@ -11,15 +9,14 @@ import { RUNS_DIR } from "../config.ts";
  * had no idea what anyone THOUGHT of any of it. So a frame that was called
  * bad could come back, in a slightly different hat, forever.
  *
- * This is the other half. One file per client, written by `--mark`, readable
- * and editable by hand, loaded into the brief on the next run.
+ * This is the other half. One markdown text per client (`brands.feedback_md`),
+ * written by `--mark` and the mark route, editable by hand through
+ * `/api/brands/{stem}/feedback`, loaded into the brief on the next run.
  *
- * It is a data file on purpose. A verdict is the most client-specific thing
+ * It is data on purpose. A verdict is the most client-specific thing
  * in the whole system — it is one person's taste about one brand's work — and
  * nothing that specific is allowed anywhere near the TypeScript.
  */
-
-export const FEEDBACK_DIR = process.env.FEEDBACK_DIR ?? "feedback";
 
 export type Verdict = "good" | "bad";
 
@@ -51,14 +48,10 @@ dead band through the middle" teaches something. "Bad" teaches nothing, and a
 verdict with no reason is close to worthless to the next run.
 `;
 
-export function feedbackPath(stem: string): string {
-  return path.join(FEEDBACK_DIR, `${stem}.md`);
-}
-
-/** The whole file, verbatim, for the prompt. Missing is not an error. */
+/** The whole text, verbatim, for the prompt. Missing is not an error. */
 export async function loadVerdicts(stem: string): Promise<string | undefined> {
   try {
-    const t = (await readFile(feedbackPath(stem), "utf8")).trim();
+    const t = ((await getBrand(stem))?.feedbackMd ?? "").trim();
     return t.length > 0 ? t : undefined;
   } catch {
     return undefined;
@@ -69,31 +62,19 @@ export async function loadVerdicts(stem: string): Promise<string | undefined> {
 export async function findFrame(
   slug: string,
 ): Promise<{ runId: string; stem: string; creative: Record<string, unknown> } | undefined> {
-  let dirs: string[] = [];
+  let ids: string[] = [];
   try {
-    dirs = (await readdir(RUNS_DIR, { withFileTypes: true }))
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name)
-      .sort()
-      .reverse(); // newest first — a re-run of the same slug marks the latest
+    ids = await listRunIds(); // newest first — a re-run of the same slug marks the latest
   } catch {
     return undefined;
   }
-  for (const runId of dirs) {
+  for (const runId of ids) {
     try {
-      const raw = await readFile(
-        path.join(RUNS_DIR, runId, "lite-campaign.json"),
-        "utf8",
-      );
-      const data = JSON.parse(raw) as { creatives?: Record<string, unknown>[] };
-      const hit = data.creatives?.find((c) => c["id"] === slug);
-      if (hit) {
-        const stem = runId
-          .split("-")
-          .filter((p) => !/^\d+$/.test(p) && p !== "lite")
-          .join("-");
-        return { runId, stem, creative: hit };
-      }
+      const data = (await loadJsonRaw(runId, "lite-campaign")) as {
+        creatives?: Record<string, unknown>[];
+      } | null;
+      const hit = data?.creatives?.find((c) => c["id"] === slug);
+      if (hit) return { runId, stem: stemFromRunId(runId), creative: hit };
     } catch {
       // a run without a manifest is just a run we cannot mark
     }
@@ -101,20 +82,11 @@ export async function findFrame(
   return undefined;
 }
 
+/**
+ * Append one verdict to the brand's feedback text. Returns where it went —
+ * `feedback:<stem>` — for logging; there is no file any more.
+ */
 export async function mark(input: MarkInput): Promise<string> {
-  const file = feedbackPath(input.stem);
-  await mkdir(path.dirname(file), { recursive: true });
-
-  let body = "";
-  try {
-    body = await readFile(file, "utf8");
-  } catch {
-    body = HEADER;
-  }
-  if (!body.trimEnd().endsWith("---") && !body.includes("# Verdicts")) {
-    body = HEADER + "\n" + body;
-  }
-
   const when = new Date().toISOString().slice(0, 10);
   const facts = [input.aspect, input.treatment, input.subject]
     .filter(Boolean)
@@ -132,8 +104,14 @@ export async function mark(input: MarkInput): Promise<string> {
     ``,
   ].join("\n");
 
-  await writeFile(file, body.trimEnd() + "\n" + entry, "utf8");
-  return file;
+  await updateFeedback(input.stem, (current) => {
+    let body = current.trim() === "" ? HEADER : current;
+    if (!body.trimEnd().endsWith("---") && !body.includes("# Verdicts")) {
+      body = HEADER + "\n" + body;
+    }
+    return body.trimEnd() + "\n" + entry;
+  });
+  return `feedback:${input.stem}`;
 }
 
 /**

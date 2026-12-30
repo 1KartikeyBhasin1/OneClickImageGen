@@ -1,3 +1,0 @@
-{"at":"2026-12-03T07:20:50.401Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.113646,"tokens":{"in":21263,"out":7112,"cacheWrite":0,"cacheRead":0},"detail":"maximal · \"A vacancy that says the role, the pay and what comes with it, in plain print.\" · 1 creatives · 8 gaps"}
-{"at":"2026-12-03T07:21:34.370Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.071373,"detail":"hostel-corridor-vacancy-notice · 4:5 · high"}
-{"at":"2026-12-03T07:23:25.441Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.071558,"detail":"hostel-corridor-vacancy-notice · 4:5 · high"}

@@ -1,3 +1,0 @@
-{"at":"2026-12-01T07:39:50.675Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.153034,"tokens":{"in":15722,"out":12159,"cacheWrite":0,"cacheRead":0},"detail":"plain · \"Choosing the stream is not the hard part. Having a reason to pick one is.\" · 2 creatives · 8 gaps"}
-{"at":"2026-12-01T07:40:30.602Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069953,"detail":"two-doors-one-corridor · 4:5 · high"}
-{"at":"2026-12-01T07:41:16.042Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.076887,"detail":"both-lists-rubbed-out · 1:1 · high"}

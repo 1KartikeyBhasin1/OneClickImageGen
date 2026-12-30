@@ -1,3 +1,0 @@
-{"at":"2026-11-27T09:07:07.881Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.035732,"tokens":{"in":8966,"out":1780,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Nobody should dig on a guess.\" · 2 creatives · 5 gaps"}
-{"at":"2026-11-27T09:07:40.244Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.067908,"detail":"guess-is-expensive · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T09:08:16.660Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.067958,"detail":"practice-open-sign · 4:5 · high · lockup composited"}

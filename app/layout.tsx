@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Onest, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -16,6 +16,15 @@ export const metadata: Metadata = {
   title: "Studio — monthly plans",
   description:
     "Read a brand document, write the ideas and the image prompts, draw the frames only when asked.",
+  icons: {
+    icon: "https://prometrix.ai/favicon.svg",
+    shortcut: "https://prometrix.ai/favicon.svg",
+    apple: "https://prometrix.ai/favicon.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light",
 };
 
 export default function RootLayout({

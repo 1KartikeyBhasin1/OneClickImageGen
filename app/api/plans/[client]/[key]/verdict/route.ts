@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { isMonthKey } from "@/plans/dates.ts";
 import { recordVerdict } from "@/plans/feedback.ts";
 import { generatePlan } from "@/plans/generate.ts";
@@ -19,6 +20,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ client: string; key: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client, key } = await params;
   if (!isClientKey(client) || !isMonthKey(key) || !(await listPlans(client)).includes(key)) {
     return Response.json({ error: `No monthly plan for ${client} ${key}.` }, { status: 404 });

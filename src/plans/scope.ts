@@ -1,8 +1,6 @@
-import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { query } from "../db/client.ts";
 import { isMonthKey, monthName } from "./dates.ts";
 import type { Plan, PlanWeek } from "./schema.ts";
-import { clientDir } from "./store.ts";
 
 /**
  * What the account team has agreed for one client's month, beyond what the
@@ -18,7 +16,7 @@ import { clientDir } from "./store.ts";
  *                         cut from them a week
  *   Special work          anything else, in the team's words
  *
- * Kept in `plans/<client>/<month>.scope.json`. A blank count or "as usual"
+ * Kept in the plan_scopes table, one row per client and month. A blank count or "as usual"
  * means the writer keeps what the earlier plans do. A scope is a requirement,
  * not a suggestion: the writer must meet it, and the counts are checked in
  * code after it answers (see scopeProblems), by asset code — M image posts,
@@ -134,9 +132,9 @@ export const EMPTY_SCOPE: Scope = {
   saved: "",
 };
 
-export function scopePath(client: string, month: string): string {
+function checkMonth(month: string): string {
   if (!isMonthKey(month)) throw new Error(`"${month}" is not a month (YYYY-MM).`);
-  return path.join(clientDir(client), `${month}.scope.json`);
+  return month;
 }
 
 /** A count from a form or a file: a whole number 0–21, or null for "as usual". */
@@ -226,31 +224,39 @@ export function scopeIsSet(s: Scope | undefined): boolean {
 
 export async function readScope(client: string, month: string): Promise<Scope | undefined> {
   try {
-    return cleanScope(JSON.parse(await readFile(scopePath(client, month), "utf8")));
+    const r = await query<{ doc: unknown }>(
+      `SELECT doc FROM plan_scopes WHERE client = $1 AND month = $2`,
+      [client, checkMonth(month)],
+    );
+    return r.rows[0] ? cleanScope(r.rows[0].doc) : undefined;
   } catch {
     return undefined;
   }
 }
 
-/** Save a month's scope; one that asks for nothing is removed, so "as usual" leaves no file behind. */
+/** Save a month's scope; one that asks for nothing is removed, so "as usual" leaves no row behind. */
 export async function saveScope(client: string, month: string, raw: unknown): Promise<Scope | undefined> {
+  checkMonth(month);
   const scope = { ...cleanScope(raw), saved: new Date().toISOString() };
   if (!scopeIsSet(scope)) {
-    await unlink(scopePath(client, month)).catch(() => undefined);
+    await query(`DELETE FROM plan_scopes WHERE client = $1 AND month = $2`, [client, month]);
     return undefined;
   }
-  await writeFile(scopePath(client, month), JSON.stringify(scope, null, 2) + "\n", "utf8");
+  await query(
+    `INSERT INTO plan_scopes (client, month, doc) VALUES ($1, $2, $3)
+     ON CONFLICT (client, month) DO UPDATE SET doc = EXCLUDED.doc`,
+    [client, month, JSON.stringify(scope)],
+  );
   return scope;
 }
 
 /** Every month this client has a scope for, oldest first. */
 export async function scopeMonths(client: string): Promise<string[]> {
-  const files = await readdir(clientDir(client)).catch(() => [] as string[]);
-  return files
-    .filter((f) => f.endsWith(".scope.json"))
-    .map((f) => f.slice(0, -".scope.json".length))
-    .filter(isMonthKey)
-    .sort();
+  const r = await query<{ month: string }>(
+    `SELECT month FROM plan_scopes WHERE client = $1 ORDER BY month`,
+    [client],
+  );
+  return r.rows.map((x) => x.month).filter(isMonthKey);
 }
 
 /** The latest scope before a month, for the editor to start from. */

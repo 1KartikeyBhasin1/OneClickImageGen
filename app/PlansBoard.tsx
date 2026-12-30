@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "@/base-path.ts";
+import { authedFetch } from "@/auth/client.ts";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useRef } from "react";
 import type { RefObject } from "react";
@@ -306,7 +308,7 @@ function ChannelIcons({ name }: { name: string }) {
     <span className="pl-chip-icons" aria-hidden="true">
       {files.map((f) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={f} className="pl-chip-icon" src={`/plan-icons/${f}.svg`} alt="" width={16} height={16} />
+        <img key={f} className="pl-chip-icon" src={withBase(`/plan-icons/${f}.svg`)} alt="" width={16} height={16} />
       ))}
     </span>
   );
@@ -386,7 +388,7 @@ export default function PlansBoard({
   }
 
   async function post(url: string, body: unknown): Promise<Record<string, unknown>> {
-    const res = await fetch(url, {
+    const res = await authedFetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
@@ -479,7 +481,7 @@ export default function PlansBoard({
     setMoving(key);
     setMoveError((e) => ({ ...e, [key]: "" }));
     try {
-      const res = await fetch(`/api/plans/clients?client=${encodeURIComponent(key)}`, { method: "DELETE" });
+      const res = await authedFetch(`/api/plans/clients?client=${encodeURIComponent(key)}`, { method: "DELETE" });
       const d = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(d.error ?? `failed (${res.status})`);
       setPanel((p) => ({ ...p, [key]: null }));
@@ -912,7 +914,7 @@ export default function PlansBoard({
                 <div className="pl-panel is-reject">
                   <label>Remove {c.name} for good?</label>
                   <p className="pl-hint">
-                    For a client who has left. This deletes everything in <code>plans/{c.key}</code>: their{" "}
+                    For a client who has left. This deletes everything of theirs: their{" "}
                     {c.plans.length} plan{c.plans.length === 1 ? "" : "s"} and PDFs, your verdicts, their scopes,
                     links and uploads. It cannot be undone here. Their folder in the reels repo and the studio's files
                     are not touched.
@@ -953,10 +955,10 @@ export default function PlansBoard({
               <div className="pl-actions">
                 {plan ? (
                   <>
-                    <a className="pl-btn pl-btn-secondary" href={`/api/plans/${c.key}/${month}`} target="_blank" rel="noreferrer">
+                    <a className="pl-btn pl-btn-secondary" href={withBase(`/api/plans/${c.key}/${month}`)} target="_blank" rel="noreferrer">
                       Open {label.split(" ")[0]} PDF
                     </a>
-                    <a className="pl-btn pl-btn-ghost" href={`/api/plans/${c.key}/${month}?download=1`}>
+                    <a className="pl-btn pl-btn-ghost" href={withBase(`/api/plans/${c.key}/${month}?download=1`)}>
                       Download
                     </a>
                     <span className="pl-spacer" />
@@ -1041,7 +1043,7 @@ export default function PlansBoard({
                           leading ", " would lose its space and print "2027 ,December". */}
                       {history.slice(0, 3).map((p, i, shown3) => (
                         <span key={p.key}>
-                          <a href={`/api/plans/${c.key}/${p.key}`} target="_blank" rel="noreferrer" title={`Open the ${p.label} plan: ${p.headline}`}>
+                          <a href={withBase(`/api/plans/${c.key}/${p.key}`)} target="_blank" rel="noreferrer" title={`Open the ${p.label} plan: ${p.headline}`}>
                             {p.label}
                             {p.status ? (p.status.verdict === "approved" ? " ✓" : "") : ""}
                           </a>
@@ -1219,7 +1221,7 @@ function ScopeEditor({
 
   useEffect(() => {
     let live = true;
-    fetch(`/api/plans/${client.key}/scope?month=${month}`)
+    authedFetch(`/api/plans/${client.key}/scope?month=${month}`)
       .then((r) => r.json())
       .then((d: { scope: ScopeData | null; earlier: { month: string; scope: ScopeData } | null }) => {
         if (!live) return;
@@ -1249,7 +1251,7 @@ function ScopeEditor({
     setState("saving");
     setError("");
     try {
-      const res = await fetch(`/api/plans/${client.key}/scope`, {
+      const res = await authedFetch(`/api/plans/${client.key}/scope`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -1513,7 +1515,7 @@ function AddClient({ onClose }: { onClose: (key: string | null) => void }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/plans/clients")
+    authedFetch("/api/plans/clients")
       .then((r) => r.json())
       .then((d: { folders: string[]; studio: string[] }) => setOptions(d))
       .catch(() => setOptions({ folders: [], studio: [] }));
@@ -1546,7 +1548,7 @@ function AddClient({ onClose }: { onClose: (key: string | null) => void }) {
     setState("saving");
     setError("");
     try {
-      const res = await fetch("/api/plans/clients", {
+      const res = await authedFetch("/api/plans/clients", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -1706,7 +1708,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
   const [error, setError] = useState("");
 
   async function load(): Promise<void> {
-    const d = (await (await fetch(`/api/plans/${client.key}/sources`)).json()) as SourcesInfo;
+    const d = (await (await authedFetch(`/api/plans/${client.key}/sources`)).json()) as SourcesInfo;
     setInfo(d);
     setFolders(d.folders.join("\n"));
     setStudio(d.studio.join(", "));
@@ -1741,7 +1743,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
 
   const saveLinks = () =>
     run(() =>
-      fetch(`/api/plans/${client.key}/sources`, {
+      authedFetch(`/api/plans/${client.key}/sources`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -1758,17 +1760,17 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
       for (const f of Array.from(files)) {
         const form = new FormData();
         form.append("file", f);
-        last = await fetch(`/api/plans/${client.key}/sources`, { method: "POST", body: form });
+        last = await authedFetch(`/api/plans/${client.key}/sources`, { method: "POST", body: form });
         if (!last.ok) return last;
       }
       return last;
     });
   };
 
-  const fileUrl = (label: string) => `/api/plans/${client.key}/sources/file?label=${encodeURIComponent(label)}`;
+  const fileUrl = (label: string) => withBase(`/api/plans/${client.key}/sources/file?label=${encodeURIComponent(label)}`);
 
   const remove = (name: string) =>
-    run(() => fetch(`/api/plans/${client.key}/sources?name=${encodeURIComponent(name)}`, { method: "DELETE" }));
+    run(() => authedFetch(`/api/plans/${client.key}/sources?name=${encodeURIComponent(name)}`, { method: "DELETE" }));
 
   const groups = info
     ? Object.keys(KIND_LABEL)
@@ -1818,7 +1820,7 @@ function SourcesEditor({ client, onClose }: { client: ClientRow; onClose: (chang
               </div>
 
               <h3>Uploaded</h3>
-              <p className="pl-hint">Old plan PDFs, briefs, notes (.pdf, .md, .txt). Kept in plans/{client.key}/library.</p>
+              <p className="pl-hint">Old plan PDFs, briefs, notes (.pdf, .md, .txt). Kept with the client in cloud storage.</p>
               {info.uploaded.length ? (
                 <ul className="pl-src-files">
                   {info.uploaded.map((n) => (

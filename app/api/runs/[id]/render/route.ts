@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { IMAGES_PAUSED, ImagesPausedError } from "../../../../../src/config.ts";
 import { isQuality } from "../../../../../src/lite/cost.ts";
 import {
@@ -20,6 +21,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { id } = await params;
   if (!isRunId(id)) {
     return Response.json({ error: "That is not a run id." }, { status: 400 });

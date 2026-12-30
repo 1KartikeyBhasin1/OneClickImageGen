@@ -1,3 +1,0 @@
-{"at":"2026-12-01T10:51:16.756Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.177208,"tokens":{"in":22084,"out":13304,"cacheWrite":0,"cacheRead":0},"detail":"maximal · \"Every small sign has a plain reason.\" · 2 creatives · 8 gaps"}
-{"at":"2026-12-01T10:51:59.427Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.089318,"detail":"tired-eyes-three-cards-on-the-desk · 4:5 · high · mark composited"}
-{"at":"2026-12-01T10:52:46.791Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.088963,"detail":"fogged-mirror-brushing-too-hard · 4:5 · high · mark composited"}

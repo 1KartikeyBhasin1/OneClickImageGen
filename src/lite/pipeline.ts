@@ -1,16 +1,21 @@
-import { readdir, readFile } from "node:fs/promises";
 import { verdictsBlock } from "./verdicts.ts";
-import path from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { artDirection, loadModes } from "./house.ts";
-import { ASPECT_PLAN, MODELS, RUNS_DIR, type Aspect } from "../config.ts";
+import { ASPECT_PLAN, MODELS, type Aspect } from "../config.ts";
 import { structured } from "../providers/anthropic.ts";
 import { renderImage } from "../providers/openai-image.ts";
 import { allReferences, applyLockup, type BrandAssets } from "./lockup.ts";
 import { inr } from "./money.ts";
 import { forThinking, type Reference } from "./references.ts";
-import { record, saveBinary, saveJson, saveText } from "../run/store.ts";
+import {
+  listRunIds,
+  loadJsonRaw,
+  record,
+  saveBinary,
+  saveJson,
+  saveText,
+} from "../run/store.ts";
 
 /**
  * The lite path: document in, postable image creatives out, one Claude call in
@@ -252,21 +257,18 @@ async function priorWork(sourceStem: string): Promise<{
   const treatments = new Set<string>();
   const ideas = new Set<string>();
   try {
-    const dirs = await readdir(RUNS_DIR, { withFileTypes: true });
-    const mine = dirs
-      .filter((d) => d.isDirectory() && d.name.endsWith(`-${sourceStem}-lite`))
-      .map((d) => d.name)
-      // Newest first: recent work is what the model must get away from.
-      .sort()
-      .reverse()
+    // Newest first (ids start with a sortable timestamp): recent work is what
+    // the model must get away from.
+    const mine = (await listRunIds())
+      .filter((id) => id.endsWith(`-${sourceStem}-lite`))
       .slice(0, 25);
     for (const dir of mine) {
       try {
-        const raw = await readFile(
-          path.join(RUNS_DIR, dir, "lite-campaign.json"),
-          "utf8",
-        );
-        const past = JSON.parse(raw) as Partial<LiteCampaign>;
+        const past = (await loadJsonRaw(
+          dir,
+          "lite-campaign",
+        )) as Partial<LiteCampaign> | null;
+        if (!past) continue;
         if (past.bigIdea) ideas.add(past.bigIdea);
         for (const c of past.creatives ?? []) {
           const line = dominantLine(c);
@@ -279,7 +281,7 @@ async function priorWork(sourceStem: string): Promise<{
       }
     }
   } catch {
-    // No runs directory yet. First run of a new brand: nothing to avoid.
+    // Runs table unreachable. Better to write without the history than fail.
   }
   return {
     lines: [...lines],

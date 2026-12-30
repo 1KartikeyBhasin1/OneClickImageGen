@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import {
   addToLibrary,
   collectLibrary,
@@ -27,7 +28,10 @@ async function known(client: string): Promise<boolean> {
 
 const NOT_FOUND = () => Response.json({ error: "No such client." }, { status: 404 });
 
-export async function GET(_request: Request, { params }: { params: Promise<{ client: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ client: string }> }) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client } = await params;
   if (!(await known(client))) return NOT_FOUND();
   const [sources, uploaded, lib] = await Promise.all([readSources(client), listLibrary(client), collectLibrary(client)]);
@@ -43,6 +47,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cli
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ client: string }> }) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client } = await params;
   if (!(await known(client))) return NOT_FOUND();
   const body = (await request.json().catch(() => null)) as { folders?: unknown; studio?: unknown } | null;
@@ -52,6 +59,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ clie
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ client: string }> }) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client } = await params;
   if (!(await known(client))) return NOT_FOUND();
   const form = await request.formData().catch(() => null);
@@ -67,6 +77,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ cli
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ client: string }> }) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client } = await params;
   if (!(await known(client))) return NOT_FOUND();
   const name = new URL(request.url).searchParams.get("name") ?? "";

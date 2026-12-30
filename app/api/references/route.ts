@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import path from "node:path";
 import { resolveDocument } from "../../../src/lite/documents.ts";
 import { listReferences } from "../../../src/lite/references.ts";
@@ -13,6 +14,9 @@ import { listReferences } from "../../../src/lite/references.ts";
  * approved, and it is already on this machine.
  */
 export async function GET(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const name = new URL(request.url).searchParams.get("document");
   if (!name) {
     return Response.json({ error: "Say which document." }, { status: 400 });

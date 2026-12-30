@@ -1,3 +1,0 @@
-{"at":"2026-11-27T12:01:16.443Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.179096,"tokens":{"in":16983,"out":14513,"cacheWrite":0,"cacheRead":0},"detail":"plain · \"The gap was already closed before anyone knew it was open, and the timestamp is \" · 2 creatives · 11 gaps"}
-{"at":"2026-11-27T12:02:16.637Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.070143,"detail":"waitlist-messaged-by-413 · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T12:02:48.958Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.069178,"detail":"notes-ready-by-814 · 9:16 · high · lockup composited"}

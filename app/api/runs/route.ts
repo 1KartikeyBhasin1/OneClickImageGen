@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import path from "node:path";
 import { IMAGES_PAUSED, ImagesPausedError } from "../../../src/config.ts";
 import { loadModes } from "../../../src/lite/house.ts";
@@ -13,11 +14,14 @@ import { createRun, executeRun, listRuns, markFailed } from "../../../src/lite/r
  * A run takes minutes — one Claude call and then a frame at a time, each well
  * over a minute — so POST does not wait for it. It claims a run id, starts the
  * work without awaiting it, and answers immediately with the id. The browser
- * goes to that run's page and watches `status.json`, which means a reload, a
+ * goes to that run's page and watches its status, which means a reload, a
  * closed tab or a `next dev` restart loses the view and not the run.
  */
 
-export async function GET() {
+export async function GET(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   return Response.json({ runs: await listRuns() });
 }
 
@@ -26,6 +30,9 @@ function bad(message: string, status = 400, extra: object = {}) {
 }
 
 export async function POST(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const form = await request.formData().catch(() => null);
   if (!form) return bad("Send the run as form data.");
 
@@ -157,10 +164,10 @@ export async function POST(request: Request) {
     ideasOnly: form.get("ideasOnly") === "1",
     quality,
     references,
-  });
+  }, user.email || user.id);
 
   // Deliberately not awaited. `executeRun` writes its own failures into
-  // status.json; the catch is for the unlikely failure of that write itself.
+  // its status; the catch is for the unlikely failure of that write itself.
   void executeRun(runId).catch((err: unknown) =>
     markFailed(runId, err instanceof Error ? err.message : String(err)),
   );

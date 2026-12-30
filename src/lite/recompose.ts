@@ -1,7 +1,11 @@
-import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { RUNS_DIR } from "../config.ts";
-import { runDir, saveBinary } from "../run/store.ts";
+import {
+  listRunFiles,
+  listRunIds,
+  loadJsonRaw,
+  readRunBinary,
+  saveBinary,
+} from "../run/store.ts";
 import { applyLockup, type BrandAssets } from "./lockup.ts";
 
 /**
@@ -33,24 +37,14 @@ export async function resolveRunId(
   wants: RunWants = "frames",
 ): Promise<string> {
   if (given !== "latest") return path.basename(given.replace(/[\/]+$/, ""));
-  const dirs = (await readdir(RUNS_DIR, { withFileTypes: true }))
-    .filter((d) => d.isDirectory() && !d.name.startsWith("_"))
-    .map((d) => d.name)
-    .sort()
-    .reverse();
-  for (const d of dirs) {
-    try {
-      if (wants === "campaign") {
-        await readdir(path.join(RUNS_DIR, d));
-        const files = await readdir(path.join(RUNS_DIR, d));
-        if (files.includes("lite-campaign.json")) return d;
-        continue;
-      }
-      const raw = await readdir(path.join(RUNS_DIR, d, "images", "raw"));
-      if (raw.some((f) => f.endsWith(".png"))) return d;
-    } catch {
-      // that run does not qualify — keep looking
+  const ids = (await listRunIds()).filter((d) => !d.startsWith("_"));
+  for (const d of ids) {
+    if (wants === "campaign") {
+      if ((await loadJsonRaw(d, "lite-campaign")) !== null) return d;
+      continue;
     }
+    const raw = await listRunFiles(d, "images/raw");
+    if (raw.some((f) => f.endsWith(".png"))) return d;
   }
   throw new Error(
     wants === "campaign"
@@ -68,19 +62,17 @@ export async function recompose(opts: {
   // frame, which is not a no-op: it is how a set drawn when something was
   // still being composited on top gets that something taken off, free, from
   // the copy that was kept before it was placed.
-  const dir = runDir(opts.runId);
-  const campaign = JSON.parse(
-    await readFile(path.join(dir, "lite-campaign.json"), "utf-8"),
-  ) as { creatives: { id: string }[] };
+  const campaign = (await loadJsonRaw(opts.runId, "lite-campaign")) as {
+    creatives: { id: string }[];
+  } | null;
+  if (!campaign) throw new Error(`${opts.runId}: no "lite-campaign" checkpoint`);
 
   const done: string[] = [];
   const skipped: string[] = [];
 
   for (const c of campaign.creatives) {
-    let png: Buffer;
-    try {
-      png = await readFile(path.join(dir, "images", "raw", `${c.id}.png`));
-    } catch {
+    const png = await readRunBinary(opts.runId, `images/raw/${c.id}.png`);
+    if (!png) {
       skipped.push(`${c.id} — no raw frame kept for this one`);
       continue;
     }

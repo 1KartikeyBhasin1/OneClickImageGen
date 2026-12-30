@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { isMonthKey } from "@/plans/dates.ts";
 import { earlierScope, readScope, saveScope } from "@/plans/scope.ts";
 import { isClientKey, listClients } from "@/plans/store.ts";
@@ -20,6 +21,9 @@ async function known(client: string): Promise<boolean> {
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ client: string }> }) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client } = await params;
   if (!(await known(client))) return Response.json({ error: "No such client." }, { status: 404 });
   const month = new URL(request.url).searchParams.get("month") ?? "";
@@ -29,6 +33,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ clie
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ client: string }> }) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { client } = await params;
   if (!(await known(client))) return Response.json({ error: "No such client." }, { status: 404 });
   const body = (await request.json().catch(() => null)) as { month?: unknown; scope?: unknown } | null;

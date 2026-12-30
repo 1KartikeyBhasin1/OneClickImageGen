@@ -1,15 +1,19 @@
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { MAX_RENDERS_PER_RUN, RUNS_DIR } from "../config.ts";
+import { query } from "../db/client.ts";
+import { blobStore } from "../storage/blob.ts";
+import { runKey, RUNS_PREFIX } from "../storage/keys.ts";
 
 /**
- * Run store: the filesystem *is* the state machine.
+ * Run store: Postgres holds the state, the blob store holds the bytes.
  *
- * Every stage writes its output as a JSON checkpoint before the next stage
+ * Every stage still writes its output as a checkpoint before the next stage
  * starts, so a crash, a rate limit or a closed browser tab costs you one stage,
- * not the whole campaign. The approval gate works the same way — Phase A simply
- * stops after writing its checkpoints.
+ * not the whole campaign. JSON checkpoints (status, lite-campaign, ...) are rows
+ * in run_checkpoints; the ledger and tweak log are rows; images and text files
+ * (campaign.md, source.txt) are objects under runs/{runId}/ in the blob store.
  */
 
 export type LedgerEntry = {
@@ -33,6 +37,11 @@ export type LedgerEntry = {
   tokens?: { in: number; out: number; cacheWrite: number; cacheRead: number };
 };
 
+/**
+ * The run's folder on local disk. Only meaningful with STORAGE_DRIVER=local and
+ * for the legacy stages/scripts; new code reads and writes through the
+ * functions below instead.
+ */
 export function runDir(runId: string): string {
   return path.join(RUNS_DIR, runId);
 }
@@ -40,8 +49,8 @@ export function runDir(runId: string): string {
 /**
  * A run id as this program makes them: `20261130-121500-pradhan-lite`.
  *
- * Anything that takes one off a URL checks it here first. The id becomes a path
- * under `runs/`, so an unchecked one is a way to read any file on the machine.
+ * Anything that takes one off a URL checks it here first. The id becomes a key
+ * under `runs/`, so an unchecked one is a way to read any object.
  */
 export function isRunId(given: string): boolean {
   return /^\d{8}-\d{6}-[a-z0-9][a-z0-9-]*$/.test(given);
@@ -51,9 +60,7 @@ export function isRunId(given: string): boolean {
  * The client's folder, recovered from a run id.
  *
  * A run id is `<date>-<time>-<stem>-lite`, so the stem is what is left after the
- * two numeric segments and the suffix come off. The brand's assets, its
- * reference images and its feedback file are all keyed on it, which is why
- * rendering a saved campaign needs no extra argument.
+ * two numeric segments and the suffix come off.
  */
 export function stemFromRunId(runId: string): string {
   return runId
@@ -78,33 +85,93 @@ export function newRunId(label: string): string {
   return `${stamp}-${slugify(label)}`;
 }
 
-export async function initRun(runId: string): Promise<string> {
+/** Make sure the runs row exists; every other table hangs off it. */
+export async function ensureRun(runId: string, createdBy?: string): Promise<void> {
+  if (!isRunId(runId)) throw new Error(`not a run id: "${runId}"`);
+  await query(
+    `INSERT INTO runs (id, stem, created_by) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING`,
+    [runId, stemFromRunId(runId), createdBy ?? null],
+  );
+}
+
+export async function initRun(runId: string, createdBy?: string): Promise<string> {
+  await ensureRun(runId, createdBy);
   const dir = runDir(runId);
-  for (const sub of ["", "reference", "assets", "reels", "exports"]) {
-    await mkdir(path.join(dir, sub), { recursive: true });
+  if ((await blobStore()).kind === "local") {
+    // Legacy stages still write straight into these folders.
+    for (const sub of ["", "reference", "assets", "reels", "exports"]) {
+      await mkdir(path.join(dir, sub), { recursive: true });
+    }
   }
   return dir;
 }
 
+/** True when the run has a row. */
+export async function runExists(runId: string): Promise<boolean> {
+  if (!isRunId(runId)) return false;
+  const r = await query(`SELECT 1 FROM runs WHERE id = $1`, [runId]);
+  return (r.rowCount ?? 0) > 0;
+}
+
+/** Every run id, newest first (ids start with a sortable timestamp). */
+export async function listRunIds(limit = 1000): Promise<string[]> {
+  const r = await query<{ id: string }>(`SELECT id FROM runs ORDER BY id DESC LIMIT $1`, [limit]);
+  return r.rows.map((x) => x.id);
+}
+
+// ── JSON checkpoints ──────────────────────────────────────────────────────────
+
+type StatusLike = {
+  phase?: string;
+  startedAt?: string;
+  updatedAt?: string;
+  request?: { stem?: string };
+};
+
 export async function saveJson(runId: string, name: string, data: unknown): Promise<string> {
-  const file = path.join(runDir(runId), `${name}.json`);
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(data, null, 2), "utf8");
-  return file;
+  await ensureRun(runId);
+  await query(
+    `INSERT INTO run_checkpoints (run_id, name, data, updated_at) VALUES ($1, $2, $3, now())
+     ON CONFLICT (run_id, name) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+    [runId, name, JSON.stringify(data)],
+  );
+  if (name === "status" && data && typeof data === "object") {
+    const s = data as StatusLike;
+    await query(
+      `UPDATE runs SET
+         phase = COALESCE($2, phase),
+         stem = COALESCE($3, stem),
+         started_at = COALESCE($4::timestamptz, started_at),
+         updated_at = COALESCE($5::timestamptz, now())
+       WHERE id = $1`,
+      [runId, s.phase ?? null, s.request?.stem ?? null, s.startedAt ?? null, s.updatedAt ?? null],
+    );
+  }
+  return `${runId}/${name}`;
+}
+
+/** The checkpoint as stored, unvalidated; null when missing. */
+export async function loadJsonRaw(runId: string, name: string): Promise<unknown | null> {
+  if (!isRunId(runId)) return null;
+  const r = await query<{ data: unknown }>(
+    `SELECT data FROM run_checkpoints WHERE run_id = $1 AND name = $2`,
+    [runId, name],
+  );
+  return r.rows[0]?.data ?? null;
 }
 
 /**
- * Re-read a checkpoint *through its schema*. A hand-edited concept.json that
- * no longer matches the contract fails here, loudly, instead of halfway through
- * a paid render loop.
+ * Re-read a checkpoint *through its schema*. A checkpoint that no longer matches
+ * the contract fails here, loudly, instead of halfway through a paid render loop.
  */
 export async function loadJson<S extends z.ZodType>(
   runId: string,
   name: string,
   schema: S,
 ): Promise<z.output<S>> {
-  const file = path.join(runDir(runId), `${name}.json`);
-  const parsed = schema.safeParse(JSON.parse(await readFile(file, "utf8")));
+  const raw = await loadJsonRaw(runId, name);
+  if (raw === null) throw new Error(`${runId}: no "${name}" checkpoint`);
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     throw new Error(`${name}.json does not match its schema:\n${z.prettifyError(parsed.error)}`);
   }
@@ -112,57 +179,154 @@ export async function loadJson<S extends z.ZodType>(
 }
 
 export async function exists(runId: string, name: string): Promise<boolean> {
-  try {
-    await readFile(path.join(runDir(runId), `${name}.json`), "utf8");
-    return true;
-  } catch {
-    return false;
-  }
+  return (await loadJsonRaw(runId, name)) !== null;
 }
 
+// ── run files (images, campaign.md, source.txt) ──────────────────────────────
+
 export async function saveBinary(runId: string, rel: string, data: Buffer): Promise<string> {
-  const file = path.join(runDir(runId), rel);
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, data);
-  return file;
+  await ensureRun(runId);
+  const key = runKey(runId, rel);
+  await (await blobStore()).put(key, data);
+  return key;
 }
 
 export async function saveText(runId: string, rel: string, text: string): Promise<string> {
-  const file = path.join(runDir(runId), rel);
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, text, "utf8");
-  return file;
+  await ensureRun(runId);
+  const key = runKey(runId, rel);
+  await (await blobStore()).put(key, text);
+  return key;
+}
+
+/** null when missing. */
+export async function readRunBinary(runId: string, rel: string): Promise<Buffer | null> {
+  return (await blobStore()).get(runKey(runId, rel));
+}
+
+/** null when missing. */
+export async function readRunText(runId: string, rel: string): Promise<string | null> {
+  return (await blobStore()).getText(runKey(runId, rel));
+}
+
+export async function runFileExists(runId: string, rel: string): Promise<boolean> {
+  return (await blobStore()).exists(runKey(runId, rel));
+}
+
+/**
+ * Files directly inside a run sub-folder, as bare names: listRunFiles(id,
+ * "images") gives ["a.png", "b.png"], not the files under images/raw/.
+ */
+export async function listRunFiles(runId: string, sub: string): Promise<string[]> {
+  const prefix = runKey(runId, sub) + "/";
+  const all = await (await blobStore()).list(prefix);
+  return all.map((o) => o.key.slice(prefix.length)).filter((n) => n.length > 0 && !n.includes("/"));
+}
+
+export async function copyRunFile(runId: string, fromRel: string, toRel: string): Promise<void> {
+  await (await blobStore()).copy(runKey(runId, fromRel), runKey(runId, toRel));
+}
+
+export async function deleteRunFile(runId: string, rel: string): Promise<void> {
+  await (await blobStore()).delete(runKey(runId, rel));
+}
+
+/** A short-lived URL for a run file, or null with the local driver. */
+export async function presignRunFile(runId: string, rel: string): Promise<string | null> {
+  return (await blobStore()).presignGet(runKey(runId, rel));
+}
+
+export { runKey, RUNS_PREFIX };
+
+// ── tweak log ─────────────────────────────────────────────────────────────────
+
+export async function appendTweak(runId: string, slug: string, entry: unknown): Promise<void> {
+  await ensureRun(runId);
+  await query(`INSERT INTO tweaks (run_id, slug, entry) VALUES ($1, $2, $3)`, [
+    runId,
+    slug,
+    JSON.stringify(entry),
+  ]);
+}
+
+/** Drop the newest tweak entry for one frame (used by revert). */
+export async function removeLastTweak(runId: string, slug: string): Promise<void> {
+  if (!isRunId(runId)) return;
+  await query(
+    `DELETE FROM tweaks WHERE id = (
+       SELECT id FROM tweaks WHERE run_id = $1 AND slug = $2 ORDER BY id DESC LIMIT 1
+     )`,
+    [runId, slug],
+  );
+}
+
+/** Oldest first, as the old tweaks.jsonl read. */
+export async function readTweaks(runId: string): Promise<unknown[]> {
+  if (!isRunId(runId)) return [];
+  const r = await query<{ entry: unknown }>(
+    `SELECT entry FROM tweaks WHERE run_id = $1 ORDER BY id`,
+    [runId],
+  );
+  return r.rows.map((x) => x.entry);
 }
 
 // ── cost ledger ───────────────────────────────────────────────────────────────
 
 export async function record(runId: string, entry: Omit<LedgerEntry, "at">): Promise<void> {
-  const line = JSON.stringify({ at: new Date().toISOString(), ...entry });
-  await appendFile(path.join(runDir(runId), "ledger.jsonl"), `${line}\n`, "utf8");
+  await ensureRun(runId);
+  await query(
+    `INSERT INTO ledger (run_id, stage, kind, model, cost_usd, detail, tokens)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [
+      runId,
+      entry.stage,
+      entry.kind,
+      entry.model ?? "",
+      entry.costUsd ?? 0,
+      entry.detail ?? "",
+      entry.tokens ? JSON.stringify(entry.tokens) : null,
+    ],
+  );
 }
 
 export async function readLedger(runId: string): Promise<LedgerEntry[]> {
-  try {
-    const raw = await readFile(path.join(runDir(runId), "ledger.jsonl"), "utf8");
-    return raw
-      .split("\n")
-      .filter((l) => l.trim().length > 0)
-      .map((l) => JSON.parse(l) as LedgerEntry);
-  } catch {
-    return [];
-  }
+  if (!isRunId(runId)) return [];
+  const r = await query<{
+    at: Date;
+    stage: string;
+    kind: LedgerEntry["kind"];
+    model: string;
+    cost_usd: number;
+    detail: string;
+    tokens: LedgerEntry["tokens"] | null;
+  }>(
+    `SELECT at, stage, kind, model, cost_usd, detail, tokens FROM ledger WHERE run_id = $1 ORDER BY id`,
+    [runId],
+  );
+  return r.rows.map((x) => ({
+    at: x.at.toISOString(),
+    stage: x.stage,
+    kind: x.kind,
+    model: x.model,
+    costUsd: Number(x.cost_usd),
+    detail: x.detail,
+    ...(x.tokens ? { tokens: x.tokens } : {}),
+  }));
 }
 
 export async function runCost(runId: string): Promise<{ total: number; claude: number; image: number; renders: number }> {
-  const entries = await readLedger(runId);
-  const claude = entries.filter((e) => e.kind === "claude").reduce((s, e) => s + e.costUsd, 0);
-  const image = entries.filter((e) => e.kind === "image").reduce((s, e) => s + e.costUsd, 0);
-  return {
-    total: claude + image,
-    claude,
-    image,
-    renders: entries.filter((e) => e.kind === "image").length,
-  };
+  if (!isRunId(runId)) return { total: 0, claude: 0, image: 0, renders: 0 };
+  const r = await query<{ claude: number | null; image: number | null; renders: string }>(
+    `SELECT
+       SUM(cost_usd) FILTER (WHERE kind = 'claude') AS claude,
+       SUM(cost_usd) FILTER (WHERE kind = 'image')  AS image,
+       COUNT(*)      FILTER (WHERE kind = 'image')  AS renders
+     FROM ledger WHERE run_id = $1`,
+    [runId],
+  );
+  const row = r.rows[0];
+  const claude = Number(row?.claude ?? 0);
+  const image = Number(row?.image ?? 0);
+  return { total: claude + image, claude, image, renders: Number(row?.renders ?? 0) };
 }
 
 /**
@@ -174,7 +338,7 @@ export async function assertRenderBudget(runId: string): Promise<void> {
   if (renders >= MAX_RENDERS_PER_RUN) {
     throw new Error(
       `Render budget exhausted: ${renders}/${MAX_RENDERS_PER_RUN} for run ${runId}. ` +
-        `Raise MAX_RENDERS_PER_RUN in .env.local if this is expected.`,
+        `Raise MAX_RENDERS_PER_RUN in .env if this is expected.`,
     );
   }
 }

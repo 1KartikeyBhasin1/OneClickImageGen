@@ -13,6 +13,8 @@ import { hasStandingLook } from "@/lite/references.ts";
 import { stemFromRunId } from "@/run/store.ts";
 import RunView from "./RunView.tsx";
 import PlansTop from "../../PlansTop.tsx";
+import AuthBoot from "../../AuthBoot.tsx";
+import { admitPage } from "@/auth/guard.ts";
 
 /**
  * One run.
@@ -29,6 +31,8 @@ export default async function RunPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (!(await admitPage())) return <AuthBoot />;
+
   const { id } = await params;
   if (!isRunId(id)) notFound();
 

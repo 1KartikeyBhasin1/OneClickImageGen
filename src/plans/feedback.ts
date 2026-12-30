@@ -1,6 +1,4 @@
-import { appendFile, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { clientDir, listClients, planPath, verdictPath } from "./store.ts";
+import { query, tx } from "../db/client.ts";
 import type { Plan } from "./schema.ts";
 
 /**
@@ -15,16 +13,14 @@ import type { Plan } from "./schema.ts";
  *     this person approves and what they send back, for this client and, more
  *     faintly, for every client.
  *
- * On disk, beside the plans:
+ * In Postgres:
  *
- *   plans/<client>/feedback.jsonl         every verdict, oldest first. Plain
- *                                         JSON lines: edit or delete one by
- *                                         hand and the next plan forgets it.
- *   plans/<client>/<month>.verdict.json   the current plan's verdict. Gone
- *                                         when the plan is rewritten, since a
- *                                         new plan has not been reviewed.
- *   plans/<client>/rejected/              each rejected plan as it was, so a
- *                                         rejection can be read back later.
+ *   plan_feedback     every verdict, oldest first. Delete a row and the next
+ *                     plan forgets it.
+ *   plans.verdict     the current plan's verdict. Cleared when the plan is
+ *                     rewritten, since a new plan has not been reviewed.
+ *   plan_rejections   each rejected plan as it was, with its reason, so a
+ *                     rejection can be read back later.
  */
 
 export type Verdict = "approved" | "rejected";
@@ -41,17 +37,13 @@ export type FeedbackEntry = {
 
 export type PlanStatus = { verdict: Verdict; at: string; reason: string } | null;
 
-function feedbackFile(client: string): string {
-  return path.join(clientDir(client), "feedback.jsonl");
-}
-
 /** The verdict on the plan as it stands, or null if no one has reviewed it. */
 export async function planStatus(client: string, key: string): Promise<PlanStatus> {
-  try {
-    return JSON.parse(await readFile(verdictPath(client, key), "utf8")) as PlanStatus;
-  } catch {
-    return null;
-  }
+  const r = await query<{ verdict: PlanStatus }>(
+    `SELECT verdict FROM plans WHERE client = $1 AND key = $2`,
+    [client, key],
+  );
+  return r.rows[0]?.verdict ?? null;
 }
 
 export async function recordVerdict(opts: {
@@ -72,32 +64,45 @@ export async function recordVerdict(opts: {
     reason,
     headline: opts.plan.creative.headline,
   };
-  await appendFile(feedbackFile(opts.client), JSON.stringify(entry) + "\n");
-  await writeFile(
-    verdictPath(opts.client, opts.key),
-    JSON.stringify({ verdict: entry.verdict, at: entry.at, reason }, null, 2) + "\n",
-  );
-  if (opts.verdict === "rejected") {
-    const dir = path.join(clientDir(opts.client), "rejected");
-    await mkdir(dir, { recursive: true });
-    const stamp = entry.at.replace(/[:.]/g, "-");
-    await copyFile(planPath(opts.client, opts.key, "json"), path.join(dir, `${opts.key}.${stamp}.json`));
-  }
+  await tx(async (c) => {
+    await c.query(
+      `INSERT INTO plan_feedback (client, at, plan, verdict, reason, headline)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [opts.client, entry.at, entry.plan, entry.verdict, entry.reason, entry.headline],
+    );
+    await c.query(`UPDATE plans SET verdict = $3 WHERE client = $1 AND key = $2`, [
+      opts.client,
+      opts.key,
+      JSON.stringify({ verdict: entry.verdict, at: entry.at, reason }),
+    ]);
+    if (opts.verdict === "rejected") {
+      // The version as stored, not as passed in: that is what was judged.
+      await c.query(
+        `INSERT INTO plan_rejections (client, plan, at, reason, doc)
+         SELECT client, key, $3, $4, doc FROM plans WHERE client = $1 AND key = $2
+         ON CONFLICT DO NOTHING`,
+        [opts.client, opts.key, entry.at, reason],
+      );
+    }
+  });
   return entry;
 }
 
+type FeedbackRow = { at: Date; plan: string; verdict: Verdict; reason: string; headline: string };
+const toEntry = (r: FeedbackRow): FeedbackEntry => ({
+  at: r.at.toISOString(),
+  plan: r.plan,
+  verdict: r.verdict,
+  reason: r.reason,
+  headline: r.headline,
+});
+
 export async function feedbackFor(client: string): Promise<FeedbackEntry[]> {
-  const raw = await readFile(feedbackFile(client), "utf8").catch(() => "");
-  return raw
-    .split("\n")
-    .filter(Boolean)
-    .flatMap((line) => {
-      try {
-        return [JSON.parse(line) as FeedbackEntry];
-      } catch {
-        return [];
-      }
-    });
+  const r = await query<FeedbackRow>(
+    `SELECT at, plan, verdict, reason, headline FROM plan_feedback WHERE client = $1 ORDER BY at, id`,
+    [client],
+  );
+  return r.rows.map(toEntry);
 }
 
 /** How much of the record goes into a prompt. */
@@ -111,15 +116,15 @@ const OTHERS = 12;
  */
 export async function feedbackContext(client: string): Promise<string | undefined> {
   const own = (await feedbackFor(client)).slice(-OWN);
-  const others: (FeedbackEntry & { client: string })[] = [];
-  for (const c of await listClients()) {
-    if (c === client) continue;
-    for (const f of await feedbackFor(c)) {
-      if (f.verdict === "rejected") others.push({ ...f, client: c });
-    }
-  }
-  others.sort((a, b) => a.at.localeCompare(b.at));
-  const recent = others.slice(-OTHERS);
+  const r = await query<FeedbackRow & { client: string }>(
+    `SELECT * FROM (
+       SELECT client, at, plan, verdict, reason, headline, id FROM plan_feedback
+        WHERE client <> $1 AND verdict = 'rejected'
+        ORDER BY at DESC, id DESC LIMIT $2
+     ) t ORDER BY at, id`,
+    [client, OTHERS],
+  );
+  const recent = r.rows.map((x) => ({ ...toEntry(x), client: x.client }));
   if (own.length === 0 && recent.length === 0) return undefined;
 
   const line = (f: FeedbackEntry) =>

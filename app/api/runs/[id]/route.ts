@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { runCost } from "../../../../src/run/store.ts";
 import {
   isRunId,
@@ -16,9 +17,12 @@ import { listTweaks } from "../../../../src/lite/tweak.ts";
  * watching. A finished `.png` is the only honest evidence that a frame exists.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const { id } = await params;
   if (!isRunId(id)) {
     return Response.json({ error: "That is not a run id." }, { status: 400 });

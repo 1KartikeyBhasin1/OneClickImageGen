@@ -1,3 +1,0 @@
-{"at":"2026-11-26T10:05:37.350Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.02673,"tokens":{"in":4615,"out":1750,"cacheWrite":0,"cacheRead":0},"detail":"\"Find Water. Get Found.\" · 2 creatives · 5 gaps"}
-{"at":"2026-11-26T10:06:42.342Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.04276,"detail":"landowner-question-open-land · 4:5 · high · type in-frame"}
-{"at":"2026-11-26T10:07:19.622Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.04271,"detail":"surveyor-get-found-site · 4:5 · high · type in-frame"}

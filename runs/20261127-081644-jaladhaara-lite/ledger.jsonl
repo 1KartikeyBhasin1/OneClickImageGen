@@ -1,3 +1,0 @@
-{"at":"2026-11-27T08:17:02.895Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.03568,"tokens":{"in":7455,"out":2077,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Two people who need each other are standing in different places, and the app is \" · 2 creatives · 5 gaps"}
-{"at":"2026-11-27T08:17:37.593Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068188,"detail":"two-doors-one-lane · 4:5 · high · lockup composited"}
-{"at":"2026-11-27T08:18:13.462Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.068123,"detail":"unopened-envelope-of-rain · 4:5 · high · lockup composited"}

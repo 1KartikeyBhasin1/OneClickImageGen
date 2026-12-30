@@ -1,3 +1,0 @@
-{"at":"2026-12-01T10:09:50.356Z","stage":"lite-campaign","kind":"claude","model":"claude-sonnet-5-5","costUsd":0.11362,"tokens":{"in":16945,"out":7973,"cacheWrite":0,"cacheRead":0},"detail":"conceptual · \"Teeth and eyes. One roof.\" · 2 creatives · 9 gaps"}
-{"at":"2026-12-01T10:10:34.285Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.075168,"detail":"arm-length-page-cold-glass · 4:5 · high · mark composited"}
-{"at":"2026-12-01T10:11:18.272Z","stage":"lite-render","kind":"image","model":"gpt-image-2.6-sunburst","costUsd":0.074753,"detail":"two-characters-one-umbrella · 4:5 · high · mark composited"}

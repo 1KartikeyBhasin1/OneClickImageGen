@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { generatePlan } from "@/plans/generate.ts";
 import { addMonths, isMonthKey, monthName, monthOf, toIso } from "@/plans/dates.ts";
 import { renderPlan } from "@/plans/render.ts";
@@ -14,6 +15,9 @@ import { isClientKey, listClients, listPlans, savePdf } from "@/plans/store.ts";
 export const maxDuration = 900;
 
 export async function POST(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const body = (await request.json().catch(() => null)) as {
     client?: unknown;
     month?: unknown;
