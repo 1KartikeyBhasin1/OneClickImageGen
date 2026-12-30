@@ -14,12 +14,12 @@ import { z } from "zod";
  *
  * **The picture is asked for twice, on purpose.** VISUAL is the designer's
  * brief and the record of what was agreed. `imagePrompt` is for the image
- * model, and it is a commission rather than a description: the post, the idea
- * the picture has to land, and an instruction to work out the staging. The
- * bench found that naming every colour, position and weight makes the frame
- * worse, not more controlled, because it crowds out the model's own
- * composition — while a prompt that merely describes a scene loses the idea
- * the post was making. House doctrine is in house/planning.md.
+ * model, and it commissions the finished post: the idea, the exact copy, and
+ * an instruction to work out the layout. The image model sets type, and asking
+ * it for a wordless photograph throws that away. The bench found that naming
+ * every colour, position and weight makes the frame worse, not more
+ * controlled, because it crowds out the model's own composing. House doctrine
+ * is in house/planning.md.
  *
  * **Dates are ISO, never prose.** A plan that says "Tue 16" when the 16th is a
  * Wednesday is the error that looks completely correct, and a model writing
@@ -72,16 +72,15 @@ export const Asset = z.object({
     .default(null)
     .describe(
       "the prompt the image model is given for this asset's picture, when it has one of its own. " +
-        "Three or four sentences, written as a commission and not as a description of a scene. Say " +
-        "what the post is and who it is for; say the one idea the picture has to land, as an idea " +
-        "rather than as a picture; tell the model in so many words to work out how to show it; add a " +
-        "clause of mood and stop. Anchor the who and the where — name the client where he is in the " +
-        "frame, and the real place, city and country, since a bare 'clinic' is drawn as the average of " +
-        "everything the model has seen. Say nothing about the how: no colours, positions, crops, " +
-        "sizes, typefaces, lens or layout, which the model composes better itself. Close by ruling " +
-        "lettering out; the on-image words and the brand lockup are added afterwards. null when the " +
-        "asset has no picture of its own: a blog, a website task, an audit, or a post that reuses " +
-        "another asset's image",
+        "It commissions the finished post, not a backdrop: the image model sets type, so it is given " +
+        "the copy and left to lay it out. Say what the post is and who it is for; say the one idea it " +
+        "has to land, as an idea rather than as a picture; quote the exact words that go on the frame " +
+        "— the ON-IMAGE line, its small line and the credential block, verbatim, in the plan's own " +
+        "language; say that no words other than those appear; tell the model to work out the layout; " +
+        "add a clause of mood and stop. Name the client and the real place where he is in frame. Say " +
+        "nothing about colours, positions, crops, sizes, typefaces or composition, which the model " +
+        "settles better itself. null when the asset has no picture of its own: a blog, a website " +
+        "task, an audit, or a post that reuses another asset's image",
     ),
   doneWhen: z.string().describe("the test for finished, stated so anyone can check it"),
 });
