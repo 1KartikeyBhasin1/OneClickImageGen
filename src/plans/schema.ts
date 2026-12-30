@@ -12,6 +12,13 @@ import { z } from "zod";
  * Those weekly plans stay on file as the record the first months continue
  * from, which is why a plan's period can still be a week.
  *
+ * **The picture is asked for twice, on purpose.** VISUAL is the designer's
+ * brief and the record of what was agreed. `imagePrompt` is for the image
+ * model, and it is deliberately looser: the bench found that naming every
+ * colour, position and weight makes the frame worse, not more controlled,
+ * because it crowds out the model's own composition. House doctrine for
+ * writing it is in house/planning.md, with the rest of the taste.
+ *
  * **Dates are ISO, never prose.** A plan that says "Tue 16" when the 16th is a
  * Wednesday is the error that looks completely correct, and a model writing
  * weekday names by hand makes it. So every date here is `YYYY-MM-DD` and the
@@ -57,6 +64,19 @@ export const Asset = z.object({
   platform: z.string().describe("'IG + FB', 'Google Business Profile', 'LinkedIn', 'Website', 'Report'"),
   metric: z.string().describe("what counts as it working: 'Saves + DMs', 'Calls', 'Form submissions'"),
   fields: z.array(Field).min(1),
+  imagePrompt: z
+    .string()
+    .nullable()
+    .default(null)
+    .describe(
+      "the prompt the image model is given for this asset's picture, when it has one of its own. " +
+        "Two or three sentences, loose on purpose: what the picture is of, the situation, and how it " +
+        "should feel. Name no colours, positions, crops, sizes, typefaces or layout, and ask for no " +
+        "lettering in the picture — the on-image words and the brand lockup are added afterwards. " +
+        "Specific enough that it could only be this post; loose enough that the image model does the " +
+        "composing. null when the asset has no picture of its own: a blog, a website task, an audit, " +
+        "or a post that reuses another asset's image",
+    ),
   doneWhen: z.string().describe("the test for finished, stated so anyone can check it"),
 });
 export type Asset = z.output<typeof Asset>;

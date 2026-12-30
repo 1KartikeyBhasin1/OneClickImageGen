@@ -113,6 +113,13 @@ export function checkPlan(p: Plan, month: string, leadDays = LEAD_DAYS): string[
   for (const a of p.assets) {
     if (codes.has(a.code)) problems.push(`two assets share the code ${a.code}.`);
     codes.add(a.code);
+    // A VISUAL field means this asset has a picture of its own, so something
+    // has to tell the image model what to draw. An asset that reuses another's
+    // image labels it IMAGE and is right to leave the prompt null.
+    const ownPicture = a.fields.some((f) => /^visual$/i.test(f.label.trim()));
+    if (ownPicture && !a.imagePrompt?.trim()) {
+      problems.push(`${a.code} ${a.label} has a VISUAL but no imagePrompt, so nothing can draw it.`);
+    }
   }
   const weeks = weeksOfMonth(month);
   if (p.weeks.length !== weeks.length) {

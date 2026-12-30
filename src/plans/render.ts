@@ -549,9 +549,21 @@ class Writer {
     }
   }
 
+  /**
+   * A brief's rows: its own fields, then the image model's prompt where the
+   * asset has one. It is shown because it is the line that actually draws the
+   * picture — the one place a reader can see what the model was asked for, and
+   * the only part of the brief they can change and get a different frame.
+   */
+  private rows(a: Asset): { label: string; text: string }[] {
+    const rows = a.fields.map((f) => ({ label: f.label, text: f.text }));
+    if (a.imagePrompt?.trim()) rows.push({ label: "Image prompt", text: a.imagePrompt.trim() });
+    return rows;
+  }
+
   private briefHeight(a: Asset): number {
     let h = 2 + 9 + this.height(`${a.code}  ${a.label} — ${a.title}`, { face: "bold", size: 10.5 }) + 8 + 12 + 7;
-    for (const f of a.fields) {
+    for (const f of this.rows(a)) {
       h +=
         Math.max(
           this.height(f.label.toUpperCase(), { face: "bold", size: 6.6, spacing: 2, width: LABEL_COL - 8 }),
@@ -580,10 +592,7 @@ class Writer {
     this.y += titleH + 7;
     this.metaLine(a, this.y);
     this.y += 12;
-    this.table(
-      a.fields.map((f) => ({ label: f.label, text: f.text })),
-      true,
-    );
+    this.table(this.rows(a), true);
     // The test for finished, on its own band so it is the last thing read.
     this.y -= 2;
     const doneW = CW - 92;

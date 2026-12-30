@@ -19,3 +19,6 @@ Thumbs.db
 
 # plain-generation spike renders
 /plain-out/
+
+# plan renders drawn from the plan's own image prompts
+/plan-out/
