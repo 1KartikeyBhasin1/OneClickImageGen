@@ -3652,3 +3652,51 @@ body:has(.pl) {
 .pl-cr .pl-cr-prompt textarea {
   overflow-y: hidden;
 }
+
+/* A reference's own name under it, so what is riding along is never a guess. */
+.pl-cr-ref small {
+  display: block;
+  max-width: 62px;
+  margin-top: 3px;
+  font-size: 9.5px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--pl-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The brand's own pictures, attached by the studio rather than dropped. */
+.pl-cr-ref.is-brand img {
+  border-color: var(--pl-accent);
+  box-shadow: 0 0 0 1px var(--pl-accent-soft);
+}
+
+.pl-cr-refs {
+  align-items: flex-start;
+}
+
+.pl-cr-said {
+  margin: 0;
+}
+
+/* A missing brand plate is not a hint. The prompts are four lines long
+   because the logo, palette and cast ride along as a picture; with none
+   attached the model invents them, and the frame comes back looking finished
+   and wrong. So it is said in amber, above the buttons that spend money. */
+.pl .pl-cr-warn {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pl-amber);
+  border-left: 3px solid var(--pl-amber);
+  border-radius: 8px;
+  background: var(--pl-amber-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pl-navy);
+}
+
+.pl .pl-cr-warn strong {
+  font-weight: 650;
+}

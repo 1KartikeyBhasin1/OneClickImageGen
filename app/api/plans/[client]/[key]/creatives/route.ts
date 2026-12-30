@@ -6,9 +6,12 @@ import { isClientKey, isPlanKey, PlanNotFoundError } from "@/plans/store.ts";
  * The pictures a month's plan asks for.
  *
  * GET reads what is there: each asset, its four-line prompt if one has been
- * written, and whether a draw has been kept against it. POST writes the
- * prompts — one Claude call for the whole month — and is the only thing here
- * that spends money.
+ * written, whether a draw has been kept against it, and the brand pictures
+ * those prompts assume will be attached. The last of those is not a
+ * convenience: a prompt is short because the brand rides along, so the thing
+ * that hands out prompts hands out the material they rely on, and no caller
+ * can take one without the other. POST writes the prompts — one Claude call
+ * for the whole month — and is the only thing here that spends money.
  *
  * Drawing is not done here and must not be. The board sends the prompt to
  * /plain itself, the bare route that hands a prompt to the image model
@@ -30,7 +33,7 @@ export async function GET(
   }
 
   try {
-    return Response.json({ creatives: await readCreatives(client, key) });
+    return Response.json(await readCreatives(client, key));
   } catch (err) {
     return fault(client, key, err);
   }
@@ -49,7 +52,7 @@ export async function POST(
   }
 
   try {
-    return Response.json({ creatives: await writePrompts(client, key) });
+    return Response.json(await writePrompts(client, key));
   } catch (err) {
     return fault(client, key, err);
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useBrandPlate } from "./brand-plate.ts";
 import { withBase } from "@/base-path.ts";
 import { authedFetch } from "@/auth/client.ts";
 
@@ -38,8 +39,18 @@ const SIZES = [
 
 const QUALITIES = ["low", "medium", "high", "xhigh"] as const;
 
-/** /plain's own ceiling, and the brand plate has to fit inside it. */
+/** /plain's own ceiling, and the brand's own pictures have to fit inside it. */
 const MAX_REFS = 4;
+
+/**
+ * How many of those slots the brand's own pictures may take on open.
+ *
+ * Three, so there is always a slot left for something dropped in by hand. The
+ * brand's pictures are ranked server-side, logo first: the logo is the one
+ * thing the image model cannot invent and cannot be told, and a draw without
+ * it comes back wearing a plausible logo that is not the client's.
+ */
+const BRAND_SLOTS = 3;
 
 /** What one draw costs, near enough to warn with before spending twelve of them. */
 const RUPEES_EACH = 4;
@@ -77,7 +88,13 @@ type Row = {
   instruction: string;
 };
 
-type Ref = { name: string; file: File; url: string };
+type Ref = {
+  name: string;
+  file: File;
+  url: string;
+  /** From the client's own brand folder, rather than dropped in here. */
+  brand: boolean;
+};
 
 const EMPTY: Row = { busy: false, error: "", shots: [], keeping: false, editing: false, instruction: "" };
 
@@ -156,6 +173,18 @@ export default function Creatives({
     };
   }, [api, take]);
 
+  // The half of the bargain the prompts depend on: see app/brand-plate.ts.
+  // The hook owns the fetching and the object URLs; this only files what it
+  // brings back in front of anything dropped by hand, because the brand's own
+  // pictures are the ones that must survive /plain's four-reference cap.
+  const studio = useBrandPlate(client, authedFetch, BRAND_SLOTS);
+  useEffect(() => {
+    if (studio.plate.length === 0) return;
+    const brand: Ref[] = studio.plate.map((b) => ({ ...b, brand: true }));
+    setRefs((r) => [...brand, ...r.filter((x) => !x.brand)].slice(0, MAX_REFS));
+    return () => setRefs((r) => r.filter((x) => !x.brand));
+  }, [studio.plate]);
+
   // Grow every prompt box to its text. Four lines is the shape, but a line
   // wraps differently at every width, and a prompt cut off mid-sentence is
   // the one thing this panel cannot afford to do.
@@ -164,10 +193,11 @@ export default function Creatives({
     for (const el of listRef.current?.querySelectorAll("textarea") ?? []) fit(el as HTMLTextAreaElement);
   }, [prompts, list]);
 
-  // Revoke the reference thumbnails' object URLs when this closes.
+  // Revoke the thumbnails dropped in by hand. The brand plate's URLs belong
+  // to useBrandPlate, which revokes its own.
   const live = useRef<Ref[]>([]);
   live.current = refs;
-  useEffect(() => () => live.current.forEach((r) => URL.revokeObjectURL(r.url)), []);
+  useEffect(() => () => live.current.filter((r) => !r.brand).forEach((r) => URL.revokeObjectURL(r.url)), []);
 
   async function writeThePrompts() {
     setWriting(true);
@@ -312,9 +342,21 @@ export default function Creatives({
     const pictures = files.filter((f) => f.type.startsWith("image/"));
     if (pictures.length === 0) return;
     setRefs((r) =>
-      [...r, ...pictures.map((f) => ({ name: f.name, file: f, url: URL.createObjectURL(f) }))].slice(0, MAX_REFS),
+      [...r, ...pictures.map((f) => ({ name: f.name, file: f, url: URL.createObjectURL(f), brand: false }))].slice(0, MAX_REFS),
     );
   }
+
+  // Said once, shown in both states. It belongs on the write-the-prompts
+  // screen as much as on the draw screen: with nothing in the studio the
+  // writer is told so and writes differently, and whoever is about to pay for
+  // a month of prompts should know that is what they are getting.
+  const brandNote = studio.missing ? (
+    <p className="pl-cr-warn">
+      <strong>Nothing of this client’s brand is attached.</strong> {studio.said}
+    </p>
+  ) : studio.said ? (
+    <p className="pl-hint pl-cr-said">{studio.said}</p>
+  ) : null;
 
   if (fault && !list) return <p className="pl-bad">{fault}</p>;
   if (!list) return <p className="pl-hint">Reading the plan…</p>;
@@ -327,9 +369,19 @@ export default function Creatives({
           month and gives each picture three or four lines — about seven cents for {clientName}.
           They are saved into the plan, so this is a one-off.
         </p>
+        {brandNote}
         <div className="pl-panel-go">
-          <button type="button" className="pl-btn pl-btn-primary" disabled={writing} onClick={() => void writeThePrompts()}>
-            {writing ? "Writing the prompts…" : `Write the prompts for ${label}`}
+          <button
+            type="button"
+            className="pl-btn pl-btn-primary"
+            disabled={writing || studio.loading}
+            onClick={() => void writeThePrompts()}
+          >
+            {writing
+              ? "Writing the prompts…"
+              : studio.loading
+                ? "Checking the brand…"
+                : `Write the prompts for ${label}`}
           </button>
         </div>
         {fault ? <p className="pl-bad">{fault}</p> : null}
@@ -382,12 +434,13 @@ export default function Creatives({
           }}
         >
           {refs.map((r, i) => (
-            <span key={r.url} className="pl-cr-ref">
+            <span key={r.url} className={`pl-cr-ref${r.brand ? " is-brand" : ""}`} title={r.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={r.url} alt="" />
               <button type="button" onClick={() => setRefs((x) => x.filter((_, j) => j !== i))} aria-label={`Remove ${r.name}`}>
                 ×
               </button>
+              <small>{r.name}</small>
             </span>
           ))}
           {refs.length < MAX_REFS ? (
@@ -402,7 +455,7 @@ export default function Creatives({
                   e.target.value = "";
                 }}
               />
-              {refs.length ? "+" : "Drop the brand plate here"}
+              {refs.length ? "+" : "Drop a reference"}
             </label>
           ) : null}
         </div>
@@ -416,18 +469,35 @@ export default function Creatives({
               Stop
             </button>
           ) : (
-            <button type="button" className="pl-btn pl-btn-secondary" disabled={undrawn === 0} onClick={() => setConfirmAll(true)}>
-              Draw all{undrawn > 0 ? ` (${undrawn})` : ""}
+            <button
+              type="button"
+              className="pl-btn pl-btn-secondary"
+              disabled={undrawn === 0 || studio.loading}
+              onClick={() => setConfirmAll(true)}
+            >
+              {studio.loading ? "Fetching the brand…" : `Draw all${undrawn > 0 ? ` (${undrawn})` : ""}`}
             </button>
           )}
         </div>
       </div>
+
+      {brandNote}
 
       {confirmAll ? (
         <div className="pl-cr-confirm">
           <span>
             Draw {undrawn} picture{undrawn === 1 ? "" : "s"} for {clientName}? Roughly ₹
             {undrawn * RUPEES_EACH}, one after another. You can stop part-way.
+            {studio.missing ? (
+              <>
+                {" "}
+                <strong>
+                  With no brand picture attached, all {undrawn} will carry an invented logo.
+                </strong>
+              </>
+            ) : (
+              ` Riding along: ${refs.map((r) => r.name).join(", ")}.`
+            )}
           </span>
           <button type="button" className="pl-btn pl-btn-ghost" onClick={() => setConfirmAll(false)}>
             Cancel
@@ -480,10 +550,10 @@ export default function Creatives({
                 <button
                   type="button"
                   className="pl-btn pl-btn-secondary"
-                  disabled={r.busy || sweeping || chars === 0}
+                  disabled={r.busy || sweeping || chars === 0 || studio.loading}
                   onClick={() => void draw(c.code)}
                 >
-                  {r.busy ? "Drawing…" : showing ? "Regenerate" : "Draw"}
+                  {r.busy ? "Drawing…" : studio.loading ? "Wait…" : showing ? "Regenerate" : "Draw"}
                 </button>
                 {shot ? (
                   <button type="button" className="pl-btn pl-btn-primary" disabled={r.keeping || r.busy} onClick={() => void keep(c.code)}>

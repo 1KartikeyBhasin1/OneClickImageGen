@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { plainApi, plainPage } from "../api-path.ts";
+import { useBrandPlate } from "../../brand-plate.ts";
 
 /**
  * A month's plan, one picture at a time.
@@ -15,6 +16,17 @@ import { plainApi, plainPage } from "../api-path.ts";
  * Reference pictures are set once and ride along with every draw — the brand
  * plate is what turns four lines into a finished post, and re-attaching it per
  * asset would be the only tedious part of a twelve-asset month.
+ *
+ * Which is why the client's key is asked for. A plan's JSON carries the
+ * client's name but not their folder, so this page had no way to find their
+ * logo and did not look, and every draw here went out with an empty reference
+ * strip unless somebody remembered to drag the plate in. Give it the key and
+ * useBrandPlate attaches the brand the way the board does; leave it empty and
+ * the page says so where the Draw buttons are, rather than drawing an
+ * invented logo in silence.
+ *
+ * The brand endpoint admits a GET on the session cookie, so a plain fetch
+ * reaches it and this folder still owes nothing to src/.
  */
 
 const MODELS = [
@@ -31,7 +43,16 @@ const SIZES = [
 const QUALITIES = ["low", "medium", "high", "xhigh"] as const;
 const MAX_REFS = 4;
 
-type Ref = { id: string; file: File; url: string };
+type Ref = { id: string; file: File; url: string; brand?: boolean };
+
+/** How many of the client's pictures fit alongside anything dropped in. */
+const BRAND_SLOTS = 3;
+
+/** The board signs its calls; here the session cookie does, so fetch is enough. */
+const brandGet = (path: string) =>
+  fetch(`${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")}${path}`).then(
+    (r): Response | null => r,
+  );
 
 type Shot = {
   file: string;
@@ -119,6 +140,8 @@ export default function PlanDraw() {
   const [prompts, setPrompts] = useState<Record<string, string>>({});
   const [rows, setRows] = useState<Record<string, Row>>({});
   const [refs, setRefs] = useState<Ref[]>([]);
+  const [key, setKey] = useState("");
+  const [asked, setAsked] = useState("");
   const [model, setModel] = useState<string>(MODELS[0].id);
   const [size, setSize] = useState<string>(SIZES[0].id);
   const [quality, setQuality] = useState<string>("medium");
@@ -129,7 +152,19 @@ export default function PlanDraw() {
   const picker = useRef<HTMLInputElement>(null);
   const planPicker = useRef<HTMLInputElement>(null);
 
-  useEffect(() => () => refs.forEach((r) => URL.revokeObjectURL(r.url)), [refs]);
+  // Only the ones dropped in by hand: the brand plate's URLs are the hook's.
+  useEffect(
+    () => () => refs.filter((r) => !r.brand).forEach((r) => URL.revokeObjectURL(r.url)),
+    [refs],
+  );
+
+  const studio = useBrandPlate(asked, brandGet, BRAND_SLOTS);
+  useEffect(() => {
+    if (studio.plate.length === 0) return;
+    const brand: Ref[] = studio.plate.map((b) => ({ id: `brand:${b.name}`, file: b.file, url: b.url, brand: true }));
+    setRefs((r) => [...brand, ...r.filter((x) => !x.brand)].slice(0, MAX_REFS));
+    return () => setRefs((r) => r.filter((x) => !x.brand));
+  }, [studio.plate]);
 
   function open(text: string) {
     setFault(null);
@@ -298,14 +333,25 @@ export default function PlanDraw() {
                 {drawn.length ? ` \u00b7 ${drawn.length} drawn \u00b7 \u20b9${spent.toFixed(2)} spent` : ""}
               </p>
             </div>
+            {studio.unnamed || studio.missing ? (
+              <p className="pd-warn">
+                <strong>No brand picture is attached.</strong> {studio.said}
+              </p>
+            ) : studio.said ? (
+              <p className="pb-hint">{studio.said}</p>
+            ) : null}
             <div className="pd-open-acts">
               <button
                 type="button"
                 className="pb-go pd-sweep"
                 onClick={sweeping ? () => (stop.current = true) : sweep}
-                disabled={anyBusy && !sweeping}
+                disabled={(anyBusy && !sweeping) || studio.loading}
               >
-                {sweeping ? "Stop after this one" : "Draw the undrawn"}
+                {studio.loading
+                  ? "Fetching the brand…"
+                  : sweeping
+                    ? "Stop after this one"
+                    : "Draw the undrawn"}
               </button>
               <button type="button" className="pb-link" onClick={() => setPlan(null)}>
                 close this plan
@@ -333,10 +379,30 @@ export default function PlanDraw() {
                 . Pictures dropped here become references for every draw.
               </span>
             </div>
+            <label className="pb-label" htmlFor="pd-client">
+              Whose plan is it
+            </label>
+            <div className="pb-drop pd-who">
+              <input
+                id="pd-client"
+                value={key}
+                onChange={(e) => setKey(e.target.value.trim().toLowerCase())}
+                placeholder="caring-touch"
+                spellCheck={false}
+              />
+              <span className="pb-hint">
+                The client’s key, as the board spells it. Their logo, cast and look plate are
+                fetched and attached to every draw — without them a four-line prompt draws an
+                invented logo.
+              </span>
+            </div>
             <button
               type="button"
               className="pb-go"
-              onClick={() => open(source)}
+              onClick={() => {
+                setAsked(key);
+                open(source);
+              }}
               disabled={!source.trim()}
             >
               Open this plan
@@ -399,7 +465,7 @@ export default function PlanDraw() {
             </button>
             <span className="pb-note">
               {refs.length
-                ? `${refs.length} on every draw`
+                ? `${refs.length} on every draw${refs.some((r) => r.brand) ? ", brand included" : ""}`
                 : "the brand plate goes here \u2014 four lines alone draw a bare frame"}
             </span>
           </div>
@@ -475,7 +541,7 @@ export default function PlanDraw() {
                       type="button"
                       className="pb-go"
                       onClick={() => draw(asset.code)}
-                      disabled={row.busy || sweeping || !prompt.trim()}
+                      disabled={row.busy || sweeping || !prompt.trim() || studio.loading}
                     >
                       {row.busy ? "Drawing\u2026" : shot ? "Draw it again" : "Draw"}
                     </button>

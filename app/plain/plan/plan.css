@@ -210,3 +210,38 @@
 .pd-quiet li:last-child {
   border-bottom: 0;
 }
+
+/* Whose plan it is: the key the board spells the client with, which is the
+   only way this page can find their logo. */
+.pd-who input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+}
+
+.pd-who input:focus {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.pd-who input::placeholder {
+  color: #6f7570;
+}
+
+/* Said loudly, not hinted: a draw with no brand attached comes back looking
+   finished and wearing a logo the image model made up. */
+.pd-warn {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #c8922a;
+  border-left: 3px solid #c8922a;
+  border-radius: 8px;
+  background: #fdf6e6;
+  font-size: 13px;
+  line-height: 1.5;
+}

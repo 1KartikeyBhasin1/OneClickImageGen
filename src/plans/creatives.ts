@@ -3,9 +3,10 @@ import { MODELS } from "../config.ts";
 import { query } from "../db/client.ts";
 import { structured } from "../providers/anthropic.ts";
 import { blobStore } from "../storage/blob.ts";
-import { planCreativeKey, planCreativesPrefix } from "../storage/keys.ts";
+import { brandKey, contentTypeOf, planCreativeKey, planCreativesPrefix } from "../storage/keys.ts";
 import { logSpend } from "./generate.ts";
 import type { Asset, Plan } from "./schema.ts";
+import { readSources } from "./sources.ts";
 import { loadPlan } from "./store.ts";
 
 /**
@@ -24,6 +25,19 @@ import { loadPlan } from "./store.ts";
  * comes back to keepCreative below. Nothing between the prompt and the image
  * model reads or rewrites the prompt — that is the point of the experiment.
  */
+
+/**
+ * What a draw needs: the prompts, and the brand material they assume.
+ *
+ * These travel together on purpose. A prompt is short because the brand rides
+ * along as a reference picture, and for a while the two halves of that bargain
+ * were decided in different places — the writer left the logo out of the
+ * prompt, and a separate widget in the browser decided what to attach, which
+ * was nothing. Neither half knew the other had failed, so every client drew
+ * confident frames wearing invented logos. One response now carries both, so
+ * no surface can read the prompts without being handed what they rely on.
+ */
+export type CreativeBoard = { creatives: Creative[]; brand: BrandPicture[] };
 
 /** What the writer is told. Drawn from house/planning.md; see the doctrine there. */
 const DOCTRINE = `You write prompts for an image model, one per social-media asset in an
@@ -61,6 +75,34 @@ composition. Do not list bans — "no text", "no logos" — a ban is specifying 
 another name and it is what made the earlier frames dull and empty. The brand's
 own material rides along separately as a reference picture and carries the
 palette, the type and the portrait better than any sentence about them.
+
+You are told which of the brand's own pictures will be attached to the draw.
+Read that list before you write a word, because it decides what you may leave
+out. Where a logo is attached, never describe it: the model copies it from the
+picture and invents one from any sentence about it. Where a cast is attached,
+the figures' looks are carried for you; name them and say what they are doing,
+nothing more.
+
+Where the list is empty, the bargain this whole approach rests on is off. Say
+the client's name and what kind of place it is, so at least the name on the
+frame is right, and let the model find the rest. Still do not describe a logo
+or invent a mark — a wrong logo drawn confidently is worse than none.
+
+The plan also sets rules for the month, and they are not all of one kind.
+Two kinds belong in a prompt:
+
+- A figure that recurs. If the brand's pictures are led by named characters,
+  name them and say what each is doing. A reference picture carries their
+  faces; only the prompt can say they are in this one at all.
+- A limit on what may be shown — no photography, no patients, no named
+  condition. Say it in a short clause. This is not the ban-list warned about
+  below: a brand that may not show patients and does is in breach, not merely
+  off-brand, and one clause is cheaper than a frame that cannot be posted.
+
+The rest stay out, for the usual reason: palette, hex codes, type, the layout
+of the card, the wording of a closing line and any disclosure block. The
+reference picture carries all of it, and an image model given the reference
+sets them better than a sentence can.
 
 Each asset carries a VISUAL field written by the planner, and most of them
 stage the frame for you: "paper-white 4:5, one small teal tick, slightly
@@ -101,6 +143,126 @@ const Written = z.object({
     .describe("one entry per asset in the plan, in the plan's own order"),
 });
 
+/**
+ * A picture the brand already owns, to ride along with every draw.
+ *
+ * `name` is "{stem}/{file}", because one plan client can draw on more than
+ * one studio stem and the file name alone would not say which.
+ */
+export type BrandPicture = { name: string; label: string; bytes: number };
+
+/** Only plain picture files, and only straight inside the brand's folder. */
+const PICTURE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpe?g|webp)$/;
+
+/**
+ * Which of a brand's pictures matter most to a draw, best first.
+ *
+ * The logo leads because it is the one thing the image model cannot invent
+ * and cannot be told: handed four lines and no logo it draws a plausible one,
+ * which is worse than none. Then the cast, so recurring figures stay the same
+ * people month to month, then the look plate for palette and type.
+ *
+ * One of each kind before a second of any: only three or four pictures reach
+ * the image model, and a folder holding "logo.png", "logo light.png",
+ * "look.png" and "look source.png" was spending two of those slots on logos
+ * and then handing over the source file instead of the look plate. Within a
+ * kind the plain name wins, since "look.png" is the plate and "look
+ * source.png" is what it was cut from.
+ */
+const RANK = ["logo", "cast", "look"];
+const rank = (file: string) => {
+  const i = RANK.findIndex((r) => file.toLowerCase().startsWith(r));
+  return i === -1 ? RANK.length : i;
+};
+
+/** Best of each kind, in RANK order, then the second of each, and so on. */
+function bestFirst(found: BrandPicture[]): BrandPicture[] {
+  const byKind = new Map<number, BrandPicture[]>();
+  for (const p of [...found].sort(
+    (a, b) => file(a.name).length - file(b.name).length || a.name.localeCompare(b.name),
+  )) {
+    const k = rank(file(p.name));
+    byKind.set(k, [...(byKind.get(k) ?? []), p]);
+  }
+
+  const kinds = [...byKind.keys()].sort((a, b) => a - b);
+  const out: BrandPicture[] = [];
+  for (let round = 0; out.length < found.length; round++) {
+    for (const k of kinds) {
+      const one = byKind.get(k)?.[round];
+      if (one) out.push(one);
+    }
+  }
+  return out;
+}
+
+/**
+ * The brand material this client already has in the store.
+ *
+ * The plan names its studio stems in plan_clients.sources; the pictures live
+ * under brands/{stem}/. Only the folder's own files, never references/ or the
+ * thumbnails under it — those are a picker's business, not a draw's.
+ *
+ * `skipped` is the stems it could not even ask about. One client's studio
+ * names "Lex", which brandKey refuses, and a stem it refuses used to throw
+ * past this function and fail the whole listing — leaving a client with real
+ * pictures looking exactly like one with none. A bad stem now costs that stem
+ * only, and is reported rather than swallowed, because "we cannot address
+ * that folder" and "this client has no logo" want different answers from
+ * whoever reads it.
+ */
+export async function brandStudio(
+  client: string,
+): Promise<{ pictures: BrandPicture[]; skipped: string[] }> {
+  const { studio } = await readSources(client);
+  const store = await blobStore();
+  const found: BrandPicture[] = [];
+  const skipped: string[] = [];
+
+  for (const stem of studio) {
+    let prefix: string;
+    try {
+      prefix = brandKey(stem);
+    } catch {
+      skipped.push(stem);
+      continue;
+    }
+    for (const o of await store.list(prefix).catch(() => [])) {
+      const file = o.key.slice(prefix.length);
+      if (file.includes("/") || !PICTURE.test(file)) continue;
+      found.push({
+        name: `${stem}/${file}`,
+        label: file.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
+        bytes: o.size,
+      });
+    }
+  }
+
+  return { pictures: bestFirst(found), skipped };
+}
+
+/** Just the pictures, for callers with nothing to say about a bad stem. */
+export async function brandPictures(client: string): Promise<BrandPicture[]> {
+  return (await brandStudio(client)).pictures;
+}
+
+const file = (name: string) => name.slice(name.indexOf("/") + 1);
+
+/** The bytes behind one brand picture, or null. Validates the name itself. */
+export async function readBrandPicture(
+  client: string,
+  name: string,
+): Promise<{ bytes: Buffer; type: string } | null> {
+  // Checked against what this client actually has rather than parsed and
+  // trusted: a name off the wire never reaches a key it was not listed under.
+  const known = await brandPictures(client);
+  if (!known.some((p) => p.name === name)) return null;
+
+  const cut = name.indexOf("/");
+  const bytes = await (await blobStore()).get(brandKey(name.slice(0, cut), name.slice(cut + 1)));
+  return bytes ? { bytes, type: contentTypeOf(name) } : null;
+}
+
 /** One asset's picture, as the board shows it. */
 export type Creative = {
   code: string;
@@ -121,7 +283,7 @@ function visualOf(a: Asset): string {
 }
 
 /** What the model is shown: the month's idea, then each asset in its own words. */
-function brief(plan: Plan): string {
+function brief(plan: Plan, brand: BrandPicture[]): string {
   const lines: string[] = [
     `Client: ${plan.client.name} — ${plan.client.descriptor}`,
     `Month: ${plan.period.start} to ${plan.period.end}`,
@@ -129,8 +291,23 @@ function brief(plan: Plan): string {
     `Headline: ${plan.creative.headline} / ${plan.creative.subline}`,
     `The month's idea: ${plan.creative.body}`,
     "",
-    "The assets:",
+    brand.length > 0
+      ? `Riding along with every draw, as reference pictures: ${brand
+          .map((b) => b.label)
+          .join(", ")}. Do not describe what these carry.`
+      : "No brand picture will be attached to these draws: this client has none in the studio. " +
+        "Write accordingly — name the client plainly, and do not describe or invent a logo.",
   ];
+
+  // The rules are where a brand says who recurs in its pictures and what it
+  // may not show. Leaving them out is how a clinic with two named figures and
+  // a no-photography rule got a frame full of stock patients.
+  if (plan.creative.rules.length > 0) {
+    lines.push("", "The month's rules, as the plan sets them:");
+    for (const r of plan.creative.rules) lines.push(`  ${r.label}: ${r.text}`);
+  }
+
+  lines.push("", "The assets:");
   for (const a of plan.assets) {
     lines.push(
       "",
@@ -151,8 +328,8 @@ function brief(plan: Plan): string {
  * to the plan the account lead approved, and writing one must not quietly
  * un-approve a month or make its PDF look stale.
  */
-export async function writePrompts(client: string, key: string): Promise<Creative[]> {
-  const plan = await loadPlan(client, key);
+export async function writePrompts(client: string, key: string): Promise<CreativeBoard> {
+  const [plan, brand] = await Promise.all([loadPlan(client, key), brandPictures(client)]);
 
   const { data, usage } = await structured({
     schema: Written,
@@ -160,7 +337,7 @@ export async function writePrompts(client: string, key: string): Promise<Creativ
     effort: "medium",
     maxTokens: 16_000,
     system: [{ text: DOCTRINE, cache: true }],
-    content: brief(plan),
+    content: brief(plan, brand),
   });
 
   const byCode = new Map(data.prompts.map((p) => [p.code, p.prompt?.trim() || null]));
@@ -179,12 +356,13 @@ export async function writePrompts(client: string, key: string): Promise<Creativ
   ]);
   await logSpend(client, key, "image prompts", MODELS.worker, usage);
 
-  return withKept(client, key, next);
+  return { creatives: await withKept(client, key, next), brand };
 }
 
 /** The month's pictures as they stand, without writing anything. */
-export async function readCreatives(client: string, key: string): Promise<Creative[]> {
-  return withKept(client, key, await loadPlan(client, key));
+export async function readCreatives(client: string, key: string): Promise<CreativeBoard> {
+  const [plan, brand] = await Promise.all([loadPlan(client, key), brandPictures(client)]);
+  return { creatives: await withKept(client, key, plan), brand };
 }
 
 async function withKept(client: string, key: string, plan: Plan): Promise<Creative[]> {
