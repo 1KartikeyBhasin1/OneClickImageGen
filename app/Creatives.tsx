@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useBrandPlate } from "./brand-plate.ts";
 import { withBase } from "@/base-path.ts";
 import { authedFetch } from "@/auth/client.ts";
+import { BRAND_SLOTS, MAX_REFS } from "@/plans/brand-slots.ts";
 
 /**
  * A month's pictures, drawn from the plan's own four-line prompts.
@@ -39,18 +40,6 @@ const SIZES = [
 
 const QUALITIES = ["low", "medium", "high", "xhigh"] as const;
 
-/** /plain's own ceiling, and the brand's own pictures have to fit inside it. */
-const MAX_REFS = 4;
-
-/**
- * How many of those slots the brand's own pictures may take on open.
- *
- * Three, so there is always a slot left for something dropped in by hand. The
- * brand's pictures are ranked server-side, logo first: the logo is the one
- * thing the image model cannot invent and cannot be told, and a draw without
- * it comes back wearing a plausible logo that is not the client's.
- */
-const BRAND_SLOTS = 3;
 
 /** What one draw costs, near enough to warn with before spending twelve of them. */
 const RUPEES_EACH = 4;
@@ -132,6 +121,8 @@ export default function Creatives({
   const [fault, setFault] = useState("");
   const [sweeping, setSweeping] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [adding, setAdding] = useState("");
   const stop = useRef(false);
 
   const api = `/api/plans/${client}/${month}/creatives`;
@@ -139,6 +130,8 @@ export default function Creatives({
   const drawable = (list ?? []).filter((c) => c.prompt !== null);
   const quiet = (list ?? []).filter((c) => c.prompt === null);
   const undrawn = drawable.filter((c) => !rows[c.code]?.shots.length).length;
+  /** Draws already kept against this month, reusable as a reference. */
+  const keptHere = (list ?? []).filter((c) => c.kept);
 
   const row = (code: string): Row => rows[code] ?? EMPTY;
   const setRow = (code: string, patch: Partial<Row>) =>
@@ -176,7 +169,7 @@ export default function Creatives({
   // The half of the bargain the prompts depend on: see app/brand-plate.ts.
   // The hook owns the fetching and the object URLs; this only files what it
   // brings back in front of anything dropped by hand, because the brand's own
-  // pictures are the ones that must survive /plain's four-reference cap.
+  // pictures are the ones that must survive /plain's reference cap.
   const studio = useBrandPlate(client, authedFetch, BRAND_SLOTS);
   useEffect(() => {
     if (studio.plate.length === 0) return;
@@ -338,6 +331,46 @@ export default function Creatives({
     setSweeping(false);
   }
 
+  /**
+   * Attach something the app already has: a stored brand picture, or a draw
+   * kept earlier this month.
+   *
+   * Worth its own path rather than asking people to find the file again. Both
+   * live behind the signed API and not on anybody's disk — a logo uploaded on
+   * the brief page was, until this, reachable only by downloading it first,
+   * which is exactly the step the upload was meant to remove.
+   */
+  async function attach(name: string, path: string) {
+    if (refs.length >= MAX_REFS) {
+      return setFault(`${MAX_REFS} pictures ride along at most. Take one off first.`);
+    }
+    setFault("");
+    setAdding(name);
+    try {
+      const res = await authedFetch(path);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      setRefs((r) =>
+        r.some((x) => x.name === name)
+          ? r
+          : [
+              ...r,
+              {
+                name,
+                file: new File([blob], `${name.replace(/[^\w.-]+/g, "-")}.png`, { type: blob.type }),
+                url,
+                brand: false,
+              },
+            ].slice(0, MAX_REFS),
+      );
+    } catch {
+      setFault(`${name} could not be attached.`);
+    } finally {
+      setAdding("");
+    }
+  }
+
   function addRefs(files: File[]) {
     const pictures = files.filter((f) => f.type.startsWith("image/"));
     if (pictures.length === 0) return;
@@ -425,39 +458,42 @@ export default function Creatives({
           </label>
         </div>
 
-        <div
-          className="pl-cr-refs"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            addRefs([...e.dataTransfer.files]);
-          }}
-        >
-          {refs.map((r, i) => (
-            <span key={r.url} className={`pl-cr-ref${r.brand ? " is-brand" : ""}`} title={r.name}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={r.url} alt="" />
-              <button type="button" onClick={() => setRefs((x) => x.filter((_, j) => j !== i))} aria-label={`Remove ${r.name}`}>
-                ×
+        <div className="pl-cr-plate">
+          <span>
+            Riding along · {refs.length} of {MAX_REFS}
+          </span>
+          <div
+            className="pl-cr-refs"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              addRefs([...e.dataTransfer.files]);
+            }}
+          >
+            {refs.map((r, i) => (
+              <span key={r.url} className={`pl-cr-ref${r.brand ? " is-brand" : ""}`} title={r.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={r.url} alt="" />
+                <button
+                  type="button"
+                  onClick={() => setRefs((x) => x.filter((_, j) => j !== i))}
+                  aria-label={`Remove ${r.name}`}
+                >
+                  ×
+                </button>
+                <small>{r.name}</small>
+              </span>
+            ))}
+            {refs.length < MAX_REFS ? (
+              <button
+                type="button"
+                className={`pl-cr-add${picking ? " is-open" : ""}`}
+                onClick={() => setPicking((p) => !p)}
+              >
+                {refs.length ? "+" : "Add a reference"}
               </button>
-              <small>{r.name}</small>
-            </span>
-          ))}
-          {refs.length < MAX_REFS ? (
-            <label className="pl-cr-add">
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={(e) => {
-                  addRefs([...(e.target.files ?? [])]);
-                  e.target.value = "";
-                }}
-              />
-              {refs.length ? "+" : "Drop a reference"}
-            </label>
-          ) : null}
+            ) : null}
+          </div>
         </div>
 
         <div className="pl-cr-bar-go">
@@ -480,6 +516,92 @@ export default function Creatives({
           )}
         </div>
       </div>
+
+      {picking ? (
+        <div className="pl-cr-pick">
+          <div className="pl-cr-pick-head">
+            <b>Add a reference</b>
+            <span className="pl-cr-pick-room">
+              {MAX_REFS - refs.length} slot{MAX_REFS - refs.length === 1 ? "" : "s"} left
+            </span>
+            <label className="pl-link">
+              From my computer
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={(e) => {
+                  addRefs([...(e.target.files ?? [])]);
+                  e.target.value = "";
+                  setPicking(false);
+                }}
+              />
+            </label>
+            <button type="button" className="pl-link" onClick={() => setPicking(false)}>
+              Close
+            </button>
+          </div>
+
+          <h4>{clientName}&rsquo;s brand pictures</h4>
+          {studio.pictures.length === 0 ? (
+            <p className="pl-hint">
+              None stored. Add one on the <a href={withBase(`/plans/${client}/brief`)}>brief page</a>{" "}
+              and it will be attached to every draw from then on.
+            </p>
+          ) : (
+            <div className="pl-cr-pick-row">
+              {studio.pictures.map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  className="pl-cr-pick-one"
+                  disabled={Boolean(adding) || refs.some((r) => r.name === p.label)}
+                  onClick={() =>
+                    void attach(
+                      p.label,
+                      `/api/plans/${client}/brand?file=${encodeURIComponent(p.name)}`,
+                    )
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={withBase(`/api/plans/${client}/brand?file=${encodeURIComponent(p.name)}`)} alt="" />
+                  <small>{refs.some((r) => r.name === p.label) ? "attached" : p.label}</small>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <h4>Kept this month</h4>
+          {keptHere.length === 0 ? (
+            <p className="pl-hint">Nothing kept yet. A picture you keep below can be reused here.</p>
+          ) : (
+            <div className="pl-cr-pick-row">
+              {keptHere.map((c) => (
+                <button
+                  key={c.code}
+                  type="button"
+                  className="pl-cr-pick-one is-code"
+                  disabled={Boolean(adding) || refs.some((r) => r.name === c.code)}
+                  onClick={() => void attach(c.code, `${api}/${c.code}`)}
+                  title={c.title}
+                >
+                  {/* No thumbnail here on purpose. A kept picture is served
+                      no-store — the key does not change when a different draw
+                      is kept — so a 64px tile would re-download two megabytes,
+                      and five of them queued ahead of the attach made picking
+                      one take nine seconds. The picture itself is on this same
+                      page, a few inches down. */}
+                  <b>{c.code}</b>
+                  <small>{refs.some((r) => r.name === c.code) ? "attached" : c.title}</small>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {adding ? <p className="pl-hint">Attaching {adding}…</p> : null}
+        </div>
+      ) : null}
 
       {brandNote}
 
@@ -527,110 +649,125 @@ export default function Creatives({
                 {c.kept ? <span className="pl-cr-kept">Kept</span> : null}
               </header>
 
-              <label className="pl-cr-prompt">
-                <span>Sent to the image model as it stands — {chars} characters</span>
-                <textarea
-                  rows={4}
-                  value={prompts[c.code] ?? ""}
-                  onChange={(e) => {
-                    fit(e.target);
-                    setPrompts((p) => ({ ...p, [c.code]: e.target.value }));
-                  }}
-                />
-              </label>
+              <div className="pl-cr-body">
+                <div className="pl-cr-say">
+                  <label className="pl-cr-prompt">
+                    <span>Sent to the image model as it stands — {chars} characters</span>
+                    <textarea
+                      rows={4}
+                      value={prompts[c.code] ?? ""}
+                      onChange={(e) => {
+                        fit(e.target);
+                        setPrompts((p) => ({ ...p, [c.code]: e.target.value }));
+                      }}
+                    />
+                  </label>
 
-              {c.visual ? (
-                <details className="pl-cr-visual">
-                  <summary>What the plan&rsquo;s VISUAL field says</summary>
-                  <p>{c.visual}</p>
-                </details>
-              ) : null}
+                  {c.visual ? (
+                    <details className="pl-cr-visual">
+                      <summary>What the plan&rsquo;s VISUAL field says</summary>
+                      <p>{c.visual}</p>
+                    </details>
+                  ) : null}
 
-              <div className="pl-cr-go">
-                <button
-                  type="button"
-                  className="pl-btn pl-btn-secondary"
-                  disabled={r.busy || sweeping || chars === 0 || studio.loading}
-                  onClick={() => void draw(c.code)}
-                >
-                  {r.busy ? "Drawing…" : studio.loading ? "Wait…" : showing ? "Regenerate" : "Draw"}
-                </button>
-                {shot ? (
-                  <button type="button" className="pl-btn pl-btn-primary" disabled={r.keeping || r.busy} onClick={() => void keep(c.code)}>
-                    {r.keeping ? "Keeping…" : "Keep"}
-                  </button>
-                ) : null}
-                {showing ? (
-                  <button
-                    type="button"
-                    className={`pl-btn pl-btn-ghost${r.editing ? " is-on" : ""}`}
-                    disabled={r.busy}
-                    onClick={() => setRow(c.code, { editing: !r.editing })}
-                  >
-                    Edit this image
-                  </button>
-                ) : null}
-                {showing ? (
-                  <button type="button" className="pl-link pl-link-quiet" disabled={r.busy} onClick={() => void discard(c.code, c.kept)}>
-                    Delete
-                  </button>
-                ) : null}
-              </div>
-
-              {r.editing && showing ? (
-                <div className="pl-cr-edit">
-                  <label htmlFor={`edit-${c.code}`}>What should change about this picture?</label>
-                  <textarea
-                    id={`edit-${c.code}`}
-                    rows={2}
-                    autoFocus
-                    placeholder="Plain words, as you would say them: “drop the button along the bottom”, “make the headline Hindi”, “take the stethoscope out”."
-                    value={r.instruction}
-                    onChange={(e) => setRow(c.code, { instruction: e.target.value })}
-                  />
-                  <div className="pl-panel-go">
-                    <span className="pl-hint">
-                      The picture goes back to the image model as a reference, with this instruction
-                      and nothing else.
-                    </span>
-                    <button type="button" className="pl-btn pl-btn-ghost" onClick={() => setRow(c.code, { editing: false })}>
-                      Cancel
+                  <div className="pl-cr-go">
+                    <button
+                      type="button"
+                      className="pl-btn pl-btn-secondary"
+                      disabled={r.busy || sweeping || chars === 0 || studio.loading}
+                      onClick={() => void draw(c.code)}
+                    >
+                      {r.busy ? "Drawing…" : studio.loading ? "Wait…" : showing ? "Regenerate" : "Draw"}
                     </button>
-                    <button type="button" className="pl-btn pl-btn-primary" disabled={r.busy || !r.instruction.trim()} onClick={() => void edit(c.code)}>
-                      {r.busy ? "Redrawing…" : "Redraw it"}
-                    </button>
+                    {shot ? (
+                      <button type="button" className="pl-btn pl-btn-primary" disabled={r.keeping || r.busy} onClick={() => void keep(c.code)}>
+                        {r.keeping ? "Keeping…" : "Keep"}
+                      </button>
+                    ) : null}
+                    {showing ? (
+                      <button
+                        type="button"
+                        className={`pl-btn pl-btn-ghost${r.editing ? " is-on" : ""}`}
+                        disabled={r.busy}
+                        onClick={() => setRow(c.code, { editing: !r.editing })}
+                      >
+                        Edit this image
+                      </button>
+                    ) : null}
+                    {showing ? (
+                      <button type="button" className="pl-link pl-link-quiet" disabled={r.busy} onClick={() => void discard(c.code, c.kept)}>
+                        Delete
+                      </button>
+                    ) : null}
                   </div>
+
+                  {r.editing && showing ? (
+                    <div className="pl-cr-edit">
+                      <label htmlFor={`edit-${c.code}`}>What should change about this picture?</label>
+                      <textarea
+                        id={`edit-${c.code}`}
+                        rows={2}
+                        autoFocus
+                        placeholder="Plain words, as you would say them: “drop the button along the bottom”, “make the headline Hindi”, “take the stethoscope out”."
+                        value={r.instruction}
+                        onChange={(e) => setRow(c.code, { instruction: e.target.value })}
+                      />
+                      <div className="pl-panel-go">
+                        <span className="pl-hint">
+                          The picture goes back to the image model as a reference, with this instruction
+                          and nothing else.
+                        </span>
+                        <button type="button" className="pl-btn pl-btn-ghost" onClick={() => setRow(c.code, { editing: false })}>
+                          Cancel
+                        </button>
+                        <button type="button" className="pl-btn pl-btn-primary" disabled={r.busy || !r.instruction.trim()} onClick={() => void edit(c.code)}>
+                          {r.busy ? "Redrawing…" : "Redraw it"}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {r.error ? <p className="pl-bad">{r.error}</p> : null}
                 </div>
-              ) : null}
 
-              {r.error ? <p className="pl-bad">{r.error}</p> : null}
+                <div className="pl-cr-frame">
+                  {shot ? (
+                    <figure className="pl-cr-shot">
+                      {/* The frame is capped in CSS so a portrait does not tower
+                          over its own prompt; this link is full size. */}
+                      <a href={shot.url} target="_blank" rel="noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={shot.url} alt={`${c.code}: ${c.title}`} />
+                      </a>
+                      <figcaption>
+                        {shot.seconds.toFixed(1)}s · ₹{shot.costInr.toFixed(2)} · {shot.size} · {shot.quality}
+                        {refs.length ? ` · ${refs.length} reference${refs.length === 1 ? "" : "s"}` : ""}
+                        {shot.edit ? ` · edited: “${shot.edit}”` : ""}
+                      </figcaption>
+                    </figure>
+                  ) : c.kept ? (
+                    <figure className="pl-cr-shot">
+                      <a href={withBase(`${api}/${c.code}`)} target="_blank" rel="noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={withBase(`${api}/${c.code}`)} alt={`${c.code}: ${c.title}`} />
+                      </a>
+                      <figcaption>Kept earlier. Draw again to replace it.</figcaption>
+                    </figure>
+                  ) : null}
 
-              {shot ? (
-                <figure className="pl-cr-shot">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={shot.url} alt={`${c.code}: ${c.title}`} />
-                  <figcaption>
-                    {shot.seconds.toFixed(1)}s · ₹{shot.costInr.toFixed(2)} · {shot.size} · {shot.quality}
-                    {refs.length ? ` · ${refs.length} reference${refs.length === 1 ? "" : "s"}` : ""}
-                    {shot.edit ? ` · edited: “${shot.edit}”` : ""}
-                  </figcaption>
-                </figure>
-              ) : c.kept ? (
-                <figure className="pl-cr-shot">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={withBase(`${api}/${c.code}`)} alt={`${c.code}: ${c.title}`} />
-                  <figcaption>Kept earlier. Draw again to replace it.</figcaption>
-                </figure>
-              ) : null}
-
-              {r.shots.length > 1 ? (
-                <div className="pl-cr-earlier">
-                  {r.shots.slice(1).map((s) => (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img key={s.file} src={s.url} alt="" title={`${s.seconds.toFixed(1)}s · ₹${s.costInr.toFixed(2)}`} />
-                  ))}
+                  {r.shots.length > 1 ? (
+                    <div className="pl-cr-earlier">
+                      {r.shots.slice(1).map((s) => (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img key={s.file} src={s.url} alt="" title={`${s.seconds.toFixed(1)}s · ₹${s.costInr.toFixed(2)}`} />
+                      ))}
+                    </div>
+                  ) : null}
+                  {!showing && r.shots.length === 0 ? (
+                    <p className="pl-cr-blank">{r.busy ? "Drawing…" : "Nothing drawn yet"}</p>
+                  ) : null}
                 </div>
-              ) : null}
+              </div>
             </section>
           );
         })}

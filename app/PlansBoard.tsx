@@ -2,7 +2,7 @@
 
 import { withBase } from "@/base-path.ts";
 import { authedFetch } from "@/auth/client.ts";
-import Creatives from "./Creatives.tsx";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useRef } from "react";
 import type { RefObject } from "react";
@@ -318,7 +318,7 @@ export default function PlansBoard({
   const label = useMemo(() => monthLabel(month), [month]);
   const [work, setWork] = useState<Record<string, Work>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [panel, setPanel] = useState<Record<string, "note" | "reject" | "remove" | "creatives" | null>>({});
+  const [panel, setPanel] = useState<Record<string, "note" | "reject" | "remove" | null>>({});
   const [moving, setMoving] = useState<string | null>(null);
   const [moveError, setMoveError] = useState<Record<string, string>>({});
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -462,7 +462,7 @@ export default function PlansBoard({
     setMoving(null);
   }
 
-  const toggle = (c: ClientRow, which: "note" | "reject" | "remove" | "creatives") =>
+  const toggle = (c: ClientRow, which: "note" | "reject" | "remove") =>
     setPanel((p) => ({ ...p, [c.key]: p[c.key] === which ? null : which }));
 
   return (
@@ -849,13 +849,9 @@ export default function PlansBoard({
                       Download
                     </a>
                     {isMonthPlan ? (
-                      <button
-                        type="button"
-                        className={`pl-btn pl-btn-ghost${panel[c.key] === "creatives" ? " is-on" : ""}`}
-                        onClick={() => toggle(c, "creatives")}
-                      >
-                        {panel[c.key] === "creatives" ? "Hide images" : "Generate images"}
-                      </button>
+                      <Link className="pl-btn pl-btn-ghost" href={`/plans/${c.key}/${month}/images`}>
+                        Generate images
+                      </Link>
                     ) : null}
                     <span className="pl-spacer" />
                     {isMonthPlan && !approvedNow ? (
@@ -889,12 +885,6 @@ export default function PlansBoard({
                 )}
               </div>
 
-              {panel[c.key] === "creatives" && plan ? (
-                <div className="pl-panel is-creatives">
-                  <Creatives client={c.key} clientName={c.name} month={month} label={label} />
-                </div>
-              ) : null}
-
               <footer className="pl-card-foot">
                 <div className="pl-foot-links">
                   <button type="button" className={`pl-link${c.sources === 0 ? " is-warn" : ""}`} onClick={() => setSourcesOf(c)}>
@@ -903,6 +893,9 @@ export default function PlansBoard({
                   <button type="button" className="pl-link" onClick={() => setScopeOf(c)}>
                     Scope{c.scopes[month] ? " •" : ""}
                   </button>
+                  <Link className="pl-link" href={`/plans/${c.key}/brief`}>
+                    Brief
+                  </Link>
                   <button type="button" className={`pl-link${panel[c.key] === "note" ? " is-on" : ""}`} onClick={() => toggle(c, "note")}>
                     Note{notes[c.key]?.trim() ? " •" : ""}
                   </button>

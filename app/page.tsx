@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { addMonths, formatWhen, monthName, monthOf, toIso, weeksOfMonth } from "@/plans/dates.ts";
 import { feedbackFor, planStatus } from "@/plans/feedback.ts";
 import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
@@ -6,6 +5,7 @@ import { listLibrary, readSources } from "@/plans/sources.ts";
 import type { Plan } from "@/plans/schema.ts";
 import { listClients, listPlans, loadPlan, planWrittenAt, readClientInfo, readSkipped, spendByPlan } from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
+import StudioHeader from "./StudioHeader.tsx";
 import AuthBoot from "./AuthBoot.tsx";
 import { admitPage } from "@/auth/guard.ts";
 
@@ -109,28 +109,7 @@ export default async function Home() {
 
   return (
     <div className="pl">
-      <header className="pl-top">
-        <div className="pl-top-inner">
-          <div className="pl-brand">
-            <span className="pl-logo" role="img" aria-label="Prometrix">
-              <span className="pl-logo-pro">Pro</span>
-              <span className="pl-logo-teal">met</span>
-              <span className="pl-logo-bars" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="pl-logo-teal">rix</span>
-            </span>
-            <span className="pl-brand-sep" aria-hidden="true" />
-            <span className="pl-brand-title">Monthly plans</span>
-          </div>
-          <nav className="pl-nav">
-            <Link href="/studio">Image studio</Link>
-          </nav>
-        </div>
-      </header>
+      <StudioHeader where="Monthly plans" />
 
       <main className="pl-main">
         <PlansBoard clients={rows} defaultMonth={nextMonth} skipped={skipped} />

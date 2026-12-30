@@ -5,8 +5,9 @@ import { structured } from "../providers/anthropic.ts";
 import { blobStore } from "../storage/blob.ts";
 import { brandKey, contentTypeOf, planCreativeKey, planCreativesPrefix } from "../storage/keys.ts";
 import { logSpend } from "./generate.ts";
+import { BRAND_SLOTS } from "./brand-slots.ts";
 import type { Asset, Plan } from "./schema.ts";
-import { readSources } from "./sources.ts";
+import { readSources, saveSources } from "./sources.ts";
 import { loadPlan } from "./store.ts";
 
 /**
@@ -232,7 +233,7 @@ export async function brandStudio(
       if (file.includes("/") || !PICTURE.test(file)) continue;
       found.push({
         name: `${stem}/${file}`,
-        label: file.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
+        label: label(file),
         bytes: o.size,
       });
     }
@@ -248,6 +249,13 @@ export async function brandPictures(client: string): Promise<BrandPicture[]> {
 
 const file = (name: string) => name.slice(name.indexOf("/") + 1);
 
+/** What a picture is called on screen: its file name, without the plumbing. */
+const label = (file: string) =>
+  file
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]/g, " ")
+    .trim();
+
 /** The bytes behind one brand picture, or null. Validates the name itself. */
 export async function readBrandPicture(
   client: string,
@@ -261,6 +269,122 @@ export async function readBrandPicture(
   const cut = name.indexOf("/");
   const bytes = await (await blobStore()).get(brandKey(name.slice(0, cut), name.slice(cut + 1)));
   return bytes ? { bytes, type: contentTypeOf(name) } : null;
+}
+
+/**
+ * The kinds of brand picture a draw knows what to do with.
+ *
+ * The same three the ranking reads, plus "other" for everything else. The
+ * kind is not decoration: a picture is named after it, and the name is the
+ * only thing bestFirst and the writer's brief have to go on. Letting people
+ * upload "WhatsApp Image 2026-12-30.png" and calling it a logo would put the
+ * ranking back where it was — spending the slots in upload order.
+ */
+export const BRAND_KINDS = ["logo", "cast", "look", "other"] as const;
+export type BrandKind = (typeof BRAND_KINDS)[number];
+
+/** The same ceiling /plain puts on one reference picture. */
+export const BRAND_MAX_BYTES = 10 * 1024 * 1024;
+
+const EXTENSION = /\.(png|jpe?g|webp)$/i;
+
+/**
+ * Which folder this client's own uploads go into, making one if it has none.
+ *
+ * Reading the brand was never the problem; having nowhere to put one was.
+ * Five clients name no studio folder at all and one names "Lex", which the
+ * store cannot address, so for them "upload a logo" had no destination and
+ * every draw went out bare. A client key is a valid stem by construction —
+ * CLIENT is a subset of STEM — so the client's own key is the folder, and it
+ * is written into the roster rather than guessed at again on the next read.
+ */
+export async function brandStem(client: string): Promise<string> {
+  const sources = await readSources(client);
+  for (const stem of sources.studio) {
+    try {
+      brandKey(stem);
+      return stem;
+    } catch {
+      // Named but unaddressable. Not this client's upload folder.
+    }
+  }
+
+  brandKey(client);
+  await saveSources(client, { ...sources, studio: [...sources.studio, client] });
+  return client;
+}
+
+/**
+ * The name a picture is filed under: its kind, so the ranking can read it.
+ *
+ * A second logo becomes "logo-2.png" rather than overwriting the first, and
+ * bestFirst takes the plain name ahead of it. "other" keeps the uploader's
+ * own name, cleaned, because there is nothing better to call it.
+ */
+function pictureName(kind: BrandKind, filename: string, taken: Set<string>): string {
+  const ext = (EXTENSION.exec(filename)?.[1] ?? "png").toLowerCase();
+  const base =
+    kind === "other"
+      ? filename
+          .split(/[\\/]/)
+          .pop()!
+          .replace(EXTENSION, "")
+          .replace(/[^A-Za-z0-9._-]+/g, "-")
+          .replace(/^[^A-Za-z0-9]+/, "")
+          .slice(0, 48) || "picture"
+      : kind;
+
+  for (let n = 1; ; n++) {
+    const name = `${n === 1 ? base : `${base}-${n}`}.${ext}`;
+    if (PICTURE.test(name) && !taken.has(name.toLowerCase())) return name;
+  }
+}
+
+/**
+ * Put one picture in this client's brand folder, where every draw will find it.
+ *
+ * Deliberately the same folder brandStudio lists rather than a second store
+ * beside it. The attaching, the ranking and the writer's brief all read one
+ * place, and a picture uploaded here is attached to the next draw without
+ * anything else being told about it.
+ */
+export async function addBrandPicture(
+  client: string,
+  kind: BrandKind,
+  filename: string,
+  bytes: Buffer,
+  type: string,
+): Promise<BrandPicture> {
+  if (bytes.byteLength > BRAND_MAX_BYTES) throw new Error("That picture is over 10 MB.");
+  if (!EXTENSION.test(filename)) throw new Error("Only PNG, JPEG and WebP pictures.");
+
+  const stem = await brandStem(client);
+  const prefix = brandKey(stem);
+  const store = await blobStore();
+  const taken = new Set(
+    (await store.list(prefix).catch(() => [])).map((o) => o.key.slice(prefix.length).toLowerCase()),
+  );
+
+  const name = pictureName(kind, filename, taken);
+  await store.put(brandKey(stem, name), bytes, {
+    contentType: type.startsWith("image/") ? type : contentTypeOf(name),
+  });
+
+  return {
+    name: `${stem}/${name}`,
+    label: label(name),
+    bytes: bytes.byteLength,
+  };
+}
+
+/** Take one back out. Checked against what this client has, like the read is. */
+export async function removeBrandPicture(client: string, name: string): Promise<boolean> {
+  const known = await brandPictures(client);
+  if (!known.some((p) => p.name === name)) return false;
+
+  const cut = name.indexOf("/");
+  await (await blobStore()).delete(brandKey(name.slice(0, cut), name.slice(cut + 1)));
+  return true;
 }
 
 /** One asset's picture, as the board shows it. */
@@ -283,7 +407,11 @@ function visualOf(a: Asset): string {
 }
 
 /** What the model is shown: the month's idea, then each asset in its own words. */
-function brief(plan: Plan, brand: BrandPicture[]): string {
+function brief(plan: Plan, all: BrandPicture[]): string {
+  // Only what the draw will actually carry. The list is ranked, the panel
+  // attaches the first BRAND_SLOTS of it, and a writer told about a fifth
+  // picture leaves out something that is not in fact coming along.
+  const brand = all.slice(0, BRAND_SLOTS);
   const lines: string[] = [
     `Client: ${plan.client.name} — ${plan.client.descriptor}`,
     `Month: ${plan.period.start} to ${plan.period.end}`,

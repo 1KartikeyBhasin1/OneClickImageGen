@@ -30,8 +30,12 @@ const MODELS = ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"] as const;
 const SIZES = ["1024x1024", "1024x1536", "1536x1024"] as const;
 const QUALITIES = ["low", "medium", "high", "xhigh"] as const;
 
-/** Reference images are billed as input pixels, so the door is only so wide. */
-const MAX_REFS = 4;
+/**
+ * Reference images are billed as input pixels, so the door is only so wide.
+ * Kept in step with src/plans/brand-slots.ts by hand: this route imports
+ * nothing from src/, which is the whole point of it.
+ */
+const MAX_REFS = 8;
 const MAX_REF_BYTES = 10 * 1024 * 1024;
 
 /** The model that drives the web path. It orchestrates; it does not draw. */

@@ -3301,17 +3301,13 @@ body:has(.pl) {
 /* ---------------------------------------------------------------------------
    Creatives: the month's pictures, drawn from the plan's four-line prompts.
 
-   The panel lives inside a plan card, so it stays flat — no second card, no
-   shadow, no border box around the whole thing. What separates one asset from
-   the next is a hairline and the paper going white, the same two moves the
-   rest of this board uses. Pictures are the loudest thing on the page, so
-   everything around them is quiet: no colour but the one accent, buttons at
-   the size they are everywhere else.
+   These used to unfold inside a plan card and now have a page of their own;
+   the flatness stayed. No second card, no shadow, no border box around the
+   whole thing. What separates one asset from the next is a hairline and the
+   paper going white, the same two moves the rest of this board uses. Pictures
+   are the loudest thing on the page, so everything around them is quiet: no
+   colour but the one accent, buttons at the size they are everywhere else.
    ------------------------------------------------------------------------ */
-
-.pl-panel.is-creatives {
-  gap: 14px;
-}
 
 .pl-cr {
   display: flex;
@@ -3367,25 +3363,49 @@ body:has(.pl) {
   box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
 }
 
-/* The brand plate and anything else riding along with every draw. */
-.pl-cr-refs {
+/* The brand plate and anything else riding along with every draw.
+   Labelled like the selects beside it, because what is attached decides what
+   comes back far more than the quality setting does. */
+.pl-cr-plate {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
+  flex-direction: column;
+  gap: 4px;
 }
 
+.pl-cr-plate > span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-faint);
+}
+
+.pl-cr-refs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+}
+
+/* One thumbnail and its name are a single column. The name used to be a child
+   of a box fixed at 46px, so it hung out below the bar's own background and
+   the strip spilled past the tile it sits in. */
 .pl-cr-ref {
   position: relative;
-  display: block;
-  width: 46px;
-  height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 54px;
 }
 
 .pl-cr-ref img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 54px;
+  height: 54px;
+  /* contain, not cover: a logo is wider than it is tall, and a square crop cut
+     the ends off the one thing somebody is checking is there. */
+  object-fit: contain;
+  padding: 3px;
   border-radius: 7px;
   border: 1px solid var(--pl-line);
   background: var(--pl-paper);
@@ -3393,13 +3413,13 @@ body:has(.pl) {
 
 .pl-cr-ref button {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 18px;
-  height: 18px;
+  top: -5px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   color: var(--pl-paper);
   background: var(--pl-navy);
@@ -3411,10 +3431,12 @@ body:has(.pl) {
 .pl-cr-add {
   display: grid;
   place-items: center;
-  min-width: 46px;
-  height: 46px;
+  min-width: 54px;
+  height: 54px;
   padding: 0 12px;
   font-size: 12px;
+  text-align: center;
+  line-height: 1.25;
   color: var(--pl-faint);
   background: var(--pl-paper);
   border: 1px dashed #b7d9e8;
@@ -3656,8 +3678,7 @@ body:has(.pl) {
 /* A reference's own name under it, so what is riding along is never a guess. */
 .pl-cr-ref small {
   display: block;
-  max-width: 62px;
-  margin-top: 3px;
+  max-width: 54px;
   font-size: 9.5px;
   line-height: 1.2;
   text-align: center;
@@ -3671,10 +3692,6 @@ body:has(.pl) {
 .pl-cr-ref.is-brand img {
   border-color: var(--pl-accent);
   box-shadow: 0 0 0 1px var(--pl-accent-soft);
-}
-
-.pl-cr-refs {
-  align-items: flex-start;
 }
 
 .pl-cr-said {
@@ -3699,4 +3716,760 @@ body:has(.pl) {
 
 .pl .pl-cr-warn strong {
   font-weight: 650;
+}
+
+/* ===================================================================
+   The two rooms off the board: a client's pictures, a client's brief.
+   Both were panels inside a 700px card, which is why the pictures
+   "looked clustered" — a dozen prompts and their frames had nowhere to
+   go. A room has its own width, its own title and a way back out.
+   =================================================================== */
+
+/* The way out, left of the room's name. The logo goes to the board too,
+   but a link that says where it goes is not the same as one that doesn't. */
+.pl-brand-back {
+  font-size: 13.5px;
+  color: var(--pl-accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.pl-brand-back:hover {
+  background: var(--pl-accent-soft);
+}
+
+.pl-brand-back::after {
+  content: "›";
+  margin-left: 8px;
+  color: var(--pl-faint);
+}
+
+/* Wider than the board. The board is a grid of cards and reads better
+   capped; these rooms hold one client's prompts beside their pictures. */
+.pl-wide {
+  max-width: 1480px;
+}
+
+.pl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 32px 0 20px;
+  border-bottom: 1px solid var(--pl-line);
+  margin-bottom: 20px;
+}
+
+.pl-head-name {
+  font-family: var(--pl-head);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--pl-navy);
+  margin: 0;
+}
+
+.pl-head-sub {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  color: var(--pl-faint);
+}
+
+.pl-head-idea {
+  margin: 0;
+  max-width: 46ch;
+  text-align: right;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pl-grey);
+}
+
+/* --- the pictures room ------------------------------------------- */
+
+/* The settings and the reference strip apply to every draw, so they stay
+   in sight while the list scrolls past them. 60px is .pl-top's height. */
+.pl-wide .pl-cr-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  background: var(--pl-paper);
+  box-shadow: 0 6px 16px -12px rgba(27, 58, 92, 0.5);
+}
+
+/* Prompt on the left, picture on the right, every row the same shape.
+   Before this the frame simply followed the buttons, so each asset's
+   picture started at a different place down the page. */
+.pl-cr-body {
+  display: grid;
+  gap: 8px 24px;
+  align-items: start;
+}
+
+.pl-cr-say {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pl-cr-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Holds the column open before anything is drawn, so the prompt boxes do
+   not jump sideways as pictures land one by one. */
+.pl-cr-blank {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1px dashed var(--pl-line);
+  border-radius: 10px;
+  background: var(--pl-tile);
+  font-size: 12px;
+  color: var(--pl-faint);
+}
+
+@media (min-width: 1000px) {
+  .pl-cr-body {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .pl-cr-frame {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+}
+
+/* --- the brief room ---------------------------------------------- */
+
+.pl-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pl-brief-one {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pl-brief-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.pl-brief-head b {
+  font-family: var(--pl-head);
+  font-size: 15px;
+  color: var(--pl-ink);
+}
+
+.pl-brief-when {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--pl-faint);
+}
+
+.pl-brief-acts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pl-brief-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-faint);
+}
+
+.pl-brief-count.is-over {
+  color: var(--pl-coral);
+  font-weight: 600;
+}
+
+.pl-brief-dirty {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-amber);
+  background: var(--pl-amber-soft);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+/* A brief is read by Claude, not rendered, so it is edited as what it is:
+   monospace markdown, tall enough to hold a thought. */
+.pl .pl-brief-box {
+  min-height: 60vh;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  tab-size: 2;
+  resize: vertical;
+}
+
+.pl-brief-feedback summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--pl-accent);
+}
+
+.pl-brief-feedback pre {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: var(--pl-tile);
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--pl-grey);
+}
+
+@media (max-width: 760px) {
+  .pl-head-idea {
+    text-align: left;
+  }
+
+  .pl-wide .pl-cr-bar {
+    position: static;
+  }
+}
+
+/* --- two things the rooms inherited from the old dark studio -------
+   Both were hidden on the board: the creatives panel sat inside
+   .pl-panel, which restyled its textarea, and the dark rule above
+   `details` only ever drew its line inside that panel. On a page of
+   their own there is no panel, so the defaults showed through: white
+   text in a near-black box, and a hairline above every VISUAL fold.
+   They belong to .pl, not to a panel that happens to be inside it. */
+.pl textarea {
+  width: 100%;
+  font-family: var(--pl-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pl-ink);
+  background: var(--pl-paper);
+  border: 1px solid #c3dfeb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.pl textarea:focus {
+  outline: none;
+  border-color: var(--pl-navy);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.pl details {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+  max-width: none;
+}
+
+.pl summary::before {
+  color: var(--pl-faint);
+}
+
+/* A portrait at full width would be 510px tall against a 140px prompt, so
+   every drawn row left a column of white beside it. Capped here; the frame
+   is a link, and full size is one click away. */
+.pl-cr-frame .pl-cr-shot a {
+  display: block;
+}
+
+.pl-cr-frame .pl-cr-shot img {
+  max-height: 400px;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Delete kept its distance from Draw and Keep by taking all the space left
+   in the row. In a column half the window wide that reads as unrelated. */
+.pl-cr-say .pl-cr-go .pl-link {
+  margin-left: 24px;
+}
+
+/* A portrait at full column width is 510px tall against a 140px prompt, so
+   every drawn row left a tall column of white beside it. Capped here; the
+   frame is a link and full size is one click away. */
+.pl-cr-frame .pl-cr-shot a {
+  display: block;
+}
+
+.pl-cr-frame .pl-cr-shot img {
+  max-height: 400px;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Delete kept its distance from Draw and Keep by taking all the room left in
+   the row. In a column half the window wide that reads as unrelated. */
+.pl-cr-say .pl-cr-go .pl-link {
+  margin-left: 24px;
+}
+
+/* A brief is hard-wrapped markdown, about 75 columns of it. Left to fill the
+   window the box is twice as wide as its own text, which reads as a bug. */
+.pl-brief {
+  max-width: 900px;
+}
+
+/* ===================================================================
+   Brand pictures, under the brief
+   -------------------------------------------------------------------
+   The brief's other half. A prompt is three lines long because the logo,
+   the cast and the house look ride along as pictures, so the folder they
+   come out of belongs on the same page as the text — and until this there
+   was nowhere at all to put one, which is why half the roster drew
+   invented logos. Shown in rank order, with the ones that will actually be
+   attached marked, because the order is the whole of what a draw sees.
+   ------------------------------------------------------------------- */
+
+.pl-assets {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--pl-line);
+}
+
+.pl-assets-head h2 {
+  margin: 0;
+  font-family: var(--pl-head);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--pl-navy);
+}
+
+.pl-assets-head p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--pl-faint);
+}
+
+.pl-assets-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--pl-tile);
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+}
+
+.pl-assets-empty {
+  margin: 0;
+  padding: 18px 10px;
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  color: var(--pl-faint);
+  border: 1px dashed #b7d9e8;
+  border-radius: 8px;
+}
+
+.pl-asset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 132px;
+  margin: 0;
+  padding: 10px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-line);
+  border-radius: 9px;
+}
+
+/* Marked, not sorted into a second list: a picture that will not be attached
+   is still the client's and still shown, and the only honest way to say which
+   are coming along is on the ones that are. */
+.pl-asset.is-riding {
+  border-color: var(--pl-accent);
+  box-shadow: 0 0 0 1px var(--pl-accent-soft);
+}
+
+.pl-asset img {
+  width: 110px;
+  height: 90px;
+  object-fit: contain;
+}
+
+.pl-asset figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  max-width: 110px;
+}
+
+.pl-asset figcaption b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pl-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-asset figcaption small {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--pl-faint);
+}
+
+.pl-assets-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pl-assets-add label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pl-assets-add label > span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-faint);
+}
+
+.pl-assets-add select {
+  font-family: var(--pl-sans);
+  font-size: 13px;
+  color: var(--pl-ink);
+  background: var(--pl-paper);
+  border: 1px solid #c3dfeb;
+  border-radius: 7px;
+  padding: 6px 8px;
+  max-width: 420px;
+}
+
+.pl-assets-add select:focus {
+  outline: none;
+  border-color: var(--pl-navy);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.pl-assets-note {
+  font-size: 12px;
+  color: var(--pl-faint);
+}
+
+/* ===================================================================
+   Picking a reference the app already has
+   -------------------------------------------------------------------
+   The plus used to open the operating system's file dialog and nothing
+   else, so a logo uploaded on the brief page — or a picture kept an hour
+   ago — could only be attached by finding it on disk again, which is the
+   step the upload was there to remove. Two rows: what the client's brand
+   folder holds, and what has been kept this month.
+   ------------------------------------------------------------------- */
+
+.pl-cr-pick {
+  margin-top: -4px;
+  padding: 14px 16px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-accent);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(27, 58, 92, 0.08);
+}
+
+.pl-cr-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pl-cr-pick-head b {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--pl-navy);
+}
+
+.pl-cr-pick-room {
+  font-size: 12px;
+  color: var(--pl-faint);
+  margin-right: auto;
+}
+
+.pl-cr-pick-head label {
+  cursor: pointer;
+}
+
+.pl-cr-pick h4 {
+  margin: 14px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-faint);
+}
+
+.pl-cr-pick .pl-hint {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.pl-cr-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pl-cr-pick-one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 78px;
+  padding: 6px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pl-cr-pick-one:hover:not(:disabled) {
+  border-color: var(--pl-accent);
+  background: var(--pl-accent-soft);
+}
+
+/* Already riding along. Shown rather than hidden: the row is the answer to
+   "what can I attach", and a picture vanishing from it reads as lost. */
+.pl-cr-pick-one:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.pl-cr-pick-one img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.pl-cr-pick-one small {
+  max-width: 66px;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--pl-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-cr-add.is-open {
+  border-style: solid;
+  border-color: var(--pl-accent);
+  color: var(--pl-accent);
+  background: var(--pl-accent-soft);
+}
+
+/* A kept picture, named rather than shown: see the note in Creatives.tsx. */
+.pl-cr-pick-one.is-code {
+  justify-content: center;
+  width: 104px;
+  min-height: 62px;
+  padding: 8px 10px;
+}
+
+.pl-cr-pick-one.is-code b {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--pl-navy);
+}
+
+.pl-cr-pick-one.is-code small {
+  max-width: 88px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/* ---------------------------------------------------------------------------
+   Write with AI, above the brief's box
+
+   The panel sits between the header and the textarea rather than beside it:
+   what it produces goes into that textarea, and a control whose result lands
+   somewhere else on the page is a control people distrust. It is plain
+   fields, an obvious cost, and a list of exactly which links were read —
+   scraping is the part of this that can silently do nothing.
+--------------------------------------------------------------------------- */
+
+.pl-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--pl-accent-soft);
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+}
+
+.pl-ai-lede {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pl-faint);
+  max-width: 78ch;
+}
+
+.pl-ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pl-ai-field > span {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pl-navy);
+}
+
+.pl-ai-field > span small {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--pl-faint);
+}
+
+.pl .pl-ai-links {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.pl .pl-ai-note {
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.pl-ai-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pl-ai-go small {
+  font-size: 12px;
+  color: var(--pl-faint);
+}
+
+.pl-ai-read {
+  padding: 12px 14px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+}
+
+.pl-ai-read b {
+  font-size: 12.5px;
+  color: var(--pl-ink);
+}
+
+.pl-ai-read ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pl-ai-read li {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pl-ink);
+  overflow-wrap: anywhere;
+}
+
+.pl-ai-read li small {
+  color: var(--pl-faint);
+}
+
+.pl-ai-ok,
+.pl-ai-no {
+  display: inline-block;
+  min-width: 56px;
+  margin-right: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.pl-ai-ok {
+  color: var(--pl-accent);
+  background: var(--pl-tile);
+}
+
+.pl-ai-no {
+  color: var(--pl-amber);
+  background: var(--pl-amber-soft);
+}
+
+/* Onboarding a client who has nothing yet: the brief page's empty state. */
+.pl-start {
+  padding: 22px 24px;
+  background: var(--pl-accent-soft);
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+}
+
+.pl-start h2 {
+  margin: 0 0 8px;
+  font-family: var(--pl-head);
+  font-size: 19px;
+  color: var(--pl-ink);
+}
+
+.pl-start p {
+  margin: 0 0 16px;
+  max-width: 76ch;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--pl-faint);
+}
+
+.pl-start-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.pl-start-go small {
+  font-size: 12.5px;
+  color: var(--pl-faint);
+}
+
+.pl-start-go small b {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--pl-navy);
 }
