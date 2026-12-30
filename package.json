@@ -11,6 +11,7 @@
     "smoke": "node --env-file=.env --experimental-strip-types scripts/smoke.ts",
     "brief": "node --env-file=.env --experimental-strip-types scripts/brief.ts",
     "concept": "node --env-file=.env --experimental-strip-types scripts/concept.ts",
+    "vague": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/vague.ts",
     "render": "node --env-file=.env --experimental-strip-types scripts/render.ts",
     "deck": "node --experimental-strip-types scripts/make-deck.ts",
     "compose-test": "node --experimental-strip-types scripts/compose-test.ts",

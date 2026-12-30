@@ -19,13 +19,15 @@ import { planDeliverables, summarise } from "../src/stages/s5-deliverables.ts";
 import { guardAndRepair } from "../src/stages/s7-guardian.ts";
 import { writeCampaignMarkdown } from "../src/run/report.ts";
 import { exists, loadJson, runCost } from "../src/run/store.ts";
+import { vagueCover } from "../src/vague/run.ts";
 
 const args = process.argv.slice(2);
 const fresh = args.includes("--fresh");
+const noCover = args.includes("--no-cover");
 const [runId, steer] = args.filter((a) => !a.startsWith("--"));
 
 if (!runId) {
-  console.error("Usage: npm run concept -- <runId> [\"optional steer\"] [--fresh]");
+  console.error("Usage: npm run concept -- <runId> [\"optional steer\"] [--fresh] [--no-cover]");
   console.error("Run `npm run brief -- <pdf>` first to create a run.");
   process.exit(1);
 }
@@ -77,6 +79,26 @@ for (const v of verdict.violations) {
 }
 
 const mdPath = await writeCampaignMarkdown(runId, { brief, concept, plan, verdict });
+
+// The cover for the report that was just written. Its prompt is written by a
+// model reading that report and the brand's own pictures, with no system
+// prompt of ours in front of it — the vague prompt outdraws a specified one,
+// so there is nothing here to specify. See src/vague/prompt.ts.
+//
+// Never fatal. The report above is the expensive thing and it is already on
+// disk; a cover that failed to draw must not take it down with it.
+if (!noCover) {
+  console.log("\n→ cover: writing a vague prompt from the report…");
+  try {
+    const cover = await vagueCover({ runId });
+    console.log(`  "${cover.prompt}"`);
+    if (cover.image) console.log(`✓ ${cover.image.file} in ${cover.image.seconds.toFixed(1)}s`);
+    else console.log(`· not drawn: ${cover.skipped}`);
+  } catch (err) {
+    console.log(`· no cover: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 const cost = await runCost(runId);
 
 console.log(`\n── gate ──────────────────────────────────────────────`);
