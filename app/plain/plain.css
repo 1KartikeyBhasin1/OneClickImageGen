@@ -1,0 +1,465 @@
+/*
+ * The plain page's own skin.
+ *
+ * Every rule is under .pb so nothing here can reach the studio, and the one
+ * body rule follows the house pattern already used by .pl: a page may set the
+ * ground it sits on, and nothing else outside itself.
+ *
+ * The surround is the same neutral grey the studio uses, for the same reason —
+ * this is a page for judging a picture, and a near-black frame flatters every
+ * render put in it.
+ */
+
+body:has(.pb) {
+  background: #22262a;
+}
+
+.pb {
+  --pb-ink: #ece7de;
+  --pb-dim: #9fa39c;
+  --pb-line: #3f464a;
+  --pb-well: #1b1f22;
+  --pb-panel: #2b3033;
+  --pb-accent: #e9c547;
+
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 28px 72px;
+  color: var(--pb-ink);
+  font-family: var(--text, system-ui, sans-serif);
+}
+
+.pb-head h1 {
+  margin: 0 0 8px;
+  font-family: var(--display, system-ui, sans-serif);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.pb-head p {
+  margin: 0 0 28px;
+  max-width: 62ch;
+  color: var(--pb-dim);
+  font-size: 15px;
+}
+
+.pb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .pb-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pb-panel {
+  background: var(--pb-panel);
+  border: 1px solid var(--pb-line);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.pb-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pb-dim);
+}
+
+/* The drop target is the whole well, not just the textarea, so a dragged
+   paragraph does not have to be aimed. */
+.pb-drop {
+  position: relative;
+  border: 1px dashed var(--pb-line);
+  border-radius: 8px;
+  background: var(--pb-well);
+  transition: border-color 120ms, background 120ms;
+}
+
+.pb-drop.is-over {
+  border-color: var(--pb-accent);
+  background: #241f16;
+}
+
+.pb-drop textarea {
+  display: block;
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  padding: 14px 14px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--pb-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.pb-drop textarea:focus {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.pb-drop textarea::placeholder {
+  color: #6f7570;
+}
+
+.pb-hint {
+  display: block;
+  padding: 0 14px 10px;
+  font-size: 12px;
+  color: #71776f;
+}
+
+.pb-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.pb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pb-field label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pb-dim);
+}
+
+.pb-field select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--pb-line);
+  border-radius: 6px;
+  background: var(--pb-well);
+  color: var(--pb-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.pb-field select:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 1px;
+}
+
+.pb-note {
+  font-size: 12px;
+  color: #71776f;
+}
+
+.pb-go {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--pb-accent);
+  color: #1f2123;
+  font-family: var(--display, system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.pb-go:disabled {
+  background: #4a4f52;
+  color: #8d938c;
+  cursor: not-allowed;
+}
+
+.pb-go:not(:disabled):hover {
+  background: #f2d35c;
+}
+
+.pb-error {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-left: 3px solid #e3836a;
+  background: #2f2422;
+  border-radius: 0 6px 6px 0;
+  color: #f0b3a1;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.pb-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 320px;
+}
+
+.pb-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: var(--pb-well);
+}
+
+.pb-empty {
+  margin: auto;
+  color: #6f7570;
+  font-size: 14px;
+  text-align: center;
+}
+
+.pb-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.pb-facts dt {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pb-dim);
+}
+
+.pb-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.pb-save {
+  align-self: start;
+  padding: 8px 14px;
+  border: 1px solid var(--pb-line);
+  border-radius: 6px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--pb-ink);
+}
+
+.pb-save:hover {
+  border-color: var(--pb-accent);
+}
+
+.pb-path {
+  margin: 0;
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  color: #6f7570;
+}
+
+.pb-strip {
+  margin-top: 28px;
+}
+
+.pb-strip h2 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pb-dim);
+  font-weight: 500;
+}
+
+.pb-thumbs {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.pb-thumb {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--pb-line);
+  border-radius: 8px;
+  background: var(--pb-panel);
+  color: var(--pb-dim);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pb-thumb.is-shown {
+  border-color: var(--pb-accent);
+  color: var(--pb-ink);
+}
+
+.pb-thumb img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--pb-well);
+}
+
+/* --- attached references ------------------------------------------------ */
+
+/*
+ * The thumbnails sit inside the drop well, under the words, because that is
+ * where they were dropped and because they are part of the request rather than
+ * part of the result.
+ */
+.pb-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px 2px;
+  border-top: 1px solid var(--pb-line);
+}
+
+.pb-ref {
+  position: relative;
+  margin: 0;
+  width: 84px;
+}
+
+.pb-ref img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--pb-line);
+  background: #000;
+}
+
+/* Inside the corner of the picture, not hanging off it — a thumbnail that is
+   about to be removed should not be the thing that moves the row. */
+.pb-ref button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pb-ref button:hover {
+  background: #8a2b2b;
+  border-color: #c25757;
+}
+
+.pb-ref figcaption {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--pb-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pb-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--pb-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- the web-search switch ---------------------------------------------- */
+
+.pb-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--pb-line);
+  border-radius: 6px;
+  background: var(--pb-well);
+  cursor: pointer;
+}
+
+.pb-toggle.is-on {
+  border-color: var(--pb-accent);
+  background: #241f0f;
+}
+
+.pb-toggle input {
+  margin-top: 2px;
+  accent-color: var(--pb-accent);
+}
+
+.pb-toggle strong {
+  display: block;
+  font-size: 13px;
+  color: var(--pb-ink);
+}
+
+.pb-toggle em {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--pb-dim);
+}
+
+.pb-warn {
+  color: var(--pb-accent);
+}
+
+/* --- what the web path actually did -------------------------------------- */
+
+/*
+ * Only shown on the web path, and shown always on it: the moment a model writes
+ * the prompt instead of the person, the prompt it wrote is the first thing they
+ * need to be able to read.
+ */
+.pb-told {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--pb-line);
+  border-radius: 6px;
+  background: var(--pb-well);
+}
+
+.pb-told h3 {
+  margin: 0 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pb-dim);
+}
+
+.pb-told p,
+.pb-told li {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--pb-ink);
+}
+
+.pb-told ul {
+  margin: 0;
+  padding-left: 16px;
+}
