@@ -85,6 +85,11 @@ export async function vaguePrompt(opts: {
   report?: string;
   model?: string;
   maxImages?: number;
+  /**
+   * Pictures to read instead of the brand library. For callers that already
+   * hold the bytes, or that run somewhere the blob store is not reachable.
+   */
+  images?: { label: string; data: Buffer }[];
 }): Promise<VaguePrompt> {
   const report = opts.report ?? (await readRunText(opts.runId, "campaign.md"));
   if (!report?.trim()) {
@@ -96,12 +101,20 @@ export async function vaguePrompt(opts: {
   // The brand's own library only. Frames drawn on earlier runs are left out on
   // purpose: feeding the model back its own output is how a house style
   // narrows one run at a time.
-  const stem = stemFromRunId(opts.runId);
-  const cards = (await listReferences(stem).catch(() => null))?.brand ?? [];
-  const { refs } = await resolveReferences({
-    stem,
-    handles: cards.slice(0, opts.maxImages ?? MAX_IMAGES).map((c) => `look:${c.source}`),
-  });
+  const cap = opts.maxImages ?? MAX_IMAGES;
+  let refs: { label: string; data: Buffer }[];
+  if (opts.images) {
+    refs = opts.images.slice(0, cap);
+  } else {
+    const stem = stemFromRunId(opts.runId);
+    const cards = (await listReferences(stem).catch(() => null))?.brand ?? [];
+    refs = (
+      await resolveReferences({
+        stem,
+        handles: cards.slice(0, cap).map((c) => `look:${c.source}`),
+      })
+    ).refs;
+  }
 
   const content: Anthropic.ContentBlockParam[] = [];
   for (const ref of refs) content.push(imageBlock(await forThinking(ref.data)));
