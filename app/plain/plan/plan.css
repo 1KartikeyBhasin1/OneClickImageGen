@@ -1,0 +1,212 @@
+/*
+ * What the plan page adds to the plain skin.
+ *
+ * plain.css does the ground, the panels, the wells, the pickers and the
+ * reference tray; these rules only do the things a list of assets needs that a
+ * single prompt box did not. Every one is under .pb-plan, so the page next
+ * door is untouched.
+ */
+
+.pb-plan {
+  max-width: 1180px;
+}
+
+.pb-plan .pb-panel {
+  margin-bottom: 18px;
+}
+
+.pd-source.is-over {
+  border-color: var(--pb-accent);
+  background: #241f16;
+}
+
+.pd-source .pb-drop textarea {
+  min-height: 140px;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+.pd-open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.pd-open h2 {
+  margin: 0 0 4px;
+  font-family: var(--display, system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pd-line {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--pb-ink);
+}
+
+.pd-open p {
+  margin: 0;
+}
+
+.pd-open-acts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.pd-sweep {
+  margin: 0;
+  width: auto;
+  padding: 10px 18px;
+}
+
+/* The shared .pb-field expects a <label for>; the reference cell has no single
+   control to point at, so it gets the same look without the association. */
+.pd-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pb-dim);
+}
+
+.pd-asset-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pb-line);
+}
+
+.pd-asset-head h3 {
+  margin: 0;
+  font-family: var(--display, system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pd-asset-head p {
+  margin: 0;
+}
+
+.pd-code {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--pb-well);
+  border: 1px solid var(--pb-line);
+  color: var(--pb-accent);
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.pd-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .pd-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pd-body .pb-drop textarea {
+  min-height: 130px;
+  font-size: 14px;
+}
+
+.pd-body .pb-go {
+  margin-top: 14px;
+}
+
+.pd-visual {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--pb-dim);
+}
+
+.pd-visual summary {
+  cursor: pointer;
+  color: var(--pb-dim);
+}
+
+.pd-visual summary:hover {
+  color: var(--pb-ink);
+}
+
+.pd-visual p {
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--pb-line);
+  line-height: 1.55;
+}
+
+.pd-shot img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--pb-well);
+}
+
+.pd-shot p {
+  margin: 8px 0 0;
+}
+
+.pd-shot .pb-empty {
+  margin: 0;
+  padding: 28px 12px;
+  text-align: center;
+}
+
+.pd-earlier {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pd-earlier img {
+  width: 52px;
+  border-radius: 4px;
+  opacity: 0.65;
+}
+
+.pd-earlier img:hover {
+  opacity: 1;
+}
+
+.pd-quiet h3 {
+  margin: 0 0 10px;
+  font-family: var(--display, system-ui, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pb-dim);
+}
+
+.pd-quiet ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.pd-quiet li {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--pb-line);
+}
+
+.pd-quiet li:last-child {
+  border-bottom: 0;
+}

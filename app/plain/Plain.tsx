@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { plainApi, plainPage } from "./api-path.ts";
+
 /**
  * Prompt box, pickers, one button.
  *
@@ -135,7 +137,7 @@ export default function Plain() {
       form.set("web", web ? "on" : "off");
       refs.forEach((r) => form.append("image", r.file, r.file.name));
 
-      const response = await fetch("/plain/api/generate", { method: "POST", body: form });
+      const response = await fetch(plainApi(), { method: "POST", body: form });
       const result = (await response.json()) as Shot & { error?: string };
 
       if (!response.ok) {
@@ -167,7 +169,10 @@ export default function Plain() {
           ) : (
             <>
               The prompt below is sent to the image model exactly as you typed it. Nothing reads
-              it first, nothing rewrites it. Pictures you attach ride along as references.
+              it first, nothing rewrites it. Pictures you attach ride along as references.{" "}
+              <a className="pb-link" href={plainPage("plan")}>
+                A whole month&rsquo;s plan draws next door.
+              </a>
             </>
           )}
         </p>
@@ -310,7 +315,7 @@ export default function Plain() {
         <section className="pb-panel pb-stage">
           {shown ? (
             <>
-              <img src={`/plain/api/generate?file=${shown.file}`} alt={shown.prompt} />
+              <img src={plainApi(shown.file)} alt={shown.prompt} />
               <dl className="pb-facts">
                 <div>
                   <dt>Model</dt>
@@ -365,7 +370,7 @@ export default function Plain() {
 
               <a
                 className="pb-save"
-                href={`/plain/api/generate?file=${shown.file}`}
+                href={plainApi(shown.file)}
                 download={shown.file}
               >
                 Save this PNG
@@ -393,7 +398,7 @@ export default function Plain() {
                 onClick={() => setShown(shot)}
                 title={shot.prompt}
               >
-                <img src={`/plain/api/generate?file=${shot.file}`} alt="" />
+                <img src={plainApi(shot.file)} alt="" />
                 <span>
                   {shot.model.split("-").pop()} · {shot.quality}
                   {shot.references ? ` · ${shot.references} ref` : ""}
