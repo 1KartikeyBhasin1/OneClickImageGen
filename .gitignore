@@ -13,3 +13,6 @@ Thumbs.db
 
 /.ui-review/
 /.taste-skill/
+
+# plain-generation spike renders
+/plain-out/
