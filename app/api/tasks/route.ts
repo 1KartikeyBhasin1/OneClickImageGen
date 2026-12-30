@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { isMonthKey } from "@/plans/dates.ts";
 import { isClientKey } from "@/plans/store.ts";
 import { updateTask } from "@/plans/tasks.ts";
@@ -7,6 +8,9 @@ import { updateTask } from "@/plans/tasks.ts";
  * due: "YYYY-MM-DD" moves it, null puts it back on the plan's date.
  */
 export async function POST(request: Request) {
+  const user = await admit(request);
+  if (user instanceof Response) return user;
+
   const body = (await request.json().catch(() => null)) as {
     client?: unknown;
     month?: unknown;

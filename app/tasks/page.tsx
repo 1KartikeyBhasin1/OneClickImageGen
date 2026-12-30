@@ -2,13 +2,15 @@ import { planStatus } from "@/plans/feedback.ts";
 import { listClients, listPlans, loadPlan, readClientInfo, readHolds } from "@/plans/store.ts";
 import { monthsAround, tasksFor } from "@/plans/tasks.ts";
 import PlansTop from "../PlansTop.tsx";
+import AuthBoot from "../AuthBoot.tsx";
+import { admitPage } from "@/auth/guard.ts";
 import TasksBoard, { type BoardClient, type BoardTask } from "./TasksBoard.tsx";
 
 /**
  * The to-do list: every task from every client's monthly plans, in one
  * place for the whole team. The tasks are worked out from the plans
  * (src/plans/tasks.ts), so there is nothing to type in; what is ticked off
- * or moved is saved beside each plan.
+ * or moved is saved in plan_tasks.
  */
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,9 @@ async function whoIs(client: string): Promise<{ name: string; descriptor: string
 }
 
 export default async function TasksPage({ searchParams }: { searchParams: Promise<{ client?: string | string[] }> }) {
+  // Before any data is read: the plans are client material.
+  if (!(await admitPage())) return <AuthBoot />;
+
   // The local day, not UTC: before 05:30 in India the UTC date is still yesterday.
   const today = new Date().toLocaleDateString("en-CA");
   const months = monthsAround(today);

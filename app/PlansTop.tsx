@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-/** The bar across the top of every page: the logo, and Monthly plans · To-do · Image studio. */
-export default function PlansTop({ active }: { active: "plans" | "tasks" | "studio" }) {
+/** The bar across the top of every page: the logo, and Monthly plans · To-do · Reports · Image studio. */
+export default function PlansTop({ active }: { active: "plans" | "tasks" | "reports" | "studio" }) {
   const tab = (href: string, name: string, on: boolean, short?: string) => (
     <Link href={href} className={on ? "is-on" : undefined} aria-current={on ? "page" : undefined}>
       {short ? (
@@ -33,6 +33,7 @@ export default function PlansTop({ active }: { active: "plans" | "tasks" | "stud
           <nav className="pl-tabs" aria-label="Sections">
             {tab("/", "Monthly plans", active === "plans", "Plans")}
             {tab("/tasks", "To-do", active === "tasks")}
+            {tab("/reports", "Reports", active === "reports")}
             {tab("/studio", "Image studio", active === "studio", "Studio")}
           </nav>
         </div>

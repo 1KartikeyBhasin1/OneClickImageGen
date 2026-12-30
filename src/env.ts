@@ -14,7 +14,8 @@ const Schema = z.object({
     .string()
     .regex(/^[a-z_][a-z0-9_]*$/, "DB_SCHEMA must be a plain lowercase identifier")
     .default("content_planner"),
-  DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+  // The server is shared and holds 50 connections for every product: ask for few.
+  DB_POOL_MAX: z.coerce.number().int().positive().default(4),
   STORAGE_DRIVER: z.enum(["s3", "local"]).default("s3"),
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),

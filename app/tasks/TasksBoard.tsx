@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { addDays, day, longDate, mondayOf, monthName, parseIso } from "@/plans/dates.ts";
 import type { Task, TaskKind } from "@/plans/tasks.ts";
+import { withBase } from "@/base-path.ts";
 
 export type BoardTask = Task & { clientName: string; planApproved: boolean };
 
@@ -62,7 +63,7 @@ function ChannelIcon({ channel }: { channel: string }) {
     <span className="pl-chip-icons" aria-hidden="true">
       {files.map((f) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={f} className="pl-chip-icon" src={`/plan-icons/${f}.svg`} alt="" width={16} height={16} />
+        <img key={f} className="pl-chip-icon" src={withBase(`/plan-icons/${f}.svg`)} alt="" width={16} height={16} />
       ))}
     </span>
   );
@@ -172,14 +173,14 @@ export default function TasksBoard({
     setView(busyNow ? "week" : "month");
     setChannel("");
     setQuery("");
-    window.history.replaceState(null, "", `/tasks?client=${encodeURIComponent(key)}`);
+    window.history.replaceState(null, "", withBase(`/tasks?client=${encodeURIComponent(key)}`));
     window.scrollTo({ top: 0 });
   }
 
   function showClients() {
     setClient("");
     setMode("clients");
-    window.history.replaceState(null, "", "/tasks");
+    window.history.replaceState(null, "", withBase("/tasks"));
   }
 
   /** What a client's box shows: how they stand, and what is next. */
@@ -211,7 +212,7 @@ export default function TasksBoard({
     setTasks((ts) => ts.map((x) => (keyOf(x) === key ? optimistic : x)));
     setError(null);
     try {
-      const res = await fetch("/api/tasks", {
+      const res = await fetch(withBase("/api/tasks"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ client: t.client, month: t.month, id: t.id, ...patch }),
@@ -304,7 +305,7 @@ export default function TasksBoard({
               Move
             </button>
           )}
-          <a className="pl-link" href={`/api/plans/${t.client}/${t.month}`} target="_blank" rel="noreferrer">
+          <a className="pl-link" href={withBase(`/api/plans/${t.client}/${t.month}`)} target="_blank" rel="noreferrer">
             Plan PDF
           </a>
         </div>
@@ -420,7 +421,7 @@ export default function TasksBoard({
                   </header>
                   <p className="td-card-note">
                     {c.hold.reason}. Their tasks are hidden until you resume them on the{" "}
-                    <a href="/">plans page</a>.
+                    <a href={withBase("/")}>plans page</a>.
                   </p>
                 </article>
               );
@@ -431,7 +432,7 @@ export default function TasksBoard({
             return (
               <a
                 key={c.key}
-                href={`/tasks?client=${encodeURIComponent(c.key)}`}
+                href={withBase(`/tasks?client=${encodeURIComponent(c.key)}`)}
                 className={`pl-card td-card is-${state}`}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey) return;

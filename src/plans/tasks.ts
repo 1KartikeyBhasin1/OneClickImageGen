@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { query } from "../db/client.ts";
 import { addDays, addMonths, isMonthKey, monthOf } from "./dates.ts";
 import type { Asset, Plan } from "./schema.ts";
-import { clientDir, isClientKey, listPlans, loadPlan } from "./store.ts";
+import { isClientKey, listPlans, loadPlan } from "./store.ts";
 
 /**
  * The to-do list: every monthly plan turned into dated tasks, for the whole
@@ -39,7 +38,7 @@ import { clientDir, isClientKey, listPlans, loadPlan } from "./store.ts";
  * needed from the client.
  *
  * What the team has ticked off or moved sits beside the plan, in
- * plans/<client>/<month>.tasks.json. A task's id carries a hash of what it
+ * plan_tasks (was plans/<client>/<month>.tasks.json). A task's id carries a hash of what it
  * is about, so a rewritten plan keeps the ticks on pieces it kept and starts
  * fresh on the ones it changed.
  */
@@ -80,17 +79,22 @@ export type Task = {
 
 type TaskState = Record<string, { done?: string; due?: string }>;
 
-function tasksFile(client: string, month: string): string {
-  if (!isMonthKey(month)) throw new Error(`"${month}" is not a month.`);
-  return path.join(clientDir(client), `${month}.tasks.json`);
-}
-
+/** What has happened to this month's tasks: a row in plan_tasks once one is ticked or moved. */
 async function readState(client: string, month: string): Promise<TaskState> {
-  try {
-    return JSON.parse(await readFile(tasksFile(client, month), "utf8")) as TaskState;
-  } catch {
-    return {};
+  if (!isMonthKey(month)) throw new Error(`"${month}" is not a month.`);
+  const r = await query<{ task_id: string; done_at: Date | null; due: string | null }>(
+    `SELECT task_id, done_at, to_char(due, 'YYYY-MM-DD') AS due
+       FROM plan_tasks WHERE client = $1 AND month = $2`,
+    [client, month],
+  );
+  const out: TaskState = {};
+  for (const row of r.rows) {
+    const e: { done?: string; due?: string } = {};
+    if (row.done_at) e.done = new Date(row.done_at).toISOString();
+    if (row.due) e.due = row.due;
+    out[row.task_id] = e;
   }
+  return out;
 }
 
 function hash(text: string): string {
@@ -120,9 +124,17 @@ export async function updateTask(
     if (patch.due === null) delete entry.due;
     else entry.due = patch.due;
   }
-  if (Object.keys(entry).length) state[id] = entry;
-  else delete state[id];
-  await writeFile(tasksFile(client, month), JSON.stringify(state, null, 2) + "\n");
+  if (Object.keys(entry).length) {
+    await query(
+      `INSERT INTO plan_tasks (client, month, task_id, done_at, due, updated_at)
+       VALUES ($1, $2, $3, $4, $5, now())
+       ON CONFLICT (client, month, task_id)
+       DO UPDATE SET done_at = EXCLUDED.done_at, due = EXCLUDED.due, updated_at = now()`,
+      [client, month, id, entry.done ?? null, entry.due ?? null],
+    );
+  } else {
+    await query(`DELETE FROM plan_tasks WHERE client = $1 AND month = $2 AND task_id = $3`, [client, month, id]);
+  }
   return { done: entry.done ?? null, due: entry.due ?? null };
 }
 

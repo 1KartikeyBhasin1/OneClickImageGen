@@ -1,3 +1,4 @@
+import { admit } from "@/auth/guard.ts";
 import { setHold } from "@/plans/store.ts";
 
 /**
@@ -5,6 +6,9 @@ import { setHold } from "@/plans/store.ts";
  * On hold, nothing is written for them until they are resumed (src/plans/store.ts).
  */
 export async function POST(req: Request): Promise<Response> {
+  const user = await admit(req);
+  if (user instanceof Response) return user;
+
   try {
     const body = (await req.json().catch(() => ({}))) as { client?: unknown; hold?: unknown; reason?: unknown };
     if (typeof body.client !== "string" || typeof body.hold !== "boolean") {

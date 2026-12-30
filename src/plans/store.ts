@@ -253,7 +253,7 @@ export async function setSkipped(month: string, clients: string[]): Promise<stri
 
 /**
  * Clients on hold: not paid for the month, or the next one. Kept for the whole team in
- * plans/holds.json, as { "kreo-health": { "since": "2026-12-29", "reason": "January unpaid" } }.
+ * plan_holds, one row per client with the day it started and why.
  * Unlike a skip, a hold is not for one month: it lasts until the client is resumed. While on
  * hold nothing is written for the client — no plan, no rewrite, since each is a paid Claude
  * call — they are left out of writing every missing plan, and their tasks leave the to-do.
