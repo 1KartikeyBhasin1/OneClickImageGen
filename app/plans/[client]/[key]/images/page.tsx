@@ -5,7 +5,7 @@ import { isClientKey, isPlanKey, loadPlan } from "@/plans/store.ts";
 import { admitPage } from "@/auth/guard.ts";
 import AuthBoot from "../../../../AuthBoot.tsx";
 import Creatives from "../../../../Creatives.tsx";
-import StudioHeader from "../../../../StudioHeader.tsx";
+import PlansTop from "../../../../PlansTop.tsx";
 
 /**
  * One client's pictures for one month, with the whole window to work in.
@@ -43,9 +43,9 @@ export default async function ImagesPage({
 
   return (
     <div className="pl">
-      <StudioHeader where="Pictures" back={{ href: "/", label: "Monthly plans" }}>
+      <PlansTop where="Pictures" back={{ href: "/", label: "Monthly plans" }}>
         <Link href={`/plans/${client}/brief`}>Brief</Link>
-      </StudioHeader>
+      </PlansTop>
 
       <main className="pl-main pl-wide">
         <div className="pl-head">

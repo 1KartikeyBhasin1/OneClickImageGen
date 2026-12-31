@@ -3,9 +3,18 @@ import { feedbackFor, planStatus } from "@/plans/feedback.ts";
 import { readScope, scopeMonths, scopeSummary } from "@/plans/scope.ts";
 import { listLibrary, readSources } from "@/plans/sources.ts";
 import type { Plan } from "@/plans/schema.ts";
-import { listClients, listPlans, loadPlan, planWrittenAt, readClientInfo, readSkipped, spendByPlan } from "@/plans/store.ts";
+import {
+  listClients,
+  listPlans,
+  loadPlan,
+  planWrittenAt,
+  readClientInfo,
+  readHolds,
+  readSkipped,
+  spendByPlan,
+} from "@/plans/store.ts";
 import PlansBoard, { type ClientRow, type PlanSummary } from "./PlansBoard.tsx";
-import StudioHeader from "./StudioHeader.tsx";
+import PlansTop from "./PlansTop.tsx";
 import AuthBoot from "./AuthBoot.tsx";
 import { admitPage } from "@/auth/guard.ts";
 
@@ -42,7 +51,7 @@ export default async function Home() {
   // Before any data is read: the plans are client material.
   if (!(await admitPage())) return <AuthBoot />;
 
-  const [clients, skipped] = await Promise.all([listClients(), readSkipped()]);
+  const [clients, skipped, holds] = await Promise.all([listClients(), readSkipped(), readHolds()]);
   const rows: ClientRow[] = [];
   for (const key of clients) {
     const [keys, spend, feedback, sources, uploaded, info, scoped, written] = await Promise.all([
@@ -82,6 +91,7 @@ export default async function Home() {
             rejections: feedback.filter((f) => f.plan === k && f.verdict === "rejected").length,
             spentUsd: spend[k] ?? 0,
             writtenAt: written[k] ?? "",
+            gaps: p.gaps ?? [],
             name: p.client.name,
             descriptor: p.client.descriptor,
           };
@@ -102,6 +112,7 @@ export default async function Home() {
       spentUsd: Object.values(spend).reduce((a, b) => a + b, 0),
       sources: sources.folders.length + uploaded.length + sources.studio.length,
       scopes,
+      hold: holds[key] ?? null,
     });
   }
 
@@ -109,7 +120,7 @@ export default async function Home() {
 
   return (
     <div className="pl">
-      <StudioHeader where="Monthly plans" />
+      <PlansTop active="plans" />
 
       <main className="pl-main">
         <PlansBoard clients={rows} defaultMonth={nextMonth} skipped={skipped} />

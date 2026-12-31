@@ -18,9 +18,9 @@ import {
 import { feedbackContext, planStatus } from "./feedback.ts";
 import { readScope, scopeForPrompt, scopeProblems } from "./scope.ts";
 import { libraryForPrompt } from "./sources.ts";
-import { Plan, type When } from "./schema.ts";
+import { Plan, PlanDraft, type When } from "./schema.ts";
 import { query } from "../db/client.ts";
-import { listPlans, loadPlan, readClientInfo, savePlan } from "./store.ts";
+import { holdOf, listPlans, loadPlan, readClientInfo, savePlan } from "./store.ts";
 
 /**
  * Next month's plan for one client, written from the plans before it.
@@ -59,10 +59,12 @@ const HISTORY = 4;
 // passed 64k with thinking included and came back cut off.
 const MAX_TOKENS = 128_000;
 
-/** How far before the month a client input or a prep step may be dated. */
-const LEAD_DAYS = 10;
-/** A podcast episode early in the month is recorded, and its guests fixed, about two weeks before. */
-const PODCAST_LEAD_DAYS = 16;
+/**
+ * How far before the month a step may be dated. None: the client's inputs are
+ * gathered before the plan is written, so a month's work starts on its 1st.
+ * (Until 29 Dec 2026 prep and asks could fall ten days early.)
+ */
+const LEAD_DAYS = 0;
 
 async function readOptional(file: string): Promise<string | undefined> {
   try {
@@ -101,8 +103,8 @@ export function checkPlan(p: Plan, month: string, leadDays = LEAD_DAYS): string[
   const last = monthEnd(month);
   for (const { where, when, post } of allDates(p)) {
     for (const d of when.dates) {
-      // What goes out goes out in the month. Inputs and prep can start a
-      // little before it, so the first week is not waiting on them.
+      // Everything is in the month. leadDays is kept for checking older plans
+      // written when prep could start before it.
       const earliest = post ? first : addDays(first, -leadDays);
       if (d < earliest || d > last) {
         problems.push(`${where} is dated ${dayIn(d, month)} (${d}), outside ${monthName(month)}.`);
@@ -160,6 +162,14 @@ export async function generatePlan(opts: {
   // A client added from the plans page has no plan yet: their first month is
   // written from their files alone (see "The first plan" in planning.md).
   const isFirst = keys.length === 0;
+  // Each plan is a paid Claude call: none for a client who has not paid.
+  const hold = await holdOf(opts.client);
+  if (hold) {
+    throw new Error(
+      `${opts.client} is on hold since ${hold.since} (${hold.reason}). Resume them on the plans page ` +
+        `(or: npm run plan -- resume ${opts.client}) before writing their plans.`,
+    );
+  }
   const info = await readClientInfo(opts.client);
   if (isFirst && !info) {
     throw new Error(
@@ -253,7 +263,7 @@ export async function generatePlan(opts: {
   let data: Plan, usage: Usage;
   try {
     ({ data, usage } = await structured({
-      schema: Plan,
+      schema: PlanDraft,
       model: opts.model ?? MODELS.worker,
       effort: "high",
       maxTokens: MAX_TOKENS,
@@ -280,7 +290,7 @@ export async function generatePlan(opts: {
         ? data.weeks.map((w, i) => ({ ...w, start: weeks[i]!.start, end: weeks[i]!.end }))
         : data.weeks,
   };
-  const problems = checkPlan(plan, month, scope?.podcast.mode === "on" ? PODCAST_LEAD_DAYS : LEAD_DAYS);
+  const problems = checkPlan(plan, month, LEAD_DAYS);
   if (scope) problems.push(...scopeProblems(plan, scope, weeks.map((w) => ({ ...w, theme: "" }))));
   if (expectedNumber && plan.period.number !== expectedNumber) {
     problems.push(`numbered month ${plan.period.number ?? "none"}, expected ${expectedNumber}.`);
@@ -312,7 +322,7 @@ export async function importPlan(opts: {
 }): Promise<{ plan: Plan; file: string; usage: Usage }> {
   const model = opts.model ?? MODELS.worker;
   const { data, usage } = await structured({
-    schema: Plan,
+    schema: PlanDraft,
     model,
     effort: "medium",
     maxTokens: 32_000,

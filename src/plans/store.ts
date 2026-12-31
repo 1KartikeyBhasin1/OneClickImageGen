@@ -198,6 +198,7 @@ export async function createClient(name: string, descriptor: string): Promise<st
  */
 export async function deleteClient(client: string): Promise<void> {
   checkClient(client);
+  // Their hold and to-do rows go with them (ON DELETE CASCADE), like their plans.
   const r = await query(`DELETE FROM plan_clients WHERE key = $1`, [client]);
   if (r.rowCount === 0) throw new Error(`No client called ${client}.`);
   const store = await blobStore();
@@ -248,4 +249,52 @@ export async function setSkipped(month: string, clients: string[]): Promise<stri
     }
   });
   return list;
+}
+
+/**
+ * Clients on hold: not paid for the month, or the next one. Kept for the whole team in
+ * plan_holds, one row per client with the day it started and why.
+ * Unlike a skip, a hold is not for one month: it lasts until the client is resumed. While on
+ * hold nothing is written for the client — no plan, no rewrite, since each is a paid Claude
+ * call — they are left out of writing every missing plan, and their tasks leave the to-do.
+ * Their plans and files are kept as they are.
+ */
+export type Hold = { since: string; reason: string };
+
+/**
+ * Clients on hold: not paid for the month or the next, so nothing is written
+ * for them and their tasks leave the to-do until they are resumed.
+ * Was plans/holds.json; now plan_holds.
+ */
+export async function readHolds(): Promise<Record<string, Hold>> {
+  const r = await query<{ client: string; since: string; reason: string }>(
+    `SELECT client, to_char(since, 'YYYY-MM-DD') AS since, reason FROM plan_holds ORDER BY client`,
+  );
+  return Object.fromEntries(r.rows.map((x) => [x.client, { since: x.since, reason: x.reason }]));
+}
+
+export async function holdOf(client: string): Promise<Hold | null> {
+  if (!isClientKey(client)) return null;
+  const r = await query<{ since: string; reason: string }>(
+    `SELECT to_char(since, 'YYYY-MM-DD') AS since, reason FROM plan_holds WHERE client = $1`,
+    [client],
+  );
+  return r.rows[0] ?? null;
+}
+
+/** Put a client on hold (with a reason), or resume them (null). */
+export async function setHold(client: string, hold: { reason: string } | null): Promise<Hold | null> {
+  if (!isClientKey(client) || !(await listClients()).includes(client)) throw new Error(`"${client}" is not a client.`);
+  if (!hold) {
+    await query(`DELETE FROM plan_holds WHERE client = $1`, [client]);
+    return null;
+  }
+  const reason = hold.reason.trim().slice(0, 300) || "Payment pending";
+  // A client already on hold keeps the day it started; only the reason changes.
+  await query(
+    `INSERT INTO plan_holds (client, since, reason) VALUES ($1, $2, $3)
+     ON CONFLICT (client) DO UPDATE SET reason = EXCLUDED.reason`,
+    [client, new Date().toLocaleDateString("en-CA"), reason],
+  );
+  return holdOf(client);
 }

@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   // pdfkit reads its built-in font metrics from its own folder at runtime,
   // which a bundled copy no longer has; pdfjs-dist loads its worker the same
   // way, and a bundled copy cannot read a single PDF.
+  // The bare address (localhost:3000/) has nothing on it: send it to the app.
+  // No "Rendering…" / "Compiling…" badge in the corner: each page shows its own
+  // skeleton while it loads (app/Skeleton.tsx). Errors still show.
+  devIndicators: false,
+  async redirects() {
+    return basePath ? [{ source: "/", destination: basePath, basePath: false, permanent: false }] : [];
+  },
   serverExternalPackages: ["sharp", "pdf-to-img", "@napi-rs/canvas", "pdfkit", "pdfjs-dist"],
 };
 

@@ -40,10 +40,14 @@ export type PlanSummary = {
   spentUsd: number;
   /** When the plan's file was last written: a scope saved after it is not in it yet. */
   writtenAt: string;
+  /** What the plan needs that the client's files and notes do not give: for the team, not the PDF. */
+  gaps: { item: string; needs: string }[];
 };
 
 export type ClientRow = {
   key: string;
+  /** On hold (not paid): nothing is written for them until they are resumed. */
+  hold: { since: string; reason: string } | null;
   name: string;
   descriptor: string;
   plans: PlanSummary[];
@@ -230,6 +234,14 @@ function usd(n: number): string {
   return `$${n.toFixed(2)}`;
 }
 
+/** "29 Dec 2026" from "2026-12-29". */
+function shortDay(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(m[3])} ${names[Number(m[2]) - 1]} ${m[1]}`;
+}
+
 function initials(name: string): string {
   return name
     .replace(/[^A-Za-z0-9 ]+/g, " ")
@@ -318,7 +330,10 @@ export default function PlansBoard({
   const label = useMemo(() => monthLabel(month), [month]);
   const [work, setWork] = useState<Record<string, Work>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [panel, setPanel] = useState<Record<string, "note" | "reject" | "remove" | null>>({});
+  const [panel, setPanel] = useState<Record<string, "note" | "reject" | "remove" | "hold" | null>>({});
+  const [holdReasons, setHoldReasons] = useState<Record<string, string>>({});
+  const [holdError, setHoldError] = useState<Record<string, string>>({});
+  const [holding, setHolding] = useState<string | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
   const [moveError, setMoveError] = useState<Record<string, string>>({});
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -345,12 +360,14 @@ export default function PlansBoard({
 
   const planOf = (c: ClientRow) => c.plans.find((p) => p.key === month);
   const written = clients.filter((c) => planOf(c));
-  const missing = clients.filter((c) => !planOf(c));
+  // Clients on hold (not paid) get no plan until they are resumed: out of the top button and the count.
+  const heldNow = clients.filter((c) => c.hold && !planOf(c));
+  const missing = clients.filter((c) => !planOf(c) && !c.hold);
   // Clients paused for this month: left out of the top button, back by themselves next month.
   const skipSet = new Set(skipped[month] ?? []);
   const skippedNow = missing.filter((c) => skipSet.has(c.key));
   const toWrite = missing.filter((c) => !skipSet.has(c.key));
-  const due = clients.length - skippedNow.length;
+  const due = clients.length - skippedNow.length - heldNow.length;
   const approved = written.filter((c) => planOf(c)?.status?.verdict === "approved");
   const awaiting = written.length - approved.length;
   const monthSpend = clients.reduce((sum, c) => sum + (planOf(c)?.spentUsd ?? 0), 0);
@@ -446,6 +463,20 @@ export default function PlansBoard({
     }
   }
 
+  /** Put a client on hold (not paid), or resume them. */
+  async function setHold(c: ClientRow, on: boolean): Promise<void> {
+    setHolding(c.key);
+    setHoldError((e) => ({ ...e, [c.key]: "" }));
+    try {
+      await post("/api/plans/hold", { client: c.key, hold: on, reason: holdReasons[c.key] ?? "" });
+      setPanel((p) => ({ ...p, [c.key]: null }));
+      router.refresh();
+    } catch (err) {
+      setHoldError((e) => ({ ...e, [c.key]: err instanceof Error ? err.message : String(err) }));
+    }
+    setHolding(null);
+  }
+
   /** Delete a client who has left, for good. */
   async function removeClient(key: string): Promise<void> {
     setMoving(key);
@@ -462,7 +493,7 @@ export default function PlansBoard({
     setMoving(null);
   }
 
-  const toggle = (c: ClientRow, which: "note" | "reject" | "remove") =>
+  const toggle = (c: ClientRow, which: "note" | "reject" | "remove" | "hold") =>
     setPanel((p) => ({ ...p, [c.key]: p[c.key] === which ? null : which }));
 
   return (
@@ -500,7 +531,7 @@ export default function PlansBoard({
             <>
               <div className="pl-done">
                 <span className="pl-done-tick" aria-hidden="true">✓</span>
-                {skippedNow.length
+                {skippedNow.length || heldNow.length
                   ? `All ${written.length} due plans written for ${label}`
                   : `All ${clients.length} plans written for ${label}`}
               </div>
@@ -508,6 +539,7 @@ export default function PlansBoard({
                 {skippedNow.length
                   ? `Skipped this month: ${skippedNow.map((c) => c.name).join(", ")}. `
                   : ""}
+                {heldNow.length ? `On hold: ${heldNow.map((c) => c.name).join(", ")}. ` : ""}
                 Review each plan below: approve it, or reject it with a reason to have it rewritten.
               </p>
               {skippedNow.length ? (
@@ -537,6 +569,7 @@ export default function PlansBoard({
                 {skippedNow.length
                   ? `${toWrite.length} of the ${missing.length} clients without one; ${skippedNow.length} skipped this month.`
                   : "every client without one."}{" "}
+                {heldNow.length ? `${heldNow.length} on hold, not included. ` : ""}
                 One Claude call each, about 2–3 minutes and $0.15–0.35.
               </p>
             </>
@@ -571,6 +604,7 @@ export default function PlansBoard({
           </span>
           <span className="pl-stat-k">
             Written{skippedNow.length ? ` · ${skippedNow.length} skipped` : ""}
+            {heldNow.length ? ` · ${heldNow.length} on hold` : ""}
           </span>
         </div>
         <div className="pl-stat">
@@ -642,9 +676,12 @@ export default function PlansBoard({
           const isMonthPlan = plan?.kind === "month";
           const approvedNow = plan?.status?.verdict === "approved";
           const history = c.plans.filter((p) => p.key !== month).reverse();
+          const held = c.hold;
           const state =
             w.kind === "writing"
               ? "working"
+              : held
+                ? "hold"
               : !plan
                 ? skipSet.has(c.key)
                   ? "skipped"
@@ -666,6 +703,8 @@ export default function PlansBoard({
                 <span className={`pl-pill is-${state}`}>
                   {state === "working"
                     ? "Working"
+                    : state === "hold"
+                      ? "On hold"
                     : state === "none"
                       ? "Not written"
                       : state === "skipped"
@@ -677,6 +716,27 @@ export default function PlansBoard({
                           : "Awaiting review"}
                 </span>
               </header>
+
+              {held ? (
+                <div className="pl-hold" role="note">
+                  <div>
+                    <strong>On hold since {shortDay(held.since)}</strong>
+                    <span>
+                      {held.reason}. No plans are written for {c.name} until you resume them
+                      {plan ? "; this month's plan stays as it is" : ""}.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="pl-btn pl-btn-secondary"
+                    disabled={holding !== null}
+                    onClick={() => void setHold(c, false)}
+                  >
+                    {holding === c.key ? "Resuming…" : "Resume"}
+                  </button>
+                </div>
+              ) : null}
+              {holdError[c.key] && held ? <p className="pl-bad">{holdError[c.key]}</p> : null}
 
               {w.kind === "writing" ? (
                 <div className="pl-working">
@@ -712,6 +772,24 @@ export default function PlansBoard({
                         </li>
                       ))}
                     </ol>
+                  ) : null}
+                  {plan.gaps.length > 0 ? (
+                    <div className="pl-gaps" role="note">
+                      <p className="pl-gaps-head">
+                        Missing before this plan can work <span>· for the team, not in the PDF</span>
+                      </p>
+                      <ul>
+                        {plan.gaps.map((g) => (
+                          <li key={g.item}>
+                            {g.item}
+                            {g.needs ? <em> — needed for {g.needs}</em> : null}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="pl-gaps-foot">
+                        Add it under Sources or in the Note, then Write again, or approve if the plan works without it.
+                      </p>
+                    </div>
                   ) : null}
                   <div className="pl-chips">
                     {plan.channels.map((ch) => (
@@ -797,6 +875,42 @@ export default function PlansBoard({
                 </div>
               ) : null}
 
+              {panel[c.key] === "hold" && !held ? (
+                <div className="pl-panel">
+                  <label htmlFor={`hold-${c.key}`}>Put {c.name} on hold?</label>
+                  <p className="pl-hint">
+                    For a client who has not paid. Until you resume them, no plan is written or rewritten for them,
+                    they are left out of Write plans, and their tasks leave the to-do. Their plans and files are kept.
+                  </p>
+                  <input
+                    id={`hold-${c.key}`}
+                    className="pl-input"
+                    autoFocus
+                    placeholder={`Why, e.g. "${label.split(" ")[0]} payment pending"`}
+                    value={holdReasons[c.key] ?? ""}
+                    onChange={(e) => setHoldReasons((r) => ({ ...r, [c.key]: e.target.value }))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void setHold(c, true);
+                      if (e.key === "Escape") toggle(c, "hold");
+                    }}
+                  />
+                  {holdError[c.key] ? <p className="pl-bad">{holdError[c.key]}</p> : null}
+                  <div className="pl-panel-go">
+                    <button type="button" className="pl-btn pl-btn-ghost" onClick={() => toggle(c, "hold")}>
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="pl-btn pl-btn-primary"
+                      disabled={holding !== null}
+                      onClick={() => void setHold(c, true)}
+                    >
+                      {holding === c.key ? "Saving…" : "Put on hold"}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
               {panel[c.key] === "remove" ? (
                 <div className="pl-panel is-reject">
                   <label>Remove {c.name} for good?</label>
@@ -859,7 +973,8 @@ export default function PlansBoard({
                         <button
                           type="button"
                           className={`pl-btn pl-btn-ghost pl-btn-reject${panel[c.key] === "reject" ? " is-on" : ""}`}
-                          disabled={busy}
+                          disabled={busy || !!held}
+                          title={held ? "On hold: a rejection rewrites the plan, which waits until they are resumed." : undefined}
                           onClick={() => toggle(c, "reject")}
                         >
                           Reject
@@ -877,7 +992,13 @@ export default function PlansBoard({
                   </>
                 ) : (
                   <>
-                    <button type="button" className="pl-btn pl-btn-secondary" disabled={busy} onClick={() => void write(c).then(() => router.refresh())}>
+                    <button
+                      type="button"
+                      className="pl-btn pl-btn-secondary"
+                      disabled={busy || !!held}
+                      title={held ? "On hold: resume them to write their plan." : undefined}
+                      onClick={() => void write(c).then(() => router.refresh())}
+                    >
                       Write {label.split(" ")[0]}
                     </button>
                     <span className="pl-spacer" />
@@ -899,11 +1020,21 @@ export default function PlansBoard({
                   <button type="button" className={`pl-link${panel[c.key] === "note" ? " is-on" : ""}`} onClick={() => toggle(c, "note")}>
                     Note{notes[c.key]?.trim() ? " •" : ""}
                   </button>
-                  {plan ? (
+                  {plan && !held ? (
                     <button type="button" className="pl-link" disabled={busy} onClick={() => void write(c, true).then(() => router.refresh())}>
                       Write again
                     </button>
                   ) : null}
+                  {held ? null : (
+                    <button
+                      type="button"
+                      className={`pl-link${panel[c.key] === "hold" ? " is-on" : ""}`}
+                      disabled={w.kind === "writing"}
+                      onClick={() => toggle(c, "hold")}
+                    >
+                      On hold
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={`pl-link pl-link-quiet${panel[c.key] === "remove" ? " is-on" : ""}`}

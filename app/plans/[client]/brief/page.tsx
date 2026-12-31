@@ -7,7 +7,7 @@ import { admitPage } from "@/auth/guard.ts";
 import AuthBoot from "../../../AuthBoot.tsx";
 import BrandAssets from "../../../BrandAssets.tsx";
 import BriefEditor from "../../../BriefEditor.tsx";
-import StudioHeader from "../../../StudioHeader.tsx";
+import PlansTop from "../../../PlansTop.tsx";
 
 /**
  * One client's standing brief, with room to read it.
@@ -54,9 +54,9 @@ export default async function BriefPage({
 
   return (
     <div className="pl">
-      <StudioHeader where="Brief" back={{ href: "/", label: "Monthly plans" }}>
+      <PlansTop where="Brief" back={{ href: "/", label: "Monthly plans" }}>
         <Link href={`/plans/${client}/${month}/images`}>Pictures</Link>
-      </StudioHeader>
+      </PlansTop>
 
       <main className="pl-main">
         <div className="pl-head">

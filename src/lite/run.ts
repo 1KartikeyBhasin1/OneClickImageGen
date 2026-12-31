@@ -382,7 +382,10 @@ export async function loadCampaign(runId: string): Promise<LiteCampaign> {
   // headline-and-support-line shape still opens, tweaks and re-renders.
   const raw = await loadJsonRaw(runId, "lite-campaign");
   if (raw === null) throw new Error(`${runId} has no campaign yet`);
-  return withWords(raw as LiteCampaign);
+  // Runs made before the writer recorded the ideas it threw away have no
+  // `rejected` list; read them as an empty one so they still open.
+  const c = raw as LiteCampaign;
+  return withWords({ ...c, rejected: c.rejected ?? [] });
 }
 
 /** Which frames of a run are on disk. The honest answer to "is it drawn yet". */

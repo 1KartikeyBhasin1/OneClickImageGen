@@ -56,34 +56,34 @@ export async function loadAgency(): Promise<Agency> {
 
 // ── palette and page ───────────────────────────────────────────────────────
 
-const NAVY = "#1D2B4D";
-const TEAL = "#1F7A6E";
-const INK = "#1E2433";
-const GREY = "#6F7A8E";
-const PALE = "#97A3B8";
-const COVER_SUB = "#B7C1D3";
-const TILE = "#EAEFF2";
-const RULE = "#D9DFE6";
+export const NAVY = "#1D2B4D";
+export const TEAL = "#1F7A6E";
+export const INK = "#1E2433";
+export const GREY = "#6F7A8E";
+export const PALE = "#97A3B8";
+export const COVER_SUB = "#B7C1D3";
+export const TILE = "#EAEFF2";
+export const RULE = "#D9DFE6";
 const BOX = "#7F8A9C";
 
-const W = 595.28;
-const H = 841.89;
-const M = 46;
-const CW = W - M * 2;
+export const W = 595.28;
+export const H = 841.89;
+export const M = 46;
+export const CW = W - M * 2;
 /** Where content stops; below it is the footer. */
-const FLOOR = H - 62;
+export const FLOOR = H - 62;
 const LABEL_COL = 86;
 
 // ── fonts ──────────────────────────────────────────────────────────────────
 
-type Face = "regular" | "semibold" | "bold" | "heavy" | "italic";
+export type Face = "regular" | "semibold" | "bold" | "heavy" | "italic";
 
 /**
  * Inter if it has been dropped into fonts/ (it is what the plans are set in),
  * then Segoe UI on Windows, then the PDF built-ins. Segoe and the built-ins
  * are close enough to review with; Inter is what should go to a client.
  */
-function resolveFonts(): Record<Face, string> {
+export function resolveFonts(): Record<Face, string> {
   const candidates: Record<Face, string[]> = {
     regular: ["fonts/Inter-Regular.ttf", "C:/Windows/Fonts/segoeui.ttf"],
     semibold: ["fonts/Inter-SemiBold.ttf", "C:/Windows/Fonts/seguisb.ttf"],
@@ -107,7 +107,7 @@ function resolveFonts(): Record<Face, string> {
 
 // ── the document ───────────────────────────────────────────────────────────
 
-type Style = {
+export type Style = {
   face?: Face;
   size?: number;
   color?: string;
@@ -687,7 +687,10 @@ class Writer {
       0,
     );
     this.ensure(Math.min(rows + 30, FLOOR - 74));
-    this.y += this.text(`Needed from the client this ${this.unit}`, M, this.y, { face: "bold", size: 10.5, color: NAVY });
+    // Monthly plans list what the client takes part in (approvals, shoots);
+    // the weekly plans before them listed inputs to send.
+    const heading = this.unit === "week" ? "Needed from the client this week" : `From the client this ${this.unit}`;
+    this.y += this.text(heading, M, this.y, { face: "bold", size: 10.5, color: NAVY });
     this.y += 10;
     for (const n of items) this.checkRow(n.item, this.when(n.when));
   }

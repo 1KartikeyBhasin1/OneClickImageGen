@@ -226,7 +226,7 @@ export default function RunView(props: {
   return (
     <main className="shell shell-narrow">
       <Link href="/studio" className="backlink">
-        Back to the studio
+        <span aria-hidden="true">←</span> Back to the studio
       </Link>
 
       <header className="run-head">
